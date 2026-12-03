@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
@@ -29,20 +30,21 @@ class _PollButtonState extends State<PollButton> {
 
   Color _pressedColor(Color baseColor) {
     if (!_isPressed || !widget.enabled) return baseColor;
-    return Color.lerp(
-      baseColor,
-      Theme.of(context).colorScheme.shadow,
-      0.06,
-    )!;
+    return Color.lerp(baseColor, Theme.of(context).colorScheme.shadow, 0.06)!;
   }
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final backgroundColor = widget.enabled
-        ? context.brands.beatOrange6
+        ? !isDark
+              ? AppColor.beatOrange6
+              : AppColor.beatOrange2
         : context.grays.gray7;
     final foregroundColor = widget.enabled
-        ? context.brands.beatOrange2
+        ? !isDark
+              ? AppColor.beatOrange2
+              : AppColor.white
         : context.grays.gray4;
 
     return Semantics(

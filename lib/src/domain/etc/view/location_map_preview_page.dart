@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
@@ -193,6 +194,8 @@ class _InfoLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -219,7 +222,9 @@ class _InfoLine extends StatelessWidget {
               const SizedBox(width: AppSpacing.x4),
               Text(
                 label,
-                style: FontStyles.semi12.copyWith(color: context.grays.gray1),
+                style: FontStyles.semi12.copyWith(
+                  color: !isDark ? AppColor.gray1 : AppColor.white,
+                ),
               ),
             ],
           ),

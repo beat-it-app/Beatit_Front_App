@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
@@ -27,8 +28,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 // 목록에는 작성자 ID가 없어서 상세 API를 조회합니다.
 // 이미 필요한 상세 조회를 재사용하여 목록의 응답 상태도 보완합니다.
 // 서버가 NOT_RESPONDED를 반환하더라도 상세에 선택 기록이 있으면 응답 완료입니다.
-final _meetitListDetailProvider =
-    FutureProvider.autoDispose.family<MeetitDetailData?, int>((ref, meetitId) async {
+final _meetitListDetailProvider = FutureProvider.autoDispose
+    .family<MeetitDetailData?, int>((ref, meetitId) async {
       final currentUserId = ref.watch(authProvider).asData?.value?.userId;
       if (currentUserId == null) return null;
       try {
@@ -208,7 +209,9 @@ class _PostMainPageState extends ConsumerState<PostMainPage> {
     if (type == PostMainType.meetit) {
       ref.invalidate(_meetitListDetailProvider(postId));
     }
-    await _loadSelected(keyword: widget.searchOnly ? _searchController.text : '');
+    await _loadSelected(
+      keyword: widget.searchOnly ? _searchController.text : '',
+    );
   }
 
   Future<void> _handleMeetitDelete(MeetitListItem item) async {
@@ -838,10 +841,7 @@ class _PollSection extends StatelessWidget {
                 'assets/icons/check/check.svg',
                 width: 14,
                 height: 14,
-                colorFilter: ColorFilter.mode(
-                  context.grays.white,
-                  BlendMode.srcIn,
-                ),
+                colorFilter: ColorFilter.mode(AppColor.white, BlendMode.srcIn),
               ),
             ),
             const SizedBox(width: AppSpacing.x4),
@@ -974,12 +974,18 @@ class _MeetitListItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final detail = ref.watch(_meetitListDetailProvider(item.meetitId)).asData?.value;
+    final detail = ref
+        .watch(_meetitListDetailProvider(item.meetitId))
+        .asData
+        ?.value;
     final currentUserId = ref.watch(authProvider).asData?.value?.userId;
-    final canDelete = currentUserId != null && detail?.creatorId == currentUserId;
+    final canDelete =
+        currentUserId != null && detail?.creatorId == currentUserId;
     // 상세 응답자 명단과 실제 시간표 선택 기록을 모두 확인합니다.
     // 목록 API의 RESPONDED는 보존하고, 상세에 근거가 있을 때만 보완합니다.
-    final hasDetailedResponse = currentUserId != null && detail != null &&
+    final hasDetailedResponse =
+        currentUserId != null &&
+        detail != null &&
         (detail.respondedParticipants.any(
               (participant) => participant.userId == currentUserId,
             ) ||
@@ -995,8 +1001,7 @@ class _MeetitListItem extends ConsumerWidget {
       MeetitMyResponseStatus.notResponded => '미응답',
       MeetitMyResponseStatus.notParticipant => '참여 대상 아님',
     };
-    final hasResponded =
-        responseStatus == MeetitMyResponseStatus.responded;
+    final hasResponded = responseStatus == MeetitMyResponseStatus.responded;
 
     return _PostItemTapSurface(
       semanticLabel: '${item.title} 밋잇 상세 보기',

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/domain/meetit/model/meetit_detail_response.dart';
@@ -119,6 +120,8 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
     _horizontalScrollController.dispose();
     super.dispose();
   }
+
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
 
   @override
   Widget build(BuildContext context) {
@@ -309,6 +312,7 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
   Widget _buildDateOnlyCell(BuildContext context, DateTime date) {
     final slotStart = DateUtils.dateOnly(date);
     final enabled = _canEdit;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Semantics(
       button: enabled,
@@ -328,7 +332,9 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
             Text(
               '${date.month}/${date.day}',
               maxLines: 1,
-              style: FontStyles.semi14.copyWith(color: context.grays.gray1),
+              style: FontStyles.semi14.copyWith(
+                color: !isDark ? AppColor.gray1 : AppColor.white,
+              ),
             ),
             Text(
               _weekdayLabel(date.weekday),
@@ -439,6 +445,8 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
   }
 
   Widget _buildDateHeader(BuildContext context, List<DateTime> dates) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return SizedBox(
       height: _headerHeight,
       child: Row(
@@ -453,7 +461,7 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
                   Text(
                     '${date.month}/${date.day}',
                     style: FontStyles.semi14.copyWith(
-                      color: context.grays.gray1,
+                      color: !isDark ? AppColor.gray1 : AppColor.white,
                     ),
                   ),
                   const SizedBox(height: 1.0),
@@ -476,9 +484,9 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
     required List<DateTime> dates,
     required int slotCount,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final gridHeight = slotCount * _cellHeight + _gapHeight;
     final gridWidth = dates.length * _cellWidth;
-
     final grid = SizedBox(
       width: gridWidth,
       height: gridHeight,
@@ -506,14 +514,14 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
                             _GridPosition(row: row, column: column),
                           ),
                         )
-                      : context.grays.gray3,
+                      : AppColor.gray3,
                 ),
               ),
           Positioned.fill(
             child: IgnorePointer(
               child: CustomPaint(
                 painter: _MeetitGridLinePainter(
-                  lineColor: context.grays.gray1,
+                  lineColor: !isDark ? AppColor.gray1 : AppColor.gray6,
                   columnCount: dates.length,
                   slotCount: slotCount,
                   cellWidth: _cellWidth,
@@ -645,7 +653,7 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
     if (availableCount == 0) return context.grays.white;
 
     final ratio = (availableCount / denominator).clamp(0.0, 1.0).toDouble();
-    return Color.lerp(context.grays.white, context.brands.beatOrange1, ratio) ??
+    return Color.lerp(AppColor.white, context.brands.beatOrange1, ratio) ??
         context.brands.beatOrange1;
   }
 
@@ -670,7 +678,7 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
         .clamp(0.0, 1.0)
         .toDouble();
 
-    return Color.lerp(context.grays.white, context.brands.beatOrange1, ratio) ??
+    return Color.lerp(AppColor.white, context.brands.beatOrange1, ratio) ??
         context.brands.beatOrange1;
   }
 

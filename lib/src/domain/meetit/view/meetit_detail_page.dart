@@ -339,6 +339,10 @@ class _MeetitDetailPageState extends ConsumerState<MeetitDetailPage> {
                           'assets/icons/meetit/back.svg',
                           width: 22,
                           height: 22,
+                          colorFilter: ColorFilter.mode(
+                            context.grays.gray5,
+                            BlendMode.srcIn,
+                          ),
                         ),
                       ),
                     ),

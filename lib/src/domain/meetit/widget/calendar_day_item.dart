@@ -33,6 +33,8 @@ class CalendarDayItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Semantics(
       button: !_isDisabled,
       enabled: !_isDisabled,
@@ -55,9 +57,7 @@ class CalendarDayItem extends StatelessWidget {
               ),
               child: Text(
                 '${date.day}',
-                style: FontStyles.med14.copyWith(
-                  color: _textColor(context),
-                ),
+                style: FontStyles.med14.copyWith(color: _textColor(context)),
               ),
             ),
           ),

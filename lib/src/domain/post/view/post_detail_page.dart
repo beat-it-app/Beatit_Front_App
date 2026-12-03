@@ -429,7 +429,7 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
                       const SizedBox(height: AppSpacing.x16),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.x16,
+                          horizontal: AppSpacing.x10,
                         ),
                         width: double.infinity,
                         child: Wrap(
