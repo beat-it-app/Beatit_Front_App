@@ -13,7 +13,7 @@ abstract final class AppColor {
   static const gray7 = Color(0xFFE2E2E2);
   static const gray8 = Color(0xFFF1F1F1);
   static const white = Color(0xFFFFFFFF);
-  static const grayBackground = Color(0x801B1B1B);
+  static const grayBackground = Color(0xFF1B1B1B);
 
   // Tint Colors
   static const beatOrange1 = Color(0xFFFF5518);

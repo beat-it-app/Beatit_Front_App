@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
@@ -14,9 +15,10 @@ class PrivacyConsentPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final colors = Theme.of(context).colorScheme;
     final bodyStyle = FontStyles.med12.copyWith(
-      color: context.grays.gray1,
+      color: !isDark ? context.grays.gray1 : AppColor.white,
       height: 1.8,
       fontSize: 13.0,
     );
@@ -59,7 +61,9 @@ class PrivacyConsentPage extends StatelessWidget {
                         Text(
                           '※ 닉네임, 프로필 사진, 팀 공간에 공유한 콘텐츠는 같은 팀의 팀원에게 표시됩니다.',
                           style: FontStyles.med11.copyWith(
-                            color: context.grays.gray1,
+                            color: !isDark
+                                ? context.grays.gray1
+                                : AppColor.white,
                             height: 1.5,
                             fontSize: 13.0,
                           ),
@@ -204,12 +208,13 @@ class _PrivacyTableState extends State<_PrivacyTable> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final headerStyle = FontStyles.bold14.copyWith(
-      color: context.grays.gray1,
+      color: !isDark ? context.grays.gray1 : AppColor.white,
       fontSize: 12.0,
     );
     final bodyStyle = FontStyles.bold14.copyWith(
-      color: context.grays.gray4,
+      color: !isDark ? context.grays.gray4 : AppColor.gray5,
       height: 1.3,
       fontSize: 12.0,
     );

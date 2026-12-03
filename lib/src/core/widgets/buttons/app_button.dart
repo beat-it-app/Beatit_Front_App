@@ -70,8 +70,19 @@ class AppButton extends StatelessWidget {
         onPressed: _isDisabled ? null : onPressed,
         style: _sizeStyle.merge(
           FilledButton.styleFrom(
-            backgroundColor: colors.secondary,
-            foregroundColor: colors.onSecondary,
+            backgroundColor: colors.brightness == Brightness.dark
+                ? AppColor.gray2
+                : colors.secondary,
+            foregroundColor: colors.brightness == Brightness.dark
+                ? AppColor.white
+                : colors.onSecondary,
+            // null이면 테마의 비활성 색상 사용
+            disabledBackgroundColor: colors.brightness == Brightness.dark
+                ? AppColor.gray1
+                : null,
+            disabledForegroundColor: colors.brightness == Brightness.dark
+                ? AppColor.gray4
+                : null,
           ),
         ),
         child: child,
