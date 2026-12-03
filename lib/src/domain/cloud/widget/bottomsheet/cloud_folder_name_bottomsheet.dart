@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
@@ -14,11 +15,16 @@ Future<String?> showCloudFolderNameBottomSheet({
   String itemLabel = '파일',
   bool preserveExtension = false,
 }) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+
   return showModalBottomSheet<String>(
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
     backgroundColor: context.grays.white.withValues(alpha: 0.0),
+    barrierColor: !isDark
+        ? Colors.black54
+        : AppColor.gray1.withValues(alpha: 0.54),
     builder: (_) => CloudFolderNameBottomSheet(
       initialName: initialName,
       isItemName: isItemName,

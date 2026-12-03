@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
@@ -13,12 +14,16 @@ Future<int?> showCloudPreviewFileListBottomSheet({
   required int itemCount,
   required CloudPreviewFileItemBuilder itemBuilder,
 }) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+
   return showModalBottomSheet<int>(
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
     backgroundColor: context.grays.white.withValues(alpha: 0.0),
-    barrierColor: context.grays.black.withValues(alpha: 0.6),
+    barrierColor: !isDark
+        ? AppColor.black.withValues(alpha: 0.6)
+        : AppColor.gray1.withValues(alpha: 0.6),
     builder: (context) {
       return FractionallySizedBox(
         heightFactor: 0.8,

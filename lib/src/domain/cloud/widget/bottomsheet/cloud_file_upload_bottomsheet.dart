@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
@@ -19,11 +20,16 @@ Future<CloudFileUploadSelection?> showCloudFileUploadBottomSheet({
   final initialSelection = await _pickCloudFile(context);
   if (!context.mounted || initialSelection == null) return null;
 
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+
   return showModalBottomSheet<CloudFileUploadSelection>(
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
     backgroundColor: context.grays.white.withValues(alpha: 0.0),
+    barrierColor: !isDark
+        ? Colors.black54
+        : AppColor.gray1.withValues(alpha: 0.54),
     builder: (_) =>
         CloudFileUploadBottomSheet(initialSelection: initialSelection),
   );
@@ -54,8 +60,12 @@ const Set<String> _allowedCloudFileExtensions = {
 
 Future<AppMediaSource?> _chooseCloudFileSource(BuildContext context) {
   if (defaultTargetPlatform == TargetPlatform.iOS) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return showCupertinoModalPopup<AppMediaSource>(
       context: context,
+      barrierColor: !isDark
+          ? kCupertinoModalBarrierColor
+          : AppColor.gray1.withValues(alpha: 0.2),
       builder: (sheetContext) => CupertinoActionSheet(
         actions: [
           CupertinoActionSheetAction(

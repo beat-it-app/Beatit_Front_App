@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
@@ -15,12 +16,16 @@ Future<LinkCreateBottomsheetResult?> showLinkCreateBottomsheet({
   String? initialTitle,
   String? initialUrl,
 }) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+
   return showModalBottomSheet<LinkCreateBottomsheetResult>(
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
     backgroundColor: context.grays.white.withValues(alpha: 0.0),
-    barrierColor: context.grays.black.withValues(alpha: 0.6),
+    barrierColor: !isDark
+        ? AppColor.black.withValues(alpha: 0.6)
+        : AppColor.gray1.withValues(alpha: 0.6),
     builder: (context) {
       final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
       return Padding(
@@ -233,7 +238,7 @@ class _LinkCreateBottomsheetState extends State<LinkCreateBottomsheet> {
                         _urlController.clear();
                       },
                       child: Padding(
-                        padding: const EdgeInsets.only(right: AppSpacing.x12),
+                        padding: const EdgeInsets.only(right: AppSpacing.x8),
                         child: Icon(
                           Icons.cancel_rounded,
                           size: 18,
@@ -270,7 +275,7 @@ class _LinkCreateBottomsheetState extends State<LinkCreateBottomsheet> {
                     onPressed: () {
                       Navigator.of(context).pop();
                     },
-                    variant: ButtonVariant.gray,
+                    variant: ButtonVariant.outlinedGray,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.x8),

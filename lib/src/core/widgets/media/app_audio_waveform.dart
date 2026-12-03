@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:just_waveform/just_waveform.dart';
 
-typedef AppAudioSelectionChanged =
-    void Function(Duration start, Duration end);
+typedef AppAudioSelectionChanged = void Function(Duration start, Duration end);
 
 /// 음성 미리보기에서 공통 사용하는 파형 타임라인입니다.
 ///
@@ -40,12 +40,16 @@ class AppAudioWaveform extends StatefulWidget {
   final Duration duration;
   final Duration position;
   final ValueChanged<Duration> onSeek;
+
   /// 플레이어 positionStream의 갱신 간격 사이에서도 파형을 부드럽게 이동시킵니다.
   final bool isPlaying;
+
   /// 드래그하는 동안 재생을 일시정지합니다.
   final VoidCallback? onScrubStart;
+
   /// 손을 뗐을 때 최종 위치로 seek한 뒤 재생을 재개합니다.
   final Future<void> Function(Duration)? onScrubEnd;
+
   /// 파형 막대의 두께와 간격은 기존 디자인인 3px + 3px을 유지합니다.
   final double waveformBarWidth;
   final double waveformBarGap;
@@ -104,7 +108,8 @@ class _AppAudioWaveformState extends State<AppAudioWaveform> {
     super.initState();
     _resetPlaybackClock(widget.position);
     _playbackTicker = Ticker((_) {
-      if (!mounted || !widget.isPlaying || _pendingScrubPosition != null) return;
+      if (!mounted || !widget.isPlaying || _pendingScrubPosition != null)
+        return;
       setState(() => _smoothPosition = _estimatePlaybackPosition());
     });
     if (widget.isPlaying) _playbackTicker.start();
@@ -157,7 +162,8 @@ class _AppAudioWaveformState extends State<AppAudioWaveform> {
     if (widget.duration != oldWidget.duration ||
         (!oldWidget.isPlaying && widget.isPlaying)) {
       _resetPlaybackClock(widget.position);
-    } else if (widget.isPlaying && widget.position != oldWidget.position &&
+    } else if (widget.isPlaying &&
+        widget.position != oldWidget.position &&
         _pendingScrubPosition == null) {
       // positionStream은 프레임마다 발행되지 않습니다. 작은 오차로 매번
       // 파형을 되감지 않고, 실제 seek나 반복 재생에 해당하는 큰 차이만 동기화합니다.
@@ -166,7 +172,8 @@ class _AppAudioWaveformState extends State<AppAudioWaveform> {
       if (driftUs.abs() > 450000) {
         _resetPlaybackClock(widget.position);
       }
-    } else if (!widget.isPlaying && widget.position != oldWidget.position &&
+    } else if (!widget.isPlaying &&
+        widget.position != oldWidget.position &&
         _pendingScrubPosition == null) {
       _resetPlaybackClock(widget.position);
     }
@@ -188,9 +195,12 @@ class _AppAudioWaveformState extends State<AppAudioWaveform> {
       _visibleFractionBeforeSelection = _visibleFraction;
       final durationSeconds = _durationInSeconds(widget.duration);
       if (durationSeconds > 0) {
-        final selectionSeconds = (endUs - startUs) / Duration.microsecondsPerSecond;
-        _visibleFraction = (math.max(12.0, selectionSeconds * 2.2) / durationSeconds)
-            .clamp(0.001, 1.0).toDouble();
+        final selectionSeconds =
+            (endUs - startUs) / Duration.microsecondsPerSecond;
+        _visibleFraction =
+            (math.max(12.0, selectionSeconds * 2.2) / durationSeconds)
+                .clamp(0.001, 1.0)
+                .toDouble();
       }
     } else if (oldWidget.isSelectionMode && !widget.isSelectionMode) {
       _stopAutoScroll();
@@ -235,18 +245,22 @@ class _AppAudioWaveformState extends State<AppAudioWaveform> {
     // hit target without stealing taps on the white handle itself.
     const visualInset = 6.0;
     final visualPlaybackX = endX - startX > visualInset * 2
-        ? _timeToX(widget.position, width)
-            .clamp(startX + visualInset, endX - visualInset)
-            .toDouble()
+        ? _timeToX(
+            widget.position,
+            width,
+          ).clamp(startX + visualInset, endX - visualInset).toDouble()
         : _timeToX(widget.position, width);
-    final onOrangeLine = endX - startX > visualInset * 2 &&
+    final onOrangeLine =
+        endX - startX > visualInset * 2 &&
         (pointerX - visualPlaybackX).abs() <= 7.0 &&
-        pointerX > startX + 4.0 && pointerX < endX - 4.0;
+        pointerX > startX + 4.0 &&
+        pointerX < endX - 4.0;
     _activeHandle = onOrangeLine
         ? null
         : _hitTestSelectionHandle(pointerX, width);
     // Other points within the selected region also seek; outside it pans.
-    _isDraggingPlaybackIndicator = onOrangeLine ||
+    _isDraggingPlaybackIndicator =
+        onOrangeLine ||
         (_activeHandle == null &&
             pointerX > startX + _handleHitSlop &&
             pointerX < endX - _handleHitSlop);
@@ -584,6 +598,8 @@ class _AppAudioWaveformState extends State<AppAudioWaveform> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return SizedBox(
       width: double.infinity,
       height: widget.containerHeight + (_playheadExtension * 2),
@@ -616,13 +632,19 @@ class _AppAudioWaveformState extends State<AppAudioWaveform> {
                     isSelectionMode: widget.isSelectionMode,
                     selectionStart: widget.selectionStart,
                     selectionEnd: widget.selectionEnd,
-                    backgroundColor: context.grays.white,
-                    borderColor: context.grays.gray7,
-                    unselectedWaveformColor: context.grays.gray6,
-                    selectedWaveformColor: context.grays.gray2,
+                    backgroundColor: !isDark
+                        ? AppColor.white
+                        : AppColor.grayBackground,
+                    borderColor: !isDark ? AppColor.gray7 : Colors.transparent,
+                    unselectedWaveformColor: !isDark
+                        ? AppColor.gray6
+                        : AppColor.gray2,
+                    selectedWaveformColor: AppColor.gray2,
                     playheadBorderColor: context.grays.gray5,
-                    playheadFillColor: context.grays.white,
-                    selectionFillColor: context.brands.beatOrange5,
+                    playheadFillColor: AppColor.white,
+                    selectionFillColor: !isDark
+                        ? AppColor.beatOrange5
+                        : AppColor.beatOrange3,
                     playbackIndicatorColor: context.brands.beatOrange1,
                     containerHeight: widget.containerHeight,
                     playheadExtension: _playheadExtension,
@@ -787,7 +809,8 @@ class _AppAudioWaveformPainter extends CustomPainter {
   }
 
   void _paintCurrentPosition(Canvas canvas, Size size) {
-    if (visibleSeconds <= 0 || playbackPosition < selectionStart ||
+    if (visibleSeconds <= 0 ||
+        playbackPosition < selectionStart ||
         playbackPosition > selectionEnd) {
       return;
     }
@@ -800,8 +823,10 @@ class _AppAudioWaveformPainter extends CustomPainter {
     final minX = math.max(0.0, startX + innerGap);
     final maxX = math.min(size.width, endX - innerGap);
     if (maxX <= minX) return;
-    final x = _timeToX(playbackPosition, size.width)
-        .clamp(minX, maxX).toDouble();
+    final x = _timeToX(
+      playbackPosition,
+      size.width,
+    ).clamp(minX, maxX).toDouble();
 
     canvas.drawLine(
       Offset(x, playheadExtension),
@@ -880,7 +905,8 @@ class _AppAudioWaveformPainter extends CustomPainter {
       final timeSeconds = bar * secondsPerBar;
       if (timeSeconds < 0 || timeSeconds > durationSeconds) continue;
 
-      final x = rect.left +
+      final x =
+          rect.left +
           ((timeSeconds - windowStart) / visibleSeconds) * rect.width;
       final sampleDuration = Duration(
         microseconds: (timeSeconds * Duration.microsecondsPerSecond).round(),

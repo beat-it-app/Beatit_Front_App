@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/domain/cloud/view/cloud_file_preview.dart';
@@ -514,15 +515,39 @@ class _VideoPreviewPlayerState extends State<_VideoPreviewPlayer> {
 
   bool get _isRepeatEnabled => _repeatMode != _VideoRepeatMode.off;
 
+  /// 일부 MP4는 재생은 되지만 길이가 0 또는 1ms처럼 비정상 값으로 전달된다.
+  bool get _isDurationUnknown => _duration < const Duration(milliseconds: 100);
+
+  /// video_player는 value.position을 길이 이하로 잘라내므로,
+  /// 길이를 모를 때는 현재 위치를 플레이어에서 직접 읽어 온다.
+  Duration _rawPosition = Duration.zero;
+  Timer? _rawPositionTimer;
+
   @override
   void initState() {
     super.initState();
     _selectionEnd = _duration;
     _controller.addListener(_handleControllerChanged);
+
+    if (_isDurationUnknown) {
+      // 길이 기준의 전체 반복을 판단할 수 없어 플레이어의 반복 기능을 사용한다.
+      unawaited(_controller.setLooping(_isRepeatEnabled));
+      _rawPositionTimer = Timer.periodic(
+        const Duration(milliseconds: 500),
+        (_) => unawaited(_updateRawPosition()),
+      );
+    }
+  }
+
+  Future<void> _updateRawPosition() async {
+    final position = await _controller.position;
+    if (!mounted || position == null || position == _rawPosition) return;
+    setState(() => _rawPosition = position);
   }
 
   @override
   void dispose() {
+    _rawPositionTimer?.cancel();
     _controller.removeListener(_handleControllerChanged);
     super.dispose();
   }
@@ -538,6 +563,12 @@ class _VideoPreviewPlayerState extends State<_VideoPreviewPlayer> {
 
   void _handleControllerChanged() {
     if (!mounted || _isInternalSeek || !_controller.value.isInitialized) {
+      return;
+    }
+
+    // 길이를 모르면 위치 기반의 반복 처리를 하지 않는다.
+    if (_isDurationUnknown) {
+      setState(() {});
       return;
     }
 
@@ -592,6 +623,16 @@ class _VideoPreviewPlayerState extends State<_VideoPreviewPlayer> {
       return;
     }
 
+    if (_isDurationUnknown) {
+      // play()는 position이 길이와 같으면 처음으로 되감으므로, 값을 어긋나게
+      // 만들어 일시정지한 지점에서 이어 재생한다.
+      _controller.value = _controller.value.copyWith(
+        position: _duration + const Duration(milliseconds: 1),
+      );
+      await _controller.play();
+      return;
+    }
+
     final duration = _duration;
     final position = _currentPosition;
 
@@ -616,7 +657,9 @@ class _VideoPreviewPlayerState extends State<_VideoPreviewPlayer> {
               ? _VideoRepeatMode.off
               : _VideoRepeatMode.whole);
 
-    await _controller.setLooping(false);
+    await _controller.setLooping(
+      _isDurationUnknown && nextMode == _VideoRepeatMode.whole,
+    );
 
     if (!mounted) return;
     setState(() {
@@ -625,7 +668,12 @@ class _VideoPreviewPlayerState extends State<_VideoPreviewPlayer> {
   }
 
   Future<void> _toggleSelectionMode() async {
-    if (!_controller.value.isInitialized || _duration <= Duration.zero) {
+    if (!_controller.value.isInitialized) return;
+
+    if (_isDurationUnknown) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('영상 길이를 확인할 수 없어 구간 선택을 사용할 수 없습니다.')),
+      );
       return;
     }
 
@@ -834,14 +882,26 @@ class _VideoPreviewPlayerState extends State<_VideoPreviewPlayer> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 AppPlaybackTimeLabels(
-                                  position: _currentPosition,
+                                  position: _isDurationUnknown
+                                      ? _rawPosition
+                                      : _currentPosition,
                                   duration: _duration,
+                                  isDurationUnknown: _isDurationUnknown,
                                   isSelectionMode: _isSelectionMode,
                                   selectionStart: _selectionStart,
                                   selectionEnd: _selectionEnd,
                                 ),
                                 const SizedBox(height: AppSpacing.x8),
-                                AppVideoTimeline(
+                                if (_isDurationUnknown)
+                                  _UnknownDurationBar(
+                                    height: responsive
+                                        ? CloudMediaPreviewLayout.timelineHeight(
+                                            contentWidth,
+                                          )
+                                        : 60.0,
+                                  )
+                                else
+                                  AppVideoTimeline(
                                   containerHeight: responsive
                                       ? CloudMediaPreviewLayout.timelineHeight(
                                           contentWidth,
@@ -877,6 +937,36 @@ class _VideoPreviewPlayerState extends State<_VideoPreviewPlayer> {
           },
         );
       },
+    );
+  }
+}
+
+/// 영상 길이를 알 수 없을 때 재생바 자리에 표시하는 안내.
+class _UnknownDurationBar extends StatelessWidget {
+  const _UnknownDurationBar({required this.height});
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      width: double.infinity,
+      height: height,
+      margin: const EdgeInsets.symmetric(vertical: AppSpacing.x4),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: !isDark ? context.grays.white : AppColor.grayBackground,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: !isDark ? context.grays.gray7 : Colors.transparent,
+        ),
+      ),
+      child: Text(
+        '영상 길이를 확인할 수 없어요',
+        style: FontStyles.med14.copyWith(color: context.grays.gray5),
+      ),
     );
   }
 }

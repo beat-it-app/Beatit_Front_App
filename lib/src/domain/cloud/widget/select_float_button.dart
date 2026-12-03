@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
@@ -112,6 +113,7 @@ class CloudSelectionFloatingBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final visibleCount = <bool>[
       showDelete,
       showMove,
@@ -127,9 +129,15 @@ class CloudSelectionFloatingBar extends StatelessWidget {
       width: width,
       height: 66.0,
       decoration: BoxDecoration(
-        color: context.grays.white.withValues(alpha: 0.9),
+        color: !isDark
+            ? AppColor.white.withValues(alpha: 0.9)
+            : AppColor.gray1.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(AppRadius.xxxl),
-        border: Border.all(color: context.grays.gray7.withValues(alpha: 0.9)),
+        border: Border.all(
+          color: !isDark
+              ? context.grays.gray7.withValues(alpha: 0.9)
+              : Colors.transparent,
+        ),
         boxShadow: [
           BoxShadow(
             color: context.grays.black.withValues(alpha: 0.01),
@@ -214,8 +222,9 @@ class _CloudFloatingIconButtonState extends State<_CloudFloatingIconButton> {
         : isActive
         ? context.grays.gray7.withValues(alpha: 0.9)
         : context.grays.white.withValues(alpha: 0.0);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final iconColor = widget.isEnabled
-        ? context.grays.gray1
+        ? (!isDark ? context.grays.gray1 : AppColor.white)
         : context.grays.gray4;
 
     return Semantics(
@@ -332,10 +341,7 @@ class _CloudConfirmFloatingButtonState
                 'assets/icons/check/check.svg',
                 width: 24.0,
                 height: 24.0,
-                colorFilter: ColorFilter.mode(
-                  context.grays.white,
-                  BlendMode.srcIn,
-                ),
+                colorFilter: ColorFilter.mode(AppColor.white, BlendMode.srcIn),
               ),
             ),
           ),

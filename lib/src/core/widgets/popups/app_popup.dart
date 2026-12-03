@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
@@ -92,8 +93,14 @@ class AppPopup extends StatelessWidget {
       }
     }
 
+    final isDark =
+        (theme ?? Theme.of(context)).brightness == Brightness.dark;
+
     final result = await showDialog<bool>(
       context: context,
+      barrierColor: !isDark
+          ? Colors.black54
+          : AppColor.gray1.withValues(alpha: 0.54),
       barrierDismissible: barrierDismissible,
       builder: (_) {
         final popup = AppPopup(

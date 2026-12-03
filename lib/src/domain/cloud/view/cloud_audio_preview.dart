@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/domain/cloud/view/cloud_file_preview.dart';
@@ -660,7 +661,9 @@ class _CloudAudioPreviewState extends State<CloudAudioPreview> {
       final selectionStartUs = currentUs >= sourceUs
           ? math.max(0, sourceUs - desiredSpanUs).toInt()
           : currentUs;
-      final selectionEndUs = math.min(sourceUs, selectionStartUs + desiredSpanUs).toInt();
+      final selectionEndUs = math
+          .min(sourceUs, selectionStartUs + desiredSpanUs)
+          .toInt();
       final selectionStart = Duration(microseconds: selectionStartUs);
       final selectionEnd = Duration(microseconds: selectionEndUs);
       final clampedPosition = _clampDuration(
@@ -849,8 +852,6 @@ class _CloudAudioPreviewState extends State<CloudAudioPreview> {
     double waveformHeight = 60.0,
   }) {
     final responsive = availableHeight != null;
-    // 작은 화면에서는 최소 간격만 남기고, 여유 공간은 실제 콘텐츠 높이에
-    // 맞춰 분배합니다. 글자 크기와 재생 버튼 크기는 변경하지 않습니다.
     final sectionGap = availableHeight == null
         ? AppSpacing.x30
         : (availableHeight * 0.035).clamp(12.0, 24.0).toDouble();
@@ -870,6 +871,7 @@ class _CloudAudioPreviewState extends State<CloudAudioPreview> {
                 width: iconWidth ?? 200.0,
                 height: responsive ? null : 170.0,
                 fit: BoxFit.contain,
+                colorFilter: ColorFilter.mode(AppColor.gray5, BlendMode.srcIn),
               ),
             ),
             SizedBox(height: sectionGap),
@@ -882,9 +884,7 @@ class _CloudAudioPreviewState extends State<CloudAudioPreview> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: FontStyles.semi20.copyWith(
-                    color: context.grays.gray5,
-                  ),
+                  style: FontStyles.semi20.copyWith(color: context.grays.gray5),
                 ),
                 if (_currentFile.sizeLabel?.isNotEmpty == true)
                   Text(
@@ -1006,10 +1006,7 @@ class _CloudAudioPreviewState extends State<CloudAudioPreview> {
       ),
       body: CloudPreviewBackground(
         child: widget.useResponsiveLayout
-            ? CloudMediaPreviewLayout(
-                child: _buildBody(),
-                actions: actions,
-              )
+            ? CloudMediaPreviewLayout(child: _buildBody(), actions: actions)
             : Stack(
                 fit: StackFit.expand,
                 children: [
@@ -1017,7 +1014,8 @@ class _CloudAudioPreviewState extends State<CloudAudioPreview> {
                   if (showActions)
                     Positioned(
                       left: AppSpacing.x16,
-                      bottom: AppSpacing.x16 + MediaQuery.paddingOf(context).bottom,
+                      bottom:
+                          AppSpacing.x16 + MediaQuery.paddingOf(context).bottom,
                       child: actions!,
                     ),
                 ],
