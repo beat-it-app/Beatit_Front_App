@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
@@ -124,8 +125,8 @@ class _MemberRoleBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, backgroundColor) = switch (role) {
-      MemberSelectionRole.leader => ('대표', context.grays.gray1),
-      MemberSelectionRole.manager => ('운영진', context.brands.beatOrange1),
+      MemberSelectionRole.leader => ('대표', AppColor.gray1),
+      MemberSelectionRole.manager => ('운영진', AppColor.beatOrange2),
       MemberSelectionRole.member => ('', Colors.transparent),
     };
 
@@ -144,7 +145,7 @@ class _MemberRoleBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: FontStyles.med12.copyWith(color: context.grays.white),
+        style: FontStyles.med12.copyWith(color: AppColor.white),
       ),
     );
   }

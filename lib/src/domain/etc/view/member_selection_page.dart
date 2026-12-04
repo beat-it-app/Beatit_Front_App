@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/core/widgets/appbars/app_top_appbar.dart';
@@ -316,10 +317,10 @@ class _SelectAllRow extends StatelessWidget {
                 child: Center(
                   child: SvgPicture.asset(
                     'assets/icons/check/check.svg',
-                    width: 18.0,
-                    height: 18.0,
+                    width: 16.0,
+                    height: 16.0,
                     colorFilter: ColorFilter.mode(
-                      context.grays.white,
+                      AppColor.white,
                       BlendMode.srcIn,
                     ),
                   ),

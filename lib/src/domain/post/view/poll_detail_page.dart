@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/core/utils/should_show_updated_at.dart';
@@ -97,8 +98,12 @@ class _PollDetailPageState extends ConsumerState<PollDetailPage> {
   void _showOptionsPreview() {
     final data = _data;
     if (data == null) return;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet<void>(
       context: context,
+      barrierColor: !isDark
+          ? Colors.black54
+          : AppColor.gray1.withValues(alpha: 0.54),
       isScrollControlled: true,
       backgroundColor: context.colors.surface,
       builder: (sheetContext) => PollOptionsPreviewSheet(
@@ -127,8 +132,12 @@ class _PollDetailPageState extends ConsumerState<PollDetailPage> {
       return;
     final optionId = data.pollItems[index].itemId;
     final voters = _votersByOption[optionId] ?? const <PollVoter>[];
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet<void>(
       context: context,
+      barrierColor: !isDark
+          ? Colors.black54
+          : AppColor.gray1.withValues(alpha: 0.54),
       backgroundColor: context.colors.surface,
       isScrollControlled: true,
       builder: (_) => PollVotersSheet(

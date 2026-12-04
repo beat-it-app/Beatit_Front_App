@@ -402,9 +402,9 @@ class _PollSelectionBoxState extends State<PollSelectionBox> {
                                       _voteCounts[i] == _maxVoteCount
                                   ? colors.primary
                                   // 다크 모드의 선택된 항목은 배경이 밝아 어두운 색을 씁니다.
-                                  : isDark && _selectedIndexes.contains(i)
-                                  ? AppColor.gray1
-                                  : context.grays.black,
+                                  : !isDark || !_selectedIndexes.contains(i)
+                                  ? context.grays.black
+                                  : AppColor.gray1,
                             )
                           : widget.optionType == PollOptionDisplayType.text
                           ? const SizedBox.shrink()
