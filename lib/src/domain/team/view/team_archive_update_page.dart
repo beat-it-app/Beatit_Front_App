@@ -189,6 +189,7 @@ class _TeamArchiveUpdatePageState extends ConsumerState<TeamArchiveUpdatePage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppTopAppBar.closeOnly(
@@ -200,6 +201,7 @@ class _TeamArchiveUpdatePageState extends ConsumerState<TeamArchiveUpdatePage> {
             title: '작성을 중단하시겠습니까?',
             content: '중단 시, 수정된 내용은\n저장되지 않습니다.',
             warningType: WarningType.circle,
+            warningColor: isDark ? context.grays.gray1 : null,
             contentType: ContentType.small,
             buttonNum: ButtonNum.two,
             buttonSymmetric: ButtonSymmetric.horizontal,

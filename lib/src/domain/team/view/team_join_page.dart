@@ -14,6 +14,8 @@ import 'package:beatit_front_app/src/domain/team/provider/team_join_provider.dar
 import 'package:beatit_front_app/src/domain/team/view/team_select_page.dart';
 import 'package:beatit_front_app/src/domain/team/widget/team_join_success_popup.dart';
 
+import '../../../core/theme/app_colors.dart';
+
 class TeamJoinPage extends ConsumerStatefulWidget {
   const TeamJoinPage({super.key});
 
@@ -186,8 +188,8 @@ class _TeamJoinPageState extends ConsumerState<TeamJoinPage> {
                   AppButton(
                     text: '확인',
                     variant: _canSubmit
-                        ? ButtonVariant.darkGray
-                        : ButtonVariant.gray,
+                        ? ButtonVariant.gray1White
+                        : ButtonVariant.gray1White,
                     height: ButtonHeight.small,
                     width: ButtonWidth.medium,
                     onPressed: state.isVerifying ? null : _handleVerifyCode,
@@ -240,7 +242,7 @@ class _TeamJoinPageState extends ConsumerState<TeamJoinPage> {
                                     Text(
                                       _teamType,
                                       style: FontStyles.med14.copyWith(
-                                        color: context.colors.primary,
+                                        color: AppColor.beatOrange2,
                                       ),
                                     ),
                                     const SizedBox(height: 12),

@@ -14,6 +14,8 @@ import 'package:beatit_front_app/src/domain/team/model/team_member_position_mode
 import 'package:beatit_front_app/src/domain/team/provider/team_member_provider.dart';
 import 'package:beatit_front_app/src/domain/team/view/team_select_page.dart';
 
+import '../../../core/theme/app_colors.dart';
+
 class TeamMemberPage extends ConsumerStatefulWidget {
   const TeamMemberPage({super.key});
 
@@ -226,7 +228,7 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: context.grays.gray1,
+                      color: AppColor.gray1,
                       borderRadius: BorderRadius.circular(5),
                     ),
                     child: Text(
@@ -498,6 +500,8 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
     List<TeamMemberModel> members,
     ColorScheme colors,
   ) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+
     if (members.isEmpty) {
       return Center(
         child: Text(
@@ -544,12 +548,12 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
             rightWidget = Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: context.grays.gray8,
+                color: isDark ? AppColor.gray6 : AppColor.gray6,
                 borderRadius: BorderRadius.circular(5),
               ),
               child: Text(
                 '운영진',
-                style: FontStyles.med14.copyWith(color: context.grays.gray1),
+                style: FontStyles.med14.copyWith(color: AppColor.gray1),
               ),
             );
           }
@@ -620,12 +624,12 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
             rightWidget = Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: context.grays.gray2,
+                color: isDark ? AppColor.gray1 : AppColor.gray2,
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
                 '대표',
-                style: FontStyles.med12.copyWith(color: Colors.white),
+                style: FontStyles.med14.copyWith(color: Colors.white),
               ),
             );
           } else {
@@ -671,7 +675,7 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
             } else {
               rightWidget = OutlinedButton(
                 style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: context.grays.gray7),
+                  side: BorderSide(color: AppColor.gray7),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(5),
                   ),

@@ -15,6 +15,8 @@ import 'package:beatit_front_app/src/domain/team/provider/team_select_provider.d
 import 'package:beatit_front_app/src/domain/team/view/team_create_start_page.dart';
 import 'package:beatit_front_app/src/domain/team/view/team_join_page.dart';
 
+import '../../../core/theme/app_colors.dart';
+
 class TeamSelectPage extends ConsumerStatefulWidget {
   const TeamSelectPage({super.key, this.showBackButton = false});
 
@@ -154,7 +156,7 @@ class _TeamSelectPageState extends ConsumerState<TeamSelectPage> {
           const SizedBox(height: AppSpacing.x10),
           Text(
             '버튼을 눌러 팀을 생성하거나 참여해보세요.',
-            style: FontStyles.med14.copyWith(color: context.grays.gray5),
+            style: FontStyles.med14.copyWith(color: AppColor.gray5),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.x70),
@@ -228,23 +230,89 @@ class _TeamSelectPageState extends ConsumerState<TeamSelectPage> {
     );
   }
 
-  Widget _buildTeamItemCard(BuildContext context, MyTeamModel team) {
-    final formattedDate = AppDateTimeFormatter.formatDateString(
-      team.createdAt,
+  Widget _buildDefaultBackgroundImage() {
+    return Container(
+      color: AppColor.black,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/images/team/team_view_profile.png',
+            fit: BoxFit.cover,
+          ),
+          Container(color: AppColor.black.withValues(alpha: 0.45)),
+        ],
+      ),
     );
+  }
+
+  Widget _buildTeamItemCard(BuildContext context, MyTeamModel team) {
+    final formattedDate = AppDateTimeFormatter.formatDateString(team.createdAt);
 
     final String? imageUrl = team.teamImageUrl;
     final bool hasImage = imageUrl != null && imageUrl.trim().isNotEmpty;
 
     if (!hasImage) {
-      return AppTeamCard(
-        genre: team.teamType,
-        teamName: team.teamName,
-        date: formattedDate,
-        height: 158,
-        showArrow: true,
-        titleStyle: FontStyles.bold28.copyWith(color: context.colors.onPrimary),
+      return GestureDetector(
         onTap: () => _handleTeamCardTap(team),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          child: SizedBox(
+            height: 158,
+            width: double.infinity,
+            child: Stack(
+              children: [
+                Positioned.fill(child: _buildDefaultBackgroundImage()),
+                Positioned.fill(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.x20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          team.teamType,
+                          style: FontStyles.med14.copyWith(
+                            color: AppColor.beatOrange2,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          team.teamName,
+                          style: FontStyles.bold28.copyWith(
+                            color: AppColor.white,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.x4),
+                        Text(
+                          '$formattedDate 개설',
+                          style: FontStyles.med14.copyWith(
+                            color: AppColor.white.withValues(alpha: 0.7),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: 20,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: SvgPicture.asset(
+                      'assets/icons/auth/back.svg',
+                      width: 24,
+                      height: 24,
+                      colorFilter: const ColorFilter.mode(
+                        AppColor.white,
+                        BlendMode.srcIn,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       );
     }
 
@@ -265,11 +333,11 @@ class _TeamSelectPageState extends ConsumerState<TeamSelectPage> {
                   imageUrl,
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) =>
-                      Container(color: const Color(0xFF1C1C1E)),
+                      _buildDefaultBackgroundImage(),
                 ),
               ),
               Positioned.fill(
-                child: Container(color: Colors.black.withOpacity(0.45)),
+                child: Container(color: AppColor.black.withValues(alpha: 0.45)),
               ),
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.x20),
@@ -279,18 +347,20 @@ class _TeamSelectPageState extends ConsumerState<TeamSelectPage> {
                     Text(
                       team.teamType,
                       style: FontStyles.med14.copyWith(
-                        color: context.colors.primary,
+                        color: AppColor.beatOrange2,
                       ),
                     ),
                     const SizedBox(height: 12),
                     Text(
                       team.teamName,
-                      style: FontStyles.bold28.copyWith(color: Colors.white),
+                      style: FontStyles.bold28.copyWith(color: AppColor.white),
                     ),
                     const SizedBox(height: AppSpacing.x4),
                     Text(
                       '$formattedDate 개설',
-                      style: FontStyles.med14.copyWith(color: Colors.white70),
+                      style: FontStyles.med14.copyWith(
+                        color: AppColor.white.withValues(alpha: 0.7),
+                      ),
                     ),
                   ],
                 ),
@@ -305,7 +375,7 @@ class _TeamSelectPageState extends ConsumerState<TeamSelectPage> {
                     width: 24,
                     height: 24,
                     colorFilter: const ColorFilter.mode(
-                      Colors.white,
+                      AppColor.white,
                       BlendMode.srcIn,
                     ),
                   ),
@@ -341,7 +411,7 @@ class _TeamActionBox extends StatelessWidget {
     final circleBackgroundColor = isSelected
         ? colors.primary
         : context.grays.gray8;
-    final iconColor = isSelected ? Colors.white : context.grays.gray5;
+    final iconColor = isSelected ? context.colors.surface : AppColor.gray5;
 
     return GestureDetector(
       onTap: onTap,

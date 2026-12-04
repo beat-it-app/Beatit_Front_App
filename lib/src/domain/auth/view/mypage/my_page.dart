@@ -15,6 +15,7 @@ import 'package:beatit_front_app/src/core/extensions/app_gray_colors.dart';
 import 'package:beatit_front_app/src/core/widgets/appbars/app_top_appbar.dart';
 import 'package:beatit_front_app/src/core/widgets/popups/app_popup.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../model/mypage/mypage_model.dart';
 import '../../provider/mypage_provider.dart';
 import '../../widget/team_switch_bottom_sheet.dart';
@@ -90,11 +91,16 @@ class _MyPageViewState extends ConsumerState<MyPageView> {
     }
   }
 
-  Widget _buildSocialBadges(List<String> socialAccounts) {
+  Widget _buildSocialBadges(
+    List<String> socialAccounts, {
+    required bool isDark,
+  }) {
     if (socialAccounts.isEmpty) return const SizedBox.shrink();
 
     final Map<String, String> socialIconPaths = {
-      'APPLE': 'assets/icons/auth/apple_profile.svg',
+      'APPLE': isDark
+          ? 'assets/icons/auth/apple_profile_dark.svg'
+          : 'assets/icons/auth/apple_profile.svg',
       'GOOGLE': 'assets/icons/auth/google_profile.svg',
       'KAKAO': 'assets/icons/auth/kakao_profile.svg',
       'NAVER': 'assets/icons/auth/naver_profile.svg',
@@ -118,6 +124,7 @@ class _MyPageViewState extends ConsumerState<MyPageView> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final colors = Theme.of(context).colorScheme;
     final state = ref.watch(myPageProvider);
 
@@ -201,7 +208,10 @@ class _MyPageViewState extends ConsumerState<MyPageView> {
                           const SizedBox(height: 8),
                           Row(
                             children: [
-                              _buildSocialBadges(data?.socialAccounts ?? []),
+                              _buildSocialBadges(
+                                data?.socialAccounts ?? [],
+                                isDark: isDark,
+                              ),
                               Text(
                                 data?.email ?? '',
                                 style: FontStyles.reg16.copyWith(
@@ -318,7 +328,7 @@ class _MyPageViewState extends ConsumerState<MyPageView> {
                               Text(
                                 currentTeam.type,
                                 style: FontStyles.med14.copyWith(
-                                  color: context.colors.primary,
+                                  color: AppColor.beatOrange2,
                                 ),
                               ),
                               const Spacer(),
@@ -365,11 +375,8 @@ class _MyPageViewState extends ConsumerState<MyPageView> {
             _SettingTile(
               title: '화면 설정',
               onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('준비 중입니다.'),
-                    duration: Duration(seconds: 2),
-                  ),
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const DisplaySettingPage()),
                 );
               },
             ),

@@ -5,6 +5,8 @@ import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/theme/app_colors.dart';
+
 class PerformanceProgressBar extends StatelessWidget {
   const PerformanceProgressBar({
     super.key,
@@ -84,7 +86,7 @@ class PerformanceProgressBar extends StatelessWidget {
                             width: 9.0,
                             height: 9.0,
                             colorFilter: ColorFilter.mode(
-                              context.grays.white,
+                              AppColor.white,
                               BlendMode.srcIn,
                             ),
                           ),

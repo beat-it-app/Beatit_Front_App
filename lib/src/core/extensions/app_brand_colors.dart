@@ -67,7 +67,7 @@ class AppBrandColors extends ThemeExtension<AppBrandColors> {
       beatYellow: AppColor.beatYellow,
       beatYellowContainer: AppColor.beatYellowContainer,
       beatOrangeNightContainer: AppColor.beatOrangeNightContainer,
-      error: AppColor.error,
+      error: AppColor.errorNight,
       errorContainer: AppColor.errorContainer,
       errorNight: AppColor.errorNight,
     );

@@ -23,6 +23,7 @@ import 'package:beatit_front_app/src/domain/cal/view/cal_detail_page.dart';
 import 'package:beatit_front_app/src/domain/performance/view/performance_main_page.dart';
 import 'package:beatit_front_app/src/domain/performance/view/performance_detail_page.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../cloud/view/cloud_main_page.dart';
 
 class TeamDetailPage extends ConsumerStatefulWidget {
@@ -348,7 +349,8 @@ class _TeamDetailPageState extends ConsumerState<TeamDetailPage> {
     final colors = Theme.of(context).colorScheme;
     final bool isTodayDDay = dDayText.trim().toUpperCase() == 'D-D';
     final Color badgeColor =
-        overrideColor ?? (isTodayDDay ? colors.primary : colors.onSurface);
+        overrideColor ?? (isTodayDDay ? colors.primary : AppColor.white);
+    final Color badgeTextColor = isTodayDDay ? AppColor.white : AppColor.black;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -364,7 +366,7 @@ class _TeamDetailPageState extends ConsumerState<TeamDetailPage> {
               ),
               child: Text(
                 dDayText,
-                style: FontStyles.semi10.copyWith(color: Colors.white),
+                style: FontStyles.semi10.copyWith(color: badgeTextColor),
               ),
             ),
             const SizedBox(width: 8),
@@ -517,11 +519,32 @@ class _TeamDetailPageState extends ConsumerState<TeamDetailPage> {
     final colors = Theme.of(context).colorScheme;
 
     if (isTodayDDay && isEarliest) {
-      return SvgPicture.asset(
-        'assets/icons/check/check_round_on.svg',
+      return SizedBox(
         width: 25,
         height: 25,
-        fit: BoxFit.contain,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              width: 25,
+              height: 25,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
+            SvgPicture.asset(
+              'assets/icons/check/check.svg',
+              width: 25,
+              height: 25,
+              fit: BoxFit.contain,
+              colorFilter: ColorFilter.mode(
+                context.colors.surface,
+                BlendMode.srcIn,
+              ),
+            ),
+          ],
+        ),
       );
     }
 
@@ -531,7 +554,7 @@ class _TeamDetailPageState extends ConsumerState<TeamDetailPage> {
         width: 25,
         height: 25,
         fit: BoxFit.contain,
-        colorFilter: ColorFilter.mode(colors.primary, BlendMode.srcIn),
+        colorFilter: ColorFilter.mode(AppColor.beatOrange4, BlendMode.srcIn),
       );
     }
 

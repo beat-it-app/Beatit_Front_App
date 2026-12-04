@@ -33,8 +33,11 @@ class AppPopup extends StatelessWidget {
   final WarningType warningType;
   final ContentType contentType;
 
-  /// 💡 경고 아이콘의 배경 색상 (null일 경우 기존 context.grays.gray7 적용)
+  /// 경고 아이콘의 배경 색상 (null일 경우 다크모드 gray5, 라이트모드 gray7 적용)
   final Color? warningColor;
+
+  /// 가운데 느낌표(point.svg) 색상 (null일 경우 라이트모드 white, 다크모드 gray5 적용)
+  final Color? pointColor;
 
   final String confirmText;
   final String cancelText;
@@ -54,7 +57,8 @@ class AppPopup extends StatelessWidget {
     this.buttonSymmetric = ButtonSymmetric.horizontal,
     this.warningType = WarningType.none,
     this.contentType = ContentType.small,
-    this.warningColor, // 💡 추가
+    this.warningColor,
+    this.pointColor,
     this.confirmText = '확인',
     this.cancelText = '취소',
     this.confirmTask,
@@ -74,7 +78,8 @@ class AppPopup extends StatelessWidget {
     ButtonSymmetric buttonSymmetric = ButtonSymmetric.horizontal,
     WarningType warningType = WarningType.none,
     ContentType contentType = ContentType.small,
-    Color? warningColor, // 💡 추가
+    Color? warningColor,
+    Color? pointColor,
     String confirmText = '확인',
     String cancelText = '취소',
     bool barrierDismissible = true,
@@ -113,6 +118,7 @@ class AppPopup extends StatelessWidget {
           warningType: warningType,
           contentType: contentType,
           warningColor: warningColor,
+          pointColor: pointColor,
           confirmText: confirmText,
           cancelText: cancelText,
           confirmTask: confirmTask == null ? null : runTask,
@@ -202,7 +208,8 @@ class AppPopup extends StatelessWidget {
               if (warningType != WarningType.none) ...[
                 _PopupWarningIcon(
                   warningType: warningType,
-                  warningColor: warningColor, // 💡 전달
+                  warningColor: warningColor,
+                  pointColor: pointColor,
                 ),
               ],
 
@@ -250,9 +257,14 @@ class AppPopup extends StatelessWidget {
 
 class _PopupWarningIcon extends StatelessWidget {
   final WarningType warningType;
-  final Color? warningColor; // 💡 추가
+  final Color? warningColor;
+  final Color? pointColor;
 
-  const _PopupWarningIcon({required this.warningType, this.warningColor});
+  const _PopupWarningIcon({
+    required this.warningType,
+    this.warningColor,
+    this.pointColor,
+  });
 
   String? get _assetPath {
     switch (warningType) {
@@ -300,7 +312,8 @@ class _PopupWarningIcon extends StatelessWidget {
               width: 60,
               height: 60,
               colorFilter: ColorFilter.mode(
-                warningColor ?? context.grays.gray7,
+                warningColor ??
+                    (isDark ? context.grays.gray5 : context.grays.gray7),
                 BlendMode.srcIn,
               ),
             ),
@@ -312,7 +325,7 @@ class _PopupWarningIcon extends StatelessWidget {
               width: 23,
               height: 23,
               colorFilter: ColorFilter.mode(
-                !isDark ? AppColor.white : AppColor.gray5,
+                pointColor ?? (!isDark ? AppColor.white : AppColor.gray5),
                 BlendMode.srcIn,
               ),
             ),

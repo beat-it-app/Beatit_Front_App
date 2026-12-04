@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
@@ -15,8 +16,12 @@ class DisplaySettingPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final colors = Theme.of(context).colorScheme;
     final currentThemeMode = ref.watch(themeModeProvider);
+
+    final Color darkSelectedOrange = AppColor.beatOrange5;
+    final Color darkInactiveToggle = AppColor.gray6;
 
     return Scaffold(
       backgroundColor: colors.surface,
@@ -46,6 +51,11 @@ class DisplaySettingPage extends ConsumerWidget {
                 svgIconPath: 'assets/icons/auth/sun.svg',
                 imagePath: 'assets/images/auth/lightmode.png',
                 isSelected: currentThemeMode == ThemeMode.light,
+                selectedColor: isDark ? context.grays.gray1 : null,
+                selectedTextColor: isDark ? AppColor.black : null,
+                switchActiveColor: isDark ? context.colors.primary : null,
+                switchInactiveColor: isDark ? darkInactiveToggle : null,
+                switchCheckColor: isDark ? context.colors.primary : null,
                 onTap: () {
                   ref
                       .read(themeModeProvider.notifier)
@@ -61,6 +71,11 @@ class DisplaySettingPage extends ConsumerWidget {
                 svgIconPath: 'assets/icons/auth/night.svg',
                 imagePath: 'assets/images/auth/darkmode.png',
                 isSelected: currentThemeMode == ThemeMode.dark,
+                selectedColor: isDark ? darkSelectedOrange : null,
+                selectedTextColor: isDark ? AppColor.black : null,
+                switchActiveColor: isDark ? context.colors.primary : null,
+                switchInactiveColor: isDark ? darkInactiveToggle : null,
+                switchCheckColor: isDark ? context.colors.primary : null,
                 onTap: () {
                   ref
                       .read(themeModeProvider.notifier)
@@ -76,6 +91,11 @@ class DisplaySettingPage extends ConsumerWidget {
                 svgIconPath: 'assets/icons/auth/system.svg',
                 imagePath: 'assets/images/auth/systemmode.png',
                 isSelected: currentThemeMode == ThemeMode.system,
+                selectedColor: isDark ? darkSelectedOrange : null,
+                selectedTextColor: isDark ? AppColor.black : null,
+                switchActiveColor: isDark ? context.colors.primary : null,
+                switchInactiveColor: isDark ? darkInactiveToggle : null,
+                switchCheckColor: isDark ? context.colors.primary : null,
                 onTap: () {
                   ref
                       .read(themeModeProvider.notifier)
@@ -99,6 +119,13 @@ class _DisplayModeCard extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
+  // 다크모드 전용 커스텀 색상 옵션
+  final Color? selectedColor;
+  final Color? selectedTextColor;
+  final Color? switchActiveColor;
+  final Color? switchInactiveColor;
+  final Color? switchCheckColor;
+
   const _DisplayModeCard({
     required this.title,
     required this.description,
@@ -106,18 +133,28 @@ class _DisplayModeCard extends StatelessWidget {
     required this.imagePath,
     required this.isSelected,
     required this.onTap,
+    this.selectedColor,
+    this.selectedTextColor,
+    this.switchActiveColor,
+    this.switchInactiveColor,
+    this.switchCheckColor,
   });
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final colors = Theme.of(context).colorScheme;
+    final Color darkAccent = selectedColor ?? AppColor.beatOrange5;
 
     final borderColor = isSelected
-        ? context.colors.primary
+        ? (isDark ? AppColor.beatOrange1 : context.colors.primary)
         : context.grays.gray7;
     final headerBgColor = isSelected
-        ? context.colors.primary.withOpacity(0.08)
+        ? (isDark ? darkAccent : context.colors.primary.withOpacity(0.08))
         : context.grays.gray8;
+    final headerTextColor = isSelected
+        ? (isDark ? (selectedTextColor ?? AppColor.black) : colors.onSurface)
+        : colors.onSurface;
 
     return GestureDetector(
       onTap: onTap,
@@ -148,21 +185,25 @@ class _DisplayModeCard extends StatelessWidget {
                       width: 20,
                       height: 20,
                       colorFilter: ColorFilter.mode(
-                        colors.onSurface,
+                        headerTextColor,
                         BlendMode.srcIn,
                       ),
                     ),
                     const SizedBox(width: 8),
                     Text(
                       title,
-                      style: FontStyles.semi18.copyWith(
-                        color: colors.onSurface,
-                      ),
+                      style: FontStyles.semi18.copyWith(color: headerTextColor),
                     ),
                     const Spacer(),
 
                     // 토글 스위치 형태
-                    _CustomSwitch(value: isSelected, onChanged: (_) => onTap()),
+                    _CustomSwitch(
+                      value: isSelected,
+                      activeColor: isDark ? switchActiveColor : null,
+                      inactiveColor: isDark ? switchInactiveColor : null,
+                      checkColor: isDark ? switchCheckColor : null,
+                      onChanged: (_) => onTap(),
+                    ),
                   ],
                 ),
               ),
@@ -223,15 +264,38 @@ class _DisplayModeCard extends StatelessWidget {
   }
 }
 
-// 주황색 체크 스위치 버튼
+// 커스텀 색상을 지원하는 체크 스위치 버튼
 class _CustomSwitch extends StatelessWidget {
   final bool value;
   final ValueChanged<bool> onChanged;
+  final Color? activeColor;
+  final Color? inactiveColor;
+  final Color? thumbColor;
+  final Color? checkColor;
 
-  const _CustomSwitch({required this.value, required this.onChanged});
+  const _CustomSwitch({
+    required this.value,
+    required this.onChanged,
+    this.activeColor,
+    this.inactiveColor,
+    this.thumbColor,
+    this.checkColor,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final Color resolvedActive = isDark
+        ? (activeColor ?? context.colors.primary)
+        : context.colors.primary;
+    final Color resolvedInactive = isDark
+        ? (inactiveColor ?? context.grays.gray6)
+        : context.grays.gray6;
+    final Color resolvedCheck = isDark
+        ? (checkColor ?? context.colors.primary)
+        : context.colors.primary;
+
     return GestureDetector(
       onTap: () => onChanged(!value),
       behavior: HitTestBehavior.opaque,
@@ -242,7 +306,7 @@ class _CustomSwitch extends StatelessWidget {
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          color: value ? context.colors.primary : context.grays.gray6,
+          color: value ? resolvedActive : resolvedInactive,
         ),
         child: AnimatedAlign(
           duration: const Duration(milliseconds: 200),
@@ -250,12 +314,12 @@ class _CustomSwitch extends StatelessWidget {
           child: Container(
             width: 22,
             height: 22,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white,
+              color: thumbColor ?? Colors.white,
             ),
             child: value
-                ? Icon(Icons.check, size: 14, color: context.colors.primary)
+                ? Icon(Icons.check, size: 14, color: resolvedCheck)
                 : null,
           ),
         ),

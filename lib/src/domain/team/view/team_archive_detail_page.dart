@@ -388,7 +388,7 @@ class _TeamArchiveDetailPageState extends ConsumerState<TeamArchiveDetailPage> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: Colors.white,
+              backgroundColor: context.colors.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -527,6 +527,7 @@ class _TeamArchiveDetailPageState extends ConsumerState<TeamArchiveDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final double contentWidth =
@@ -739,7 +740,11 @@ class _TeamArchiveDetailPageState extends ConsumerState<TeamArchiveDetailPage> {
                                       vertical: 5,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: context.brands.beatOrange5,
+                                      color: isDark
+                                          ? context
+                                                .brands
+                                                .beatOrangeNightContainer
+                                          : context.brands.beatOrange5,
                                       borderRadius: BorderRadius.circular(5),
                                     ),
                                     child: Text(

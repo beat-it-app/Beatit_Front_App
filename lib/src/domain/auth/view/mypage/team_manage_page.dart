@@ -190,6 +190,14 @@ class TeamManagePage extends ConsumerWidget {
                   },
                 ),
 
+              // 멤버 관리하기 & 팀 삭제하기 사이 구분선
+              if (isLeaderOrManager && isLeader)
+                Container(
+                  height: 1,
+                  width: double.infinity,
+                  color: context.colors.onSurface,
+                ),
+
               // 3. 팀 삭제하기: 오직 리더(LEADER)만 가능
               if (isLeader)
                 _ManageMenuTile(
