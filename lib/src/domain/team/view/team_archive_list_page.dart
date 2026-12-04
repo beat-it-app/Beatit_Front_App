@@ -85,6 +85,7 @@ class _TeamArchiveListPageState extends ConsumerState<TeamArchiveListPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final bool isDark = theme.brightness == Brightness.dark;
     final colors = theme.colorScheme;
     final state = ref.watch(teamArchiveProvider);
 
@@ -105,6 +106,16 @@ class _TeamArchiveListPageState extends ConsumerState<TeamArchiveListPage> {
       displayItems.sort((a, b) => b.averageRating.compareTo(a.averageRating));
     }
 
+    final Color sortBgColor = _isRatingSort
+        ? (isDark ? colors.primary : colors.primary.withOpacity(0.08))
+        : Colors.transparent;
+    final Color sortBorderColor = _isRatingSort
+        ? (isDark ? Colors.transparent : colors.primary)
+        : (isDark ? context.grays.gray6 : context.grays.gray4);
+    final Color sortTextColor = _isRatingSort
+        ? (isDark ? Colors.white : colors.primary)
+        : (isDark ? Colors.white : context.grays.gray1);
+
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () {
@@ -120,7 +131,6 @@ class _TeamArchiveListPageState extends ConsumerState<TeamArchiveListPage> {
                 onBackPressed: () => Navigator.pop(context),
                 onSearchPressed: _enterSearchMode,
                 addMenuOffset: const Offset(0, 68),
-                // 👈 '기록하기' 메뉴만 아래로 내림 (64~72 사이로 조절 가능)
                 addMenuItems: [
                   AppDropdownItem(
                     label: '기록하기',
@@ -208,7 +218,7 @@ class _TeamArchiveListPageState extends ConsumerState<TeamArchiveListPage> {
                               width: 20,
                               height: 20,
                               colorFilter: ColorFilter.mode(
-                                context.grays.black,
+                                context.grays.gray5,
                                 BlendMode.srcIn,
                               ),
                             ),
@@ -235,24 +245,13 @@ class _TeamArchiveListPageState extends ConsumerState<TeamArchiveListPage> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: _isRatingSort
-                            ? colors.primary.withOpacity(0.08)
-                            : Colors.transparent,
+                        color: sortBgColor,
                         borderRadius: BorderRadius.circular(100),
-                        border: Border.all(
-                          color: _isRatingSort
-                              ? colors.primary
-                              : context.grays.gray4,
-                          width: 1,
-                        ),
+                        border: Border.all(color: sortBorderColor, width: 1),
                       ),
                       child: Text(
                         '별점순',
-                        style: FontStyles.reg14.copyWith(
-                          color: _isRatingSort
-                              ? colors.primary
-                              : context.grays.gray1,
-                        ),
+                        style: FontStyles.reg14.copyWith(color: sortTextColor),
                       ),
                     ),
                   ),

@@ -34,6 +34,7 @@ class TeamJoinSuccessPopup extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final screenHeight = MediaQuery.of(context).size.height;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Dialog(
       elevation: 0,
@@ -81,7 +82,9 @@ class TeamJoinSuccessPopup extends StatelessWidget {
                     TextSpan(
                       text: '가입',
                       style: TextStyle(
-                        color: context.colors.onPrimaryContainer,
+                        color: isDark
+                            ? context.brands.beatOrange1
+                            : context.colors.onPrimaryContainer,
                       ),
                     ),
                     const TextSpan(text: '을 축하합니다!'),

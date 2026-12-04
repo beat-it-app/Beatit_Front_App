@@ -8,6 +8,8 @@ import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/core/widgets/appbars/app_top_appbar.dart';
 
+import '../../../../core/theme/app_colors.dart';
+
 class CustomerSupportPage extends StatelessWidget {
   const CustomerSupportPage({super.key});
 
@@ -45,6 +47,7 @@ class CustomerSupportPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -207,7 +210,7 @@ class CustomerSupportPage extends StatelessWidget {
 
               const SizedBox(height: AppSpacing.x16),
 
-              // 3. 이메일 문의 카드 (흰색 배경 + 테두리 이메일 영역 & 복사 버튼 연결)
+              // 3. 이메일 문의 카드
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(AppSpacing.x20),
@@ -228,7 +231,7 @@ class CustomerSupportPage extends StatelessWidget {
                     const SizedBox(height: AppSpacing.x16),
                     Row(
                       children: [
-                        // 이메일 텍스트 박스 (흰색 배경 + 테두리, 왼쪽 라운딩)
+                        // 이메일 텍스트 박스 (다크모드: gray2 배경 + white 글자 / 라이트모드: 기존 유지)
                         Expanded(
                           child: Container(
                             height: 48,
@@ -236,7 +239,9 @@ class CustomerSupportPage extends StatelessWidget {
                               horizontal: AppSpacing.x16,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: isDark
+                                  ? AppColor.grayBackground
+                                  : Colors.white,
                               borderRadius: const BorderRadius.horizontal(
                                 left: Radius.circular(AppRadius.sm),
                               ),
@@ -249,7 +254,9 @@ class CustomerSupportPage extends StatelessWidget {
                             child: Text(
                               _supportEmail,
                               style: FontStyles.med17.copyWith(
-                                color: context.grays.gray1,
+                                color: isDark
+                                    ? Colors.white
+                                    : context.grays.gray1,
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),

@@ -58,7 +58,7 @@ class AppTeamCard extends StatelessWidget {
                       style:
                           titleStyle ??
                           FontStyles.bold34.copyWith(
-                            color: context.colors.onPrimary,
+                            color: context.colors.onSurface,
                           ),
                     ),
                     const SizedBox(height: AppSpacing.x4),

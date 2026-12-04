@@ -11,6 +11,7 @@ enum ButtonVariant {
   white,
   gray,
   darkGray,
+  gray1White,
   outlined,
   outlinedGray,
 }
@@ -113,6 +114,18 @@ class AppButton extends StatelessWidget {
           FilledButton.styleFrom(
             backgroundColor: context.grays.gray1,
             foregroundColor: context.colors.surface,
+          ),
+        ),
+        child: child,
+      ),
+      ButtonVariant.gray1White => FilledButton(
+        onPressed: _isDisabled ? null : onPressed,
+        style: _sizeStyle.merge(
+          FilledButton.styleFrom(
+            backgroundColor: colors.brightness == Brightness.dark
+                ? AppColor.gray2
+                : AppColor.gray1,
+            foregroundColor: AppColor.white,
           ),
         ),
         child: child,

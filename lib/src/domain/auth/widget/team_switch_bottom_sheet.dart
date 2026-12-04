@@ -7,6 +7,7 @@ import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../team/model/my_team_model.dart';
 import '../../team/provider/current_team_provider.dart';
 import '../../team/provider/team_select_provider.dart';
@@ -98,6 +99,7 @@ class _TeamSwitchBottomSheetState extends ConsumerState<TeamSwitchBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final colors = Theme.of(context).colorScheme;
     final state = ref.watch(teamSelectProvider);
 
@@ -208,7 +210,7 @@ class _TeamSwitchBottomSheetState extends ConsumerState<TeamSwitchBottomSheet> {
                       width: 33,
                       height: 33,
                       colorFilter: ColorFilter.mode(
-                        context.grays.gray6,
+                        isDark ? Colors.white : context.grays.gray6,
                         BlendMode.srcIn,
                       ),
                     ),
@@ -223,9 +225,7 @@ class _TeamSwitchBottomSheetState extends ConsumerState<TeamSwitchBottomSheet> {
   }
 
   Widget _buildTeamCard(BuildContext context, MyTeamModel team) {
-    final formattedDate = AppDateTimeFormatter.formatDateString(
-      team.createdAt,
-    );
+    final formattedDate = AppDateTimeFormatter.formatDateString(team.createdAt);
 
     final String? imageUrl = team.teamImageUrl;
     final bool hasImage = imageUrl != null && imageUrl.trim().isNotEmpty;
@@ -319,7 +319,7 @@ class _TeamSwitchBottomSheetState extends ConsumerState<TeamSwitchBottomSheet> {
                     Text(
                       team.teamType,
                       style: FontStyles.med14.copyWith(
-                        color: context.colors.primary,
+                        color: AppColor.beatOrange2,
                       ),
                     ),
                     const SizedBox(height: 12),

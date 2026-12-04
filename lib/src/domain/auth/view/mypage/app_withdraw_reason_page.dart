@@ -8,6 +8,7 @@ import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/core/widgets/appbars/app_top_appbar.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../provider/mypage_provider.dart';
 import 'app_withdraw_info_page.dart';
 
@@ -301,7 +302,7 @@ class _AppWithdrawReasonPageState extends ConsumerState<AppWithdrawReasonPage> {
                           '탈퇴하기',
                           style: FontStyles.med16.copyWith(
                             color: _canSubmit
-                                ? context.colors.surface
+                                ? AppColor.white
                                 : context.grays.gray4,
                           ),
                         ),

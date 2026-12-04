@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/core/widgets/appbars/app_top_appbar.dart';
+import 'package:beatit_front_app/src/core/widgets/buttons/app_button.dart';
 import 'package:beatit_front_app/src/core/widgets/popups/app_popup.dart';
 import 'package:beatit_front_app/src/core/widgets/loading/app_loading_overlay.dart';
 
@@ -67,6 +69,7 @@ class _TeamDeletePageState extends ConsumerState<TeamDeletePage> {
         content: '삭제 시, 해당 팀 활동 데이터를\n영구적으로 사용하실 수 없습니다.',
         warningType: WarningType.circle,
         warningColor: context.colors.primary,
+        pointColor: AppColor.white,
         contentType: ContentType.small,
         buttonNum: ButtonNum.two,
         buttonSymmetric: ButtonSymmetric.horizontal,
@@ -104,6 +107,7 @@ class _TeamDeletePageState extends ConsumerState<TeamDeletePage> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -153,8 +157,8 @@ class _TeamDeletePageState extends ConsumerState<TeamDeletePage> {
                       descriptionWidget: RichText(
                         text: TextSpan(
                           style: FontStyles.med14.copyWith(
-                            color: context.grays.gray4,
-                            height: 1.45,
+                            color: context.grays.gray3,
+                            height: 1.4,
                           ),
                           children: [
                             const TextSpan(text: '우리 팀이 업로드한 파일 '),
@@ -186,8 +190,8 @@ class _TeamDeletePageState extends ConsumerState<TeamDeletePage> {
                       descriptionWidget: RichText(
                         text: TextSpan(
                           style: FontStyles.med14.copyWith(
-                            color: context.grays.gray4,
-                            height: 1.45,
+                            color: context.grays.gray3,
+                            height: 1.4,
                           ),
                           children: [
                             const TextSpan(
@@ -211,14 +215,17 @@ class _TeamDeletePageState extends ConsumerState<TeamDeletePage> {
                       descriptionWidget: RichText(
                         text: TextSpan(
                           style: FontStyles.med14.copyWith(
-                            color: context.grays.gray4,
-                            height: 1.45,
+                            color: context.grays.gray3,
+                            height: 1.4,
                           ),
                           children: [
                             const TextSpan(
                               text: '합주실/연습실 후기 열람 및 작성 혜택이 중단돼요. ',
                             ),
-                            const TextSpan(text: '팀 페이지 관련 모든 권한이 사라져요.'),
+                            TextSpan(
+                              text: '팀 페이지 관련 모든 권한이 사라져요.',
+                              style: TextStyle(color: context.colors.primary),
+                            ),
                           ],
                         ),
                       ),
@@ -247,7 +254,9 @@ class _TeamDeletePageState extends ConsumerState<TeamDeletePage> {
                               colorFilter: ColorFilter.mode(
                                 _isConfirmed
                                     ? context.colors.primary
-                                    : context.grays.gray6,
+                                    : (isDark
+                                          ? context.grays.gray4
+                                          : context.grays.gray6),
                                 BlendMode.srcIn,
                               ),
                             ),
@@ -265,28 +274,22 @@ class _TeamDeletePageState extends ConsumerState<TeamDeletePage> {
                     const SizedBox(height: AppSpacing.x30),
 
                     // 삭제하기 버튼
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _isConfirmed
-                              ? context.colors.primary
-                              : context.grays.gray8.withOpacity(0.5),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
+                    Theme(
+                      data: isDark
+                          ? Theme.of(context).copyWith(
+                              colorScheme: Theme.of(context).colorScheme
+                                  .copyWith(
+                                    secondary: AppColor.gray1,
+                                    onSecondary: AppColor.white,
+                                  ),
+                            )
+                          : Theme.of(context),
+                      child: AppButton(
+                        text: '삭제하기',
+                        variant: ButtonVariant.black,
+                        width: ButtonWidth.expand,
+                        height: ButtonHeight.normal,
                         onPressed: _isConfirmed ? _handleDeleteTeam : null,
-                        child: Text(
-                          '삭제하기',
-                          style: FontStyles.med16.copyWith(
-                            color: _isConfirmed
-                                ? context.colors.surface
-                                : context.grays.gray5,
-                          ),
-                        ),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.x24),
@@ -311,6 +314,8 @@ class _InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       padding: const EdgeInsets.all(AppSpacing.x20),
       decoration: BoxDecoration(
@@ -320,7 +325,14 @@ class _InfoCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SvgPicture.asset(svgPath, width: 36, height: 36),
+          SvgPicture.asset(
+            svgPath,
+            width: 36,
+            height: 36,
+            colorFilter: isDark
+                ? ColorFilter.mode(context.grays.gray4, BlendMode.srcIn)
+                : null,
+          ),
           const SizedBox(width: AppSpacing.x12),
           Expanded(
             child: Column(
