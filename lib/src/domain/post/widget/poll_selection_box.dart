@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
@@ -201,9 +202,7 @@ class _PollSelectionBoxState extends State<PollSelectionBox> {
   }
 
   List<String> get _pollMetaTexts {
-    final texts = <String>[
-      if (_hasVoted) '$_participantCount명 참여',
-    ];
+    final texts = <String>[if (_hasVoted) '$_participantCount명 참여'];
 
     if (widget.isAnonymous) {
       texts.add('익명 투표');
@@ -299,6 +298,7 @@ class _PollSelectionBoxState extends State<PollSelectionBox> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final inputTheme = theme.inputDecorationTheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     final inputBackgroundColor =
         inputTheme.fillColor ?? colors.surfaceContainerHighest;
@@ -316,7 +316,10 @@ class _PollSelectionBoxState extends State<PollSelectionBox> {
           ),
           decoration: BoxDecoration(
             color: Colors.transparent,
-            border: Border.all(color: context.grays.gray7, width: 1),
+            border: Border.all(
+              color: !isDark ? AppColor.gray7 : AppColor.gray3,
+              width: 1,
+            ),
             borderRadius: BorderRadius.circular(AppRadius.md),
           ),
           child: Column(
@@ -340,7 +343,7 @@ class _PollSelectionBoxState extends State<PollSelectionBox> {
                         child: SvgPicture.asset(
                           'assets/icons/check/check.svg',
                           colorFilter: ColorFilter.mode(
-                            context.grays.white,
+                            AppColor.white,
                             BlendMode.srcIn,
                           ),
                         ),
@@ -386,19 +389,22 @@ class _PollSelectionBoxState extends State<PollSelectionBox> {
                       enabled: _canEditVote,
                       backgroundColor: inputBackgroundColor,
                       onPressed: () => _toggleOption(i),
-                      // 익명 여부와 관계없이 본인 투표 완료 전에는 득표수를 숨깁니다.
                       trailing: _hasVoted
                           ? _PollNumWidget(
                               text: '${_voteCounts[i]}명',
-                              onTap: widget.onParticipantTap != null &&
-                                  !widget.isAnonymous
-                              ? () => widget.onParticipantTap?.call(i)
-                              : null,
+                              onTap:
+                                  widget.onParticipantTap != null &&
+                                      !widget.isAnonymous
+                                  ? () => widget.onParticipantTap?.call(i)
+                                  : null,
                               color:
                                   _maxVoteCount > 0 &&
                                       _voteCounts[i] == _maxVoteCount
                                   ? colors.primary
-                                  : context.grays.black,
+                                  // 다크 모드의 선택된 항목은 배경이 밝아 어두운 색을 씁니다.
+                                  : !isDark || !_selectedIndexes.contains(i)
+                                  ? context.grays.black
+                                  : AppColor.gray1,
                             )
                           : widget.optionType == PollOptionDisplayType.text
                           ? const SizedBox.shrink()
@@ -423,7 +429,8 @@ class _PollSelectionBoxState extends State<PollSelectionBox> {
                           : _hasVoted && _selectedIndexes.isEmpty
                           ? '투표 취소하기'
                           : '투표하기',
-                      enabled: !_submitting &&
+                      enabled:
+                          !_submitting &&
                           (_showResults ||
                               _hasVoted ||
                               _selectedIndexes.isNotEmpty),
@@ -484,6 +491,7 @@ class _PollOptionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final optionBackgroundColor = isSelected
         ? context.brands.beatOrange6
@@ -526,7 +534,9 @@ class _PollOptionButton extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: isSelected
                               ? colors.primary
-                              : context.grays.white,
+                              : !isDark
+                              ? AppColor.white
+                              : AppColor.gray6,
                           border: Border.all(
                             color: isSelected
                                 ? Colors.transparent
@@ -538,7 +548,7 @@ class _PollOptionButton extends StatelessWidget {
                             ? SvgPicture.asset(
                                 'assets/icons/check/check.svg',
                                 colorFilter: ColorFilter.mode(
-                                  context.grays.white,
+                                  AppColor.white,
                                   BlendMode.srcIn,
                                 ),
                               )
@@ -589,6 +599,8 @@ class _TextLinkButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Semantics(
       button: true,
       child: GestureDetector(
@@ -608,13 +620,14 @@ class _TextLinkButton extends StatelessWidget {
                   color: color,
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
+                padding: const EdgeInsets.only(left: 1.0),
                 child: Center(
                   child: SvgPicture.asset(
                     iconLink,
                     width: iconSize,
                     height: iconSize,
                     colorFilter: ColorFilter.mode(
-                      context.grays.white,
+                      AppColor.white,
                       BlendMode.srcIn,
                     ),
                   ),
@@ -624,7 +637,7 @@ class _TextLinkButton extends StatelessWidget {
               Text(
                 text,
                 style: FontStyles.semi14.copyWith(
-                  color: context.grays.gray1,
+                  color: !isDark ? AppColor.gray1 : AppColor.gray6,
                   decorationThickness: 1,
                 ),
               ),

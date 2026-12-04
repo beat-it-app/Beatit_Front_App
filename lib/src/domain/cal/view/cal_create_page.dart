@@ -1,3 +1,4 @@
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/utils/app_date_time_formatter.dart';
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
@@ -1354,6 +1355,8 @@ class _MemberInfoButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x14),
       child: Column(
@@ -1376,10 +1379,10 @@ class _MemberInfoButton extends StatelessWidget {
                       alignment: Alignment.center,
                       children: [
                         Container(
-                          height: 22,
-                          width: 22,
+                          height: 21,
+                          width: 21,
                           decoration: ShapeDecoration(
-                            color: context.colors.surface,
+                            color: AppColor.white,
                             shape: const OvalBorder(),
                           ),
                         ),
@@ -1388,6 +1391,10 @@ class _MemberInfoButton extends StatelessWidget {
                           width: 30,
                           height: 30,
                           fit: BoxFit.contain,
+                          colorFilter: ColorFilter.mode(
+                            !isDark ? AppColor.gray6 : AppColor.gray1,
+                            BlendMode.srcIn,
+                          ),
                         ),
                       ],
                     ),
@@ -1401,7 +1408,9 @@ class _MemberInfoButton extends StatelessWidget {
             width: 60.0,
             child: Text(
               memberName,
-              style: FontStyles.semi18.copyWith(color: context.grays.gray1),
+              style: FontStyles.semi18.copyWith(
+                color: !isDark ? AppColor.gray1 : AppColor.white,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,

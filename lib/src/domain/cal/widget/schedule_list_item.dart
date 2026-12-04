@@ -1,6 +1,7 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -155,15 +156,15 @@ class _ScheduleListItemState extends State<ScheduleListItem> {
 
   Color _resolveScheduleBackgroundColor(BuildContext context) {
     return switch (widget.scheduleType) {
-      ScheduleType.mine => context.colors.primary,
-      ScheduleType.none => context.grays.black,
+      ScheduleType.mine => AppColor.beatOrange1,
+      ScheduleType.none => AppColor.gray1,
     };
   }
 
   Color _resolveScheduleIconColor(BuildContext context) {
     return switch (widget.scheduleType) {
-      ScheduleType.mine => context.brands.beatOrange4,
-      ScheduleType.none => context.grays.gray3,
+      ScheduleType.mine => AppColor.beatOrange4,
+      ScheduleType.none => AppColor.gray3,
     };
   }
 }

@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
@@ -109,10 +110,7 @@ class _PlaybackStatusIconState extends State<_PlaybackStatusIcon>
                 width: 16,
                 height: 16,
                 fit: BoxFit.contain,
-                colorFilter: ColorFilter.mode(
-                  context.colors.onPrimary,
-                  BlendMode.srcIn,
-                ),
+                colorFilter: ColorFilter.mode(AppColor.white, BlendMode.srcIn),
               ),
             )
           : Padding(
@@ -122,10 +120,7 @@ class _PlaybackStatusIconState extends State<_PlaybackStatusIcon>
                 width: 10,
                 height: 10,
                 fit: BoxFit.contain,
-                colorFilter: ColorFilter.mode(
-                  context.colors.onPrimary,
-                  BlendMode.srcIn,
-                ),
+                colorFilter: ColorFilter.mode(AppColor.white, BlendMode.srcIn),
               ),
             ),
     );

@@ -313,15 +313,6 @@ class _CloudFolderPageState extends ConsumerState<CloudFolderPage> {
     _showMutationResult(success, successMessage: '이름을 수정했습니다.');
   }
 
-  Future<void> _showUnsupportedLinkEdit() async {
-    await AppPopup.show(
-      context,
-      title: '링크 수정 준비 중',
-      content: '링크 주소 수정 기능은 아직 제공되지 않습니다.',
-      buttonNum: ButtonNum.one,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final cloudList = ref.watch(cloudListProvider(widget.folderId));
@@ -553,14 +544,7 @@ class _CloudFolderPageState extends ConsumerState<CloudFolderPage> {
       ));
     }
 
-    if (type == CloudItemType.link) {
-      if (canManage) {
-        items.add(AppDropdownItem(
-          label: '링크 수정하기',
-          onPressed: _showUnsupportedLinkEdit,
-        ));
-      }
-    } else {
+    if (type != CloudItemType.link) {
       items.add(AppDropdownItem(
         label: '${_downloadLabel(type)} 다운로드하기',
         onPressed: () {

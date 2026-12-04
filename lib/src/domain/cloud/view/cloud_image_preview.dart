@@ -175,7 +175,8 @@ class _CloudImagePreviewState extends State<CloudImagePreview> {
             const SizedBox(height: AppSpacing.x16),
             if (widget.onOpenExternalPressed != null)
               TextButton(
-                onPressed: () => widget.onOpenExternalPressed?.call(_currentFile),
+                onPressed: () =>
+                    widget.onOpenExternalPressed?.call(_currentFile),
                 child: const Text('외부 앱에서 열기'),
               ),
           ],
@@ -203,7 +204,6 @@ class _CloudImagePreviewState extends State<CloudImagePreview> {
           fit: StackFit.expand,
           children: [
             _buildImage(
-              // 하단 작업 버튼이 세로로 긴 이미지의 끝을 가리지 않게 합니다.
               bottomInset: showActions
                   ? 66.0 + AppSpacing.x16 + MediaQuery.paddingOf(context).bottom
                   : 0,
@@ -217,7 +217,8 @@ class _CloudImagePreviewState extends State<CloudImagePreview> {
                   showDelete: showDelete,
                   showMove: showMove,
                   showDownload: showDownload,
-                  onDeletePressed: () => widget.onDeletePressed?.call(_currentFile),
+                  onDeletePressed: () =>
+                      widget.onDeletePressed?.call(_currentFile),
                   onMovePressed: () => widget.onMovePressed?.call(_currentFile),
                   onDownloadPressed: showDownload
                       ? () => widget.onDownloadPressed?.call(_currentFile)

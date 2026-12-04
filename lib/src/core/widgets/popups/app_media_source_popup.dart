@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
@@ -17,8 +18,12 @@ class AppMediaSourcePopup {
     required List<AppMediaSource> sources,
   }) {
     assert(sources.isNotEmpty && sources.length <= 2);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return showDialog<AppMediaSource>(
       context: context,
+      barrierColor: !isDark
+          ? Colors.black54
+          : AppColor.gray1.withValues(alpha: 0.54),
       builder: (dialogContext) => Dialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.x20),
         backgroundColor: Theme.of(dialogContext).colorScheme.surface,
@@ -94,6 +99,8 @@ class _AppMediaSourceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Material(
       color: Theme.of(context).colorScheme.surface,
       borderRadius: BorderRadius.circular(AppRadius.xxl),
@@ -127,7 +134,7 @@ class _AppMediaSourceTile extends StatelessWidget {
                   width: 24,
                   height: 24,
                   colorFilter: ColorFilter.mode(
-                    context.grays.gray1,
+                    !isDark ? AppColor.gray1 : AppColor.gray5,
                     BlendMode.srcIn,
                   ),
                 ),

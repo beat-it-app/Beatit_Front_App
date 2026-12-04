@@ -133,7 +133,9 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          disabledBackgroundColor: colorScheme.surfaceContainerHighest,
+          disabledBackgroundColor: colorScheme.brightness == Brightness.dark
+              ? AppColor.gray1
+              : colorScheme.surfaceContainerHighest,
           disabledForegroundColor: colorScheme.onSurfaceVariant,
           minimumSize: const Size.fromHeight(48),
           padding: const EdgeInsets.symmetric(

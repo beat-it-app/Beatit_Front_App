@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
@@ -264,6 +265,7 @@ class _PollTypeSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Align(
       alignment: Alignment.centerLeft,
@@ -289,21 +291,23 @@ class _PollTypeSelector extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? colors.primary.withValues(alpha: 0.12)
-                          : colors.surface,
+                          ? !isDark
+                                ? colors.primary.withValues(alpha: 0.12)
+                                : AppColor.beatOrange6
+                          : !isDark
+                          ? colors.surface
+                          : AppColor.white,
                       borderRadius: BorderRadius.circular(AppRadius.pill),
                       border: Border.all(
                         color: isSelected
                             ? colors.primary
-                            : context.grays.gray5,
+                            : context.grays.gray4,
                       ),
                     ),
                     child: Text(
                       type.label,
                       style: FontStyles.reg14.copyWith(
-                        color: isSelected
-                            ? colors.primary
-                            : colors.onSurfaceVariant,
+                        color: isSelected ? colors.primary : AppColor.gray2,
                       ),
                     ),
                   ),
@@ -378,13 +382,13 @@ class _DragDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dotColor = context.grays.gray5;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.x4),
       width: 45.0,
       decoration: BoxDecoration(
-        color: context.grays.white,
+        color: !isDark ? context.grays.white : AppColor.gray1,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Center(child: SvgPicture.asset('assets/icons/post/move.svg')),
@@ -489,6 +493,8 @@ class _PollAddButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Semantics(
       button: true,
       label: '투표 항목 추가',
@@ -499,14 +505,14 @@ class _PollAddButton extends StatelessWidget {
           width: 34,
           height: 34,
           decoration: ShapeDecoration(
-            color: Theme.of(context).colorScheme.surface,
+            color: AppColor.white,
             shape: const CircleBorder(),
           ),
           child: Center(
             child: SvgPicture.asset(
               'assets/icons/post/plus.svg',
               colorFilter: ColorFilter.mode(
-                context.grays.gray6,
+                !isDark ? AppColor.gray6 : AppColor.gray1,
                 BlendMode.srcIn,
               ),
             ),

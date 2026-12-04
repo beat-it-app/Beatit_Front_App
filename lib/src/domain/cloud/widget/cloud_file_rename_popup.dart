@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
@@ -11,8 +12,13 @@ Future<String?> showCloudRenamePopup(
   required String initialName,
   bool preserveExtension = false,
 }) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+
   return showDialog<String>(
     context: context,
+    barrierColor: !isDark
+        ? Colors.black54
+        : AppColor.gray1.withValues(alpha: 0.54),
     builder: (_) => CloudRenamePopup(
       initialName: initialName,
       preserveExtension: preserveExtension,
@@ -133,6 +139,7 @@ class _CloudRenamePopupState extends State<CloudRenamePopup> {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x10),
                 decoration: BoxDecoration(
                   color: context.grays.gray8,
+                  border: Border.all(color: context.grays.gray7),
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 child: Row(

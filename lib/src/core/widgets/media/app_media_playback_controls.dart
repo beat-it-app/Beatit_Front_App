@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/core/widgets/media/app_playback_button.dart';
 import 'package:flutter/material.dart';
@@ -34,6 +35,8 @@ class AppMediaPlaybackControls extends StatelessWidget {
     required bool isActive,
     required VoidCallback onPressed,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Semantics(
       button: true,
       label: semanticLabel,
@@ -44,7 +47,7 @@ class AppMediaPlaybackControls extends StatelessWidget {
             isActive ? activeIcon : inactiveIcon,
             width: 27.0,
             colorFilter: ColorFilter.mode(
-              context.grays.gray1,
+              !isDark ? AppColor.gray1 : AppColor.gray3,
               BlendMode.srcIn,
             ),
           ),
@@ -73,6 +76,7 @@ class AppMediaPlaybackControls extends StatelessWidget {
               ? 'assets/icons/cloud/pause.svg'
               : 'assets/icons/cloud/play.svg',
           onPressed: onTogglePlay,
+          isPlaying: isPlaying,
         ),
         const SizedBox(width: AppSpacing.x24),
         _sideButton(

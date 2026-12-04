@@ -1,5 +1,6 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 /// 밋잇 후보 날짜의 표시 상태입니다.
@@ -33,6 +34,8 @@ class CalendarDayItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Semantics(
       button: !_isDisabled,
       enabled: !_isDisabled,
@@ -55,9 +58,7 @@ class CalendarDayItem extends StatelessWidget {
               ),
               child: Text(
                 '${date.day}',
-                style: FontStyles.med14.copyWith(
-                  color: _textColor(context),
-                ),
+                style: FontStyles.med14.copyWith(color: _textColor(context)),
               ),
             ),
           ),
@@ -69,7 +70,7 @@ class CalendarDayItem extends StatelessWidget {
   Color _backgroundColor(BuildContext context) {
     return switch (state) {
       MeatitCalendarDayState.disabled => context.grays.gray8,
-      MeatitCalendarDayState.selectable => context.grays.black,
+      MeatitCalendarDayState.selectable => AppColor.gray1,
       MeatitCalendarDayState.selected => context.brands.beatOrange1,
     };
   }
@@ -77,8 +78,8 @@ class CalendarDayItem extends StatelessWidget {
   Color _textColor(BuildContext context) {
     return switch (state) {
       MeatitCalendarDayState.disabled => context.grays.gray5,
-      MeatitCalendarDayState.selectable => context.grays.white,
-      MeatitCalendarDayState.selected => context.grays.white,
+      MeatitCalendarDayState.selectable => AppColor.white,
+      MeatitCalendarDayState.selected => AppColor.white,
     };
   }
 }

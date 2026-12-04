@@ -1,3 +1,5 @@
+import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -485,10 +487,28 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                               onTap: _toggleAllAgreements,
                               child: Row(
                                 children: [
-                                  SvgPicture.asset(
-                                    _isAllAgreed
-                                        ? 'assets/icons/check/check_round_on.svg'
-                                        : 'assets/icons/check/check_round_off.svg',
+                                  Container(
+                                    child: Container(
+                                      width: 18,
+                                      height: 18,
+                                      decoration: BoxDecoration(
+                                        color: _isAllAgreed
+                                            ? colors.primary
+                                            : context.grays.gray6,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Center(
+                                        child: SvgPicture.asset(
+                                          'assets/icons/check/check_on.svg',
+                                          width: 9,
+                                          height: 7,
+                                          colorFilter: ColorFilter.mode(
+                                            AppColor.white,
+                                            BlendMode.srcIn,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
                                   ),
 
                                   const SizedBox(width: AppSpacing.x8),
@@ -509,9 +529,13 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                                     child: Row(
                                       children: [
                                         SvgPicture.asset(
-                                          _isTermsAgreed
-                                              ? 'assets/icons/check/check_on.svg'
-                                              : 'assets/icons/check/check_off.svg',
+                                          'assets/icons/check/check_on.svg',
+                                          colorFilter: ColorFilter.mode(
+                                            _isTermsAgreed
+                                                ? colors.primary
+                                                : context.grays.gray6,
+                                            BlendMode.srcIn,
+                                          ),
                                         ),
 
                                         const SizedBox(width: AppSpacing.x8),
@@ -551,9 +575,13 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                                     child: Row(
                                       children: [
                                         SvgPicture.asset(
-                                          _isPrivacyAgreed
-                                              ? 'assets/icons/check/check_on.svg'
-                                              : 'assets/icons/check/check_off.svg',
+                                          'assets/icons/check/check_on.svg',
+                                          colorFilter: ColorFilter.mode(
+                                            _isPrivacyAgreed
+                                                ? colors.primary
+                                                : context.grays.gray6,
+                                            BlendMode.srcIn,
+                                          ),
                                         ),
 
                                         const SizedBox(width: AppSpacing.x8),

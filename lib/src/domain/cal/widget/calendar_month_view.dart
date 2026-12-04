@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/domain/cal/widget/calendar_day_item.dart';
@@ -207,9 +208,7 @@ class _CalendarWeekdayHeader extends StatelessWidget {
             weekdays[index],
             textAlign: TextAlign.center,
             style: FontStyles.med12.copyWith(
-              color: isSunday
-                  ? context.brands.beatOrange1
-                  : context.grays.gray5,
+              color: isSunday ? AppColor.beatOrange1 : AppColor.gray5,
             ),
           ),
         );

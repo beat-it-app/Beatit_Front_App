@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/domain/alarm/model/alarm_notification.dart';
@@ -35,20 +36,22 @@ class AlarmItemWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gray = context.grays;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final opacity = notification.isRead ? 0.55 : 1.0;
     final grayTitleTone = notification.isRead ? gray.gray4 : gray.black;
     final grayContentTone = notification.isRead ? gray.gray5 : gray.gray4;
     final String notificationSvg = notification.isRead
         ? 'assets/icons/etc/alarm_check_off.svg'
         : 'assets/icons/etc/alarm_check_on.svg';
+    final hoverColor = !isDark ? context.brands.beatOrange6 : AppColor.gray1;
     return Material(
       color: Theme.of(context).colorScheme.surface,
       child: InkWell(
         onTap: isBusy ? null : onTap,
-        hoverColor: context.brands.beatOrange6,
-        focusColor: context.brands.beatOrange6,
-        highlightColor: context.brands.beatOrange6,
-        splashColor: context.brands.beatOrange6,
+        hoverColor: hoverColor,
+        focusColor: hoverColor,
+        highlightColor: hoverColor,
+        splashColor: hoverColor,
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.x24,

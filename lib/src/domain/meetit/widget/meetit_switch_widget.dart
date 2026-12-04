@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 typedef OnCheckChange = void Function(bool isShow);
@@ -54,7 +55,7 @@ class MeetitSwitchWidgetState extends State<MeetitSwitchWidget> {
       switchLeft = width - ballSize - ballPadding;
     } else {
       switchColor = context.grays.gray7;
-      switchBallColor = context.grays.white;
+      switchBallColor = AppColor.white;
       switchLeft = ballPadding;
     }
   }
@@ -105,12 +106,10 @@ class MeetitSwitchWidgetState extends State<MeetitSwitchWidget> {
         width: ballSize,
         height: ballSize,
         decoration: BoxDecoration(
-          shape: BoxShape.circle, // 반지름 계산 필요 없이 완벽한 원형 생성
+          shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: const Color(
-                0xff000000,
-              ).withAlpha(30), // 그림자 색상을 자연스러운 검은색 투명도로 변경
+              color: AppColor.black.withAlpha(30),
               offset: const Offset(0, 2),
               blurRadius: 4,
               spreadRadius: 0,

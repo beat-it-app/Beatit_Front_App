@@ -1,3 +1,4 @@
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
@@ -307,6 +308,8 @@ class _MessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       constraints: const BoxConstraints(maxWidth: 280),
       padding: const EdgeInsets.symmetric(
@@ -314,7 +317,11 @@ class _MessageBubble extends StatelessWidget {
         horizontal: AppSpacing.x12,
       ),
       decoration: BoxDecoration(
-        color: isMine ? context.colors.primary : context.grays.gray8,
+        color: isMine
+            ? AppColor.beatOrange1
+            : !isDark
+            ? AppColor.gray8
+            : AppColor.gray1,
         borderRadius: BorderRadius.only(
           topLeft: const Radius.circular(AppRadius.xxl),
           topRight: const Radius.circular(AppRadius.xxl),
@@ -325,7 +332,7 @@ class _MessageBubble extends StatelessWidget {
       child: Text(
         content,
         style: FontStyles.med16.copyWith(
-          color: isMine ? context.grays.white : context.grays.black,
+          color: isMine ? AppColor.white : context.grays.black,
           height: 1.35,
         ),
       ),
@@ -378,10 +385,8 @@ class _ChatImageGrid extends StatelessWidget {
         child: Image.network(
           messages[index].content,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Icon(
-            Icons.broken_image_outlined,
-            color: context.grays.gray5,
-          ),
+          errorBuilder: (_, __, ___) =>
+              Icon(Icons.broken_image_outlined, color: context.grays.gray5),
         ),
       ),
     );

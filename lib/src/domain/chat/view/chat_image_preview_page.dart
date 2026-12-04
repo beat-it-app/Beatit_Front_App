@@ -46,6 +46,10 @@ class _ChatImagePreviewPageState extends State<ChatImagePreviewPage> {
 
   @override
   Widget build(BuildContext context) {
+    final bottomInset = widget.onDownloadPressed != null
+        ? 66.0 + AppSpacing.x16 + MediaQuery.paddingOf(context).bottom
+        : 0.0;
+
     return Scaffold(
       backgroundColor: context.grays.white,
       appBar: AppTopAppBar.backOnly(
@@ -56,35 +60,30 @@ class _ChatImagePreviewPageState extends State<ChatImagePreviewPage> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // The cloud image preview reserves room for its download bar.
-            // Do the same here so tall pictures never sit behind the bar.
-            Padding(
-              padding: EdgeInsets.only(
-                bottom: widget.onDownloadPressed != null
-                    ? 66.0 + AppSpacing.x16 +
-                        MediaQuery.paddingOf(context).bottom
-                    : 0,
-              ),
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: widget.images.length,
-                onPageChanged: (index) => setState(() => _currentIndex = index),
-                itemBuilder: (context, index) {
-                  final message = widget.images[index];
-                  return LayoutBuilder(
-                    builder: (context, constraints) {
-                      final width = constraints.maxWidth;
-                      final height = constraints.maxHeight;
+            PageView.builder(
+              controller: _pageController,
+              itemCount: widget.images.length,
+              onPageChanged: (index) => setState(() => _currentIndex = index),
+              itemBuilder: (context, index) {
+                final message = widget.images[index];
+                return LayoutBuilder(
+                  builder: (context, constraints) {
+                    final width = constraints.maxWidth;
+                    final height = constraints.maxHeight;
 
-                      // Keep the cloud preview's bounded, aspect-ratio-safe
-                      // rendering. The image fits within both dimensions.
-                      return InteractiveViewer(
-                        key: ValueKey('chat-image-${message.messageId}'),
-                        minScale: 0.5,
-                        maxScale: 5,
-                        child: SizedBox(
-                          width: width,
-                          height: height,
+                    // Keep the cloud preview's bounded, aspect-ratio-safe
+                    // rendering. The image fits within both dimensions.
+                    return InteractiveViewer(
+                      key: ValueKey('chat-image-${message.messageId}'),
+                      minScale: 0.5,
+                      maxScale: 5,
+                      child: SizedBox(
+                        width: width,
+                        height: height,
+                        // 여백을 확대 대상 안쪽에 두어, 확대하면 다운로드 버튼
+                        // 아래 영역까지 이미지가 보이게 합니다(클라우드와 동일).
+                        child: Padding(
+                          padding: EdgeInsets.only(bottom: bottomInset),
                           child: Image.network(
                             message.content,
                             width: width,
@@ -92,10 +91,10 @@ class _ChatImagePreviewPageState extends State<ChatImagePreviewPage> {
                             fit: BoxFit.contain,
                             loadingBuilder: (context, child, progress) =>
                                 progress == null
-                                    ? child
-                                    : const Center(
-                                        child: CircularProgressIndicator(),
-                                      ),
+                                ? child
+                                : const Center(
+                                    child: CircularProgressIndicator(),
+                                  ),
                             errorBuilder: (_, __, ___) => Center(
                               child: Icon(
                                 Icons.broken_image_outlined,
@@ -105,11 +104,11 @@ class _ChatImagePreviewPageState extends State<ChatImagePreviewPage> {
                             ),
                           ),
                         ),
-                      );
-                    },
-                  );
-                },
-              ),
+                      ),
+                    );
+                  },
+                );
+              },
             ),
             if (widget.onDownloadPressed != null)
               Positioned(

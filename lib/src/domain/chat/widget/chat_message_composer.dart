@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -73,6 +74,7 @@ class _ChatMessageComposerState extends State<ChatMessageComposer> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final inputTheme = theme.inputDecorationTheme;
     final inputBackground =
         inputTheme.fillColor ?? colors.surfaceContainerHighest;
@@ -124,7 +126,7 @@ class _ChatMessageComposerState extends State<ChatMessageComposer> {
                             width: 36,
                             height: 36,
                             child: Material(
-                              color: colors.surface,
+                              color: !isDark ? AppColor.white : AppColor.gray6,
                               shape: const CircleBorder(),
                               child: InkWell(
                                 customBorder: const CircleBorder(),
@@ -135,7 +137,7 @@ class _ChatMessageComposerState extends State<ChatMessageComposer> {
                                   child: SvgPicture.asset(
                                     'assets/icons/chat/plus.svg',
                                     colorFilter: ColorFilter.mode(
-                                      context.grays.gray1,
+                                      AppColor.gray1,
                                       BlendMode.srcIn,
                                     ),
                                     width: 30,
@@ -208,6 +210,8 @@ class _SendButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Semantics(
       button: true,
       enabled: enabled,
@@ -217,7 +221,11 @@ class _SendButton extends StatelessWidget {
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: enabled ? colors.primary : colors.onSurface.withAlpha(31),
+          color: enabled
+              ? AppColor.beatOrange1
+              : !isDark
+              ? AppColor.gray6
+              : AppColor.gray1,
           shape: BoxShape.circle,
         ),
         child: Material(
@@ -225,12 +233,20 @@ class _SendButton extends StatelessWidget {
           child: InkWell(
             onTap: enabled ? onPressed : null,
             customBorder: const CircleBorder(),
-            child: Icon(
-              Icons.arrow_upward_rounded,
-              size: 26,
-              color: enabled
-                  ? colors.onPrimary
-                  : colors.onSurface.withAlpha(71),
+            child: Center(
+              child: SvgPicture.asset(
+                'assets/icons/chat/send.svg',
+                width: 26,
+                height: 26,
+                colorFilter: ColorFilter.mode(
+                  !isDark
+                      ? AppColor.white
+                      : enabled
+                      ? AppColor.white
+                      : AppColor.gray3,
+                  BlendMode.srcIn,
+                ),
+              ),
             ),
           ),
         ),

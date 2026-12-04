@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
@@ -114,12 +115,15 @@ class _PostTextFieldState extends State<PostTextField> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final inputTextColor = widget.enabled
-        ? colors.onSurface
-        : colors.onSurfaceVariant;
+    final inputTextColor = !isDark
+        ? widget.enabled
+              ? colors.onSurface
+              : colors.onSurfaceVariant
+        : AppColor.white;
 
-    final hintColor = context.grays.gray4;
+    final hintColor = !isDark ? context.grays.gray4 : AppColor.gray5;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -129,7 +133,7 @@ class _PostTextFieldState extends State<PostTextField> {
           height: widget.height,
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x16),
           decoration: BoxDecoration(
-            color: context.grays.white,
+            color: !isDark ? context.grays.white : AppColor.gray1,
             borderRadius: BorderRadius.circular(AppRadius.sm),
             border: Border.all(
               color: _borderColor(colors),
@@ -237,12 +241,16 @@ class _PostSuffixIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final icon = SvgPicture.asset(
       iconPath,
       width: size,
       height: size,
       fit: BoxFit.contain,
-      colorFilter: ColorFilter.mode(context.grays.gray5, BlendMode.srcIn),
+      colorFilter: ColorFilter.mode(
+        !isDark ? context.grays.gray5 : AppColor.gray5,
+        BlendMode.srcIn,
+      ),
     );
 
     if (onPressed == null) {

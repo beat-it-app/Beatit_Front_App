@@ -11,7 +11,11 @@ class AppPlaybackTimeLabels extends StatelessWidget {
     this.isSelectionMode = false,
     this.selectionStart = Duration.zero,
     this.selectionEnd = Duration.zero,
+    this.isDurationUnknown = false,
   });
+
+  /// 전체 길이를 알 수 없으면 `--:--`로 표시한다.
+  final bool isDurationUnknown;
 
   final Duration position;
   final Duration duration;
@@ -35,11 +39,14 @@ class AppPlaybackTimeLabels extends StatelessWidget {
     Duration value, {
     TextAlign alignment = TextAlign.start,
     bool emphasized = false,
+    bool unknown = false,
   }) {
+    final text = unknown ? '--:--' : _format(value);
+
     return Semantics(
-      label: '$title ${_format(value)}',
+      label: '$title $text',
       child: Text(
-        _format(value),
+        text,
         textAlign: alignment,
         style: FontStyles.med16.copyWith(
           color: emphasized ? context.brands.beatOrange1 : context.grays.gray5,
@@ -55,7 +62,13 @@ class AppPlaybackTimeLabels extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           _time(context, '현재 재생 시간', position),
-          _time(context, '전체 길이', duration, alignment: TextAlign.end),
+          _time(
+            context,
+            '전체 길이',
+            duration,
+            alignment: TextAlign.end,
+            unknown: isDurationUnknown,
+          ),
         ],
       );
     }

@@ -1,5 +1,7 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
+import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/core/widgets/dropdowns/app_dropdown_list.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -54,6 +56,8 @@ class ChatRoomAppBar extends StatelessWidget implements PreferredSizeWidget {
         onPressed: onBackPressed,
       ),
       title: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
           Flexible(
@@ -65,10 +69,10 @@ class ChatRoomAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
           ),
           if (showParticipantCount) ...[
-            const SizedBox(width: 4),
+            SizedBox(width: AppSpacing.x8),
             Text(
               '$participantCount',
-              style: FontStyles.semi20.copyWith(color: context.grays.gray4),
+              style: FontStyles.semi20.copyWith(color: AppColor.gray4),
             ),
           ],
         ],

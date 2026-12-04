@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/domain/cloud/view/cloud_file_preview.dart';
@@ -343,7 +344,8 @@ class _CloudLinkPreviewState extends State<CloudLinkPreview> {
                   showDelete: showDelete,
                   showMove: showMove,
                   showDownload: false,
-                  onDeletePressed: () => widget.onDeletePressed?.call(_currentFile),
+                  onDeletePressed: () =>
+                      widget.onDeletePressed?.call(_currentFile),
                   onMovePressed: () => widget.onMovePressed?.call(_currentFile),
                 ),
               ),
@@ -366,21 +368,27 @@ class _CloudLinkMoveButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Semantics(
       button: true,
       label: '링크로 이동',
       child: Material(
-        color: context.grays.white.withValues(alpha: 0.92),
+        color: !isDark
+            ? AppColor.white.withValues(alpha: 0.9)
+            : AppColor.gray1.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(18),
         child: InkWell(
           onTap: onPressed,
           borderRadius: BorderRadius.circular(18),
           child: Container(
-            width: 58,
-            height: 58,
+            width: 70,
+            height: 60,
             decoration: BoxDecoration(
-              border: Border.all(color: context.grays.gray7),
-              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: !isDark ? context.grays.gray7 : Colors.transparent,
+              ),
+              borderRadius: BorderRadius.circular(20),
             ),
             child: Center(
               child: SvgPicture.asset(
@@ -388,7 +396,7 @@ class _CloudLinkMoveButton extends StatelessWidget {
                 width: 24,
                 height: 24,
                 colorFilter: ColorFilter.mode(
-                  context.grays.gray1,
+                  !isDark ? context.grays.gray1 : AppColor.white,
                   BlendMode.srcIn,
                 ),
               ),

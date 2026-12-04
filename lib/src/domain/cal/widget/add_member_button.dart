@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
@@ -39,12 +40,12 @@ class AddMemberButton extends StatelessWidget {
               SvgPicture.asset(
                 'assets/icons/cal/plus.svg',
                 width: 16.0,
-                color: context.grays.white,
+                color: AppColor.white,
               ),
               const SizedBox(width: AppSpacing.x8),
               Text(
                 text,
-                style: FontStyles.reg18.copyWith(color: context.grays.white),
+                style: FontStyles.reg18.copyWith(color: AppColor.white),
               ),
             ],
           );
@@ -56,8 +57,8 @@ class AddMemberButton extends StatelessWidget {
         onPressed: _isDisabled ? null : onPressed,
         style: _sizeStyle.merge(
           FilledButton.styleFrom(
-            backgroundColor: colors.secondary,
-            foregroundColor: colors.onSecondary,
+            backgroundColor: AppColor.gray1,
+            foregroundColor: AppColor.white,
           ),
         ),
         child: child,
