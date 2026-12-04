@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/domain/etc/model/team_member_search_result.dart';
@@ -167,7 +168,7 @@ class _SwipeCommentState extends State<_SwipeComment> {
                                 width: 24,
                                 height: 24,
                                 colorFilter: ColorFilter.mode(
-                                  context.grays.white,
+                                  AppColor.white,
                                   BlendMode.srcIn,
                                 ),
                               ),
@@ -705,7 +706,7 @@ class _ReplyTargetBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       width: double.infinity,
@@ -717,19 +718,26 @@ class _ReplyTargetBar extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: context.grays.white,
-        border: Border(top: BorderSide(color: context.grays.gray5)),
+        border: Border(
+          top: BorderSide(color: !isDark ? AppColor.gray5 : AppColor.gray2),
+        ),
       ),
       child: Row(
         children: [
           SvgPicture.asset(
             'assets/icons/core/enter.svg',
-            colorFilter: ColorFilter.mode(context.grays.gray1, BlendMode.srcIn),
+            colorFilter: ColorFilter.mode(
+              !isDark ? AppColor.gray1 : AppColor.gray8,
+              BlendMode.srcIn,
+            ),
           ),
           const SizedBox(width: AppSpacing.x8),
           Expanded(
             child: Text.rich(
               TextSpan(
-                style: FontStyles.med14.copyWith(color: context.grays.gray4),
+                style: FontStyles.med14.copyWith(
+                  color: !isDark ? AppColor.gray4 : AppColor.gray5,
+                ),
                 children: [
                   TextSpan(
                     text: replyName,
@@ -753,7 +761,7 @@ class _ReplyTargetBar extends StatelessWidget {
               icon: Icon(
                 Icons.close_rounded,
                 size: 18,
-                color: context.grays.gray4,
+                color: !isDark ? AppColor.gray4 : AppColor.gray8,
               ),
             ),
           ),

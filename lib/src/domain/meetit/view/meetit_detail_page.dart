@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
@@ -123,6 +124,7 @@ class _MeetitDetailPageState extends ConsumerState<MeetitDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     if (_loadedDetail == null && widget.detail == null) {
       return Scaffold(
         body: Center(
@@ -151,7 +153,10 @@ class _MeetitDetailPageState extends ConsumerState<MeetitDetailPage> {
                 child: RefreshIndicator(
                   onRefresh: () => _load(isRefresh: true),
                   color: context.brands.beatOrange1,
-                  backgroundColor: Colors.white,
+                  backgroundColor:
+                      !isDark
+                      ? Colors.white
+                      : AppColor.black,
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     keyboardDismissBehavior:

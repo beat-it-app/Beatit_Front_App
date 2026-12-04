@@ -246,6 +246,7 @@ class _PollDetailPageState extends ConsumerState<PollDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
@@ -282,7 +283,10 @@ class _PollDetailPageState extends ConsumerState<PollDetailPage> {
               child: RefreshIndicator(
                 onRefresh: () => _load(isRefresh: true),
                 color: context.brands.beatOrange1,
-                backgroundColor: Colors.white,
+                backgroundColor:
+                    !isDark
+                    ? Colors.white
+                    : AppColor.black,
                 child: SingleChildScrollView(
                   controller: _scrollController,
                   physics: const AlwaysScrollableScrollPhysics(),
