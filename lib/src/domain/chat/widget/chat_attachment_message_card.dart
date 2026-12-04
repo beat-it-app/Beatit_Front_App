@@ -1,3 +1,4 @@
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -144,6 +145,7 @@ class ChatAttachmentMessageCard extends StatelessWidget {
     final fileName = resolveFileName(message);
     final sizeLabel = formatFileSize(message.attachmentSizeBytes);
     final dateLabel = AppDateTimeFormatter.formatDate(message.createdAt);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final content = Container(
       width: 280,
@@ -153,7 +155,7 @@ class ChatAttachmentMessageCard extends StatelessWidget {
         vertical: AppSpacing.x10,
       ),
       decoration: BoxDecoration(
-        color: context.grays.gray8,
+        color: !isDark ? AppColor.gray8 : AppColor.gray1,
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Row(

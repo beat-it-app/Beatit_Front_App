@@ -1,3 +1,4 @@
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1071,6 +1072,7 @@ class _ChatNewMessageBanner extends StatelessWidget {
         : preview;
 
     final profileUrl = message.profileImageUrl;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return ConstrainedBox(
       constraints: const BoxConstraints(
@@ -1079,11 +1081,16 @@ class _ChatNewMessageBanner extends StatelessWidget {
         minHeight: 60,
       ),
       child: Material(
-        color: context.grays.white.withValues(alpha: 0.90),
+        color: !isDark
+            ? context.grays.white.withValues(alpha: 0.90)
+            : AppColor.grayBackground.withValues(alpha: 0.90),
         shadowColor: context.grays.black.withValues(alpha: 0.15),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.xxxl),
-          side: BorderSide(color: context.grays.gray8, width: 1),
+          side: BorderSide(
+            color: !isDark ? context.grays.gray8 : AppColor.grayBackground,
+            width: 1,
+          ),
         ),
         elevation: 5,
         clipBehavior: Clip.antiAlias,

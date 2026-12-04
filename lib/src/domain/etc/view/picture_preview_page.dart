@@ -1,12 +1,14 @@
 import 'dart:io';
 
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:beatit_front_app/src/domain/cloud/provider/cloud_download_provider.dart';
+import 'package:beatit_front_app/src/domain/cloud/widget/cloud_preview_background.dart';
 import 'package:beatit_front_app/src/domain/cloud/widget/select_float_button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -46,31 +48,35 @@ class _PicturePreviewPageState extends ConsumerState<PicturePreviewPage> {
     }
     final url = widget.imageUrls[_currentIndex];
     final uri = Uri.parse(url);
-    final fileName = uri.pathSegments.isNotEmpty &&
-            uri.pathSegments.last.trim().isNotEmpty
+    final fileName =
+        uri.pathSegments.isNotEmpty && uri.pathSegments.last.trim().isNotEmpty
         ? uri.pathSegments.last
         : 'photo_${_currentIndex + 1}.jpg';
     setState(() => _isDownloading = true);
     try {
-      final success = await ref.read(cloudDownloadProvider.notifier).downloadFiles([
-        CloudDownloadRequest(
-          itemId: _currentIndex,
-          fileName: fileName,
-          fileUrl: url,
-          mimeType: switch (fileName.split('.').last.toLowerCase()) {
-            'png' => 'image/png',
-            'webp' => 'image/webp',
-            'gif' => 'image/gif',
-            'heic' => 'image/heic',
-            _ => 'image/jpeg',
-          },
-        ),
-      ]);
+      final success = await ref
+          .read(cloudDownloadProvider.notifier)
+          .downloadFiles([
+            CloudDownloadRequest(
+              itemId: _currentIndex,
+              fileName: fileName,
+              fileUrl: url,
+              mimeType: switch (fileName.split('.').last.toLowerCase()) {
+                'png' => 'image/png',
+                'webp' => 'image/webp',
+                'gif' => 'image/gif',
+                'heic' => 'image/heic',
+                _ => 'image/jpeg',
+              },
+            ),
+          ]);
       if (!mounted) return;
       final downloadState = ref.read(cloudDownloadProvider);
-      _showResult(success
-          ? downloadState.successMessage ?? '이미지 저장이 완료되었습니다.'
-          : downloadState.errorMessage ?? '사진을 저장하지 못했습니다.');
+      _showResult(
+        success
+            ? downloadState.successMessage ?? '이미지 저장이 완료되었습니다.'
+            : downloadState.errorMessage ?? '사진을 저장하지 못했습니다.',
+      );
     } catch (_) {
       if (mounted) _showResult('사진 저장 중 오류가 발생했습니다.');
     } finally {
@@ -79,7 +85,9 @@ class _PicturePreviewPageState extends ConsumerState<PicturePreviewPage> {
   }
 
   void _showResult(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -135,63 +143,92 @@ class _PicturePreviewPageState extends ConsumerState<PicturePreviewPage> {
     final totalCount = widget.imageUrls.length;
     final currentNumber = totalCount == 0 ? 0 : _currentIndex + 1;
 
+    // 처음에는 사진이 하단 버튼·페이지 표시를 피해 보이도록 비워두는 높이입니다.
+    final bottomInset =
+        (_canDownloadCurrent ? 66.0 + AppSpacing.x12 : 0.0) +
+        28.0 +
+        AppSpacing.x20;
+
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildCloseButton(context),
-            Expanded(
-              child: widget.imageUrls.isEmpty
-                  ? _buildEmptyState(context)
-                  : PageView.builder(
-                      controller: _pageController,
-                      itemCount: totalCount,
-                      onPageChanged: _handlePageChanged,
-                      itemBuilder: (context, index) {
-                        return _buildImage(
-                          context,
-                          widget.imageUrls[index],
-                        );
-                      },
+      body: CloudPreviewBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              _buildCloseButton(context),
+              Expanded(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    widget.imageUrls.isEmpty
+                        ? _buildEmptyState(context)
+                        : PageView.builder(
+                            controller: _pageController,
+                            itemCount: totalCount,
+                            onPageChanged: _handlePageChanged,
+                            itemBuilder: (context, index) {
+                              return _buildImage(
+                                context,
+                                widget.imageUrls[index],
+                                bottomInset: bottomInset,
+                              );
+                            },
+                          ),
+                    // 버튼 영역은 배경 없이 사진 위에 겹쳐 둡니다.
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (_canDownloadCurrent)
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Padding(
+                                padding: const EdgeInsets.only(
+                                  left: AppSpacing.x16,
+                                  bottom: AppSpacing.x12,
+                                ),
+                                child: IgnorePointer(
+                                  ignoring: _isDownloading,
+                                  child: CloudSelectionFloatingBar(
+                                    showDelete: false,
+                                    showMove: false,
+                                    showDownload: true,
+                                    isDownloadEnabled: !_isDownloading,
+                                    onDeletePressed: () {},
+                                    onMovePressed: () {},
+                                    onDownloadPressed: _downloadCurrentImage,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.x20,
+                            ),
+                            child: _buildPageIndicator(
+                              context,
+                              currentNumber: currentNumber,
+                              totalCount: totalCount,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-            ),
-            if (_canDownloadCurrent)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: const EdgeInsets.only(
-                    left: AppSpacing.x16,
-                    bottom: AppSpacing.x12,
-                  ),
-                  child: IgnorePointer(
-                    ignoring: _isDownloading,
-                    child: CloudSelectionFloatingBar(
-                      showDelete: false,
-                      showMove: false,
-                      showDownload: true,
-                      isDownloadEnabled: !_isDownloading,
-                      onDeletePressed: () {},
-                      onMovePressed: () {},
-                      onDownloadPressed: _downloadCurrentImage,
-                    ),
-                  ),
+                  ],
                 ),
               ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.x20),
-              child: _buildPageIndicator(
-                context,
-                currentNumber: currentNumber,
-                totalCount: totalCount,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildCloseButton(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Align(
       alignment: Alignment.centerRight,
       child: Padding(
@@ -211,7 +248,7 @@ class _PicturePreviewPageState extends ConsumerState<PicturePreviewPage> {
                   width: 24,
                   height: 24,
                   colorFilter: ColorFilter.mode(
-                    context.grays.gray1,
+                    !isDark ? AppColor.gray1 : AppColor.white,
                     BlendMode.srcIn,
                   ),
                 ),
@@ -223,10 +260,14 @@ class _PicturePreviewPageState extends ConsumerState<PicturePreviewPage> {
     );
   }
 
-  Widget _buildImage(BuildContext context, String imageSource) {
+  Widget _buildImage(
+    BuildContext context,
+    String imageSource, {
+    required double bottomInset,
+  }) {
     final uri = Uri.tryParse(imageSource);
-    final isRemote = uri != null &&
-        (uri.scheme == 'http' || uri.scheme == 'https');
+    final isRemote =
+        uri != null && (uri.scheme == 'http' || uri.scheme == 'https');
     final isFileUri = uri != null && uri.scheme == 'file';
 
     // PageView의 실제 가용 높이 안에 원본 비율을 유지해 배치합니다.
@@ -249,7 +290,7 @@ class _PicturePreviewPageState extends ConsumerState<PicturePreviewPage> {
                       value: loadingProgress.expectedTotalBytes == null
                           ? null
                           : loadingProgress.cumulativeBytesLoaded /
-                              loadingProgress.expectedTotalBytes!,
+                                loadingProgress.expectedTotalBytes!,
                     ),
                   );
                 },
@@ -266,7 +307,15 @@ class _PicturePreviewPageState extends ConsumerState<PicturePreviewPage> {
         return InteractiveViewer(
           minScale: 1.0,
           maxScale: 5.0,
-          child: SizedBox(width: width, height: height, child: image),
+          child: SizedBox(
+            width: width,
+            height: height,
+            // 여백을 확대 대상 안쪽에 두어, 확대하면 버튼 아래까지 보입니다.
+            child: Padding(
+              padding: EdgeInsets.only(bottom: bottomInset),
+              child: image,
+            ),
+          ),
         );
       },
     );
@@ -301,23 +350,22 @@ class _PicturePreviewPageState extends ConsumerState<PicturePreviewPage> {
     required int currentNumber,
     required int totalCount,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.x12,
         vertical: AppSpacing.x4,
       ),
       decoration: BoxDecoration(
-        color: Colors.transparent,
+        color: !isDark ? Colors.transparent : AppColor.gray1,
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(
-          color: context.grays.gray4,
-          width: 1,
-        ),
+        border: Border.all(color: context.grays.gray4, width: 1),
       ),
       child: Text(
         '$currentNumber/$totalCount',
         style: FontStyles.reg12.copyWith(
-          color: context.grays.gray1,
+          color: !isDark ? AppColor.gray1 : AppColor.white,
         ),
       ),
     );
