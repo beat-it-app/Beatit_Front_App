@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/core/widgets/appbars/app_top_appbar.dart';
@@ -678,6 +679,8 @@ class _MemberInfoButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x14),
       child: Column(
@@ -740,7 +743,9 @@ class _MemberInfoButton extends StatelessWidget {
             width: 60,
             child: Text(
               memberName,
-              style: FontStyles.semi18.copyWith(color: context.grays.gray1),
+              style: FontStyles.semi18.copyWith(
+                color: !isDark ? AppColor.gray1 : AppColor.white,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,

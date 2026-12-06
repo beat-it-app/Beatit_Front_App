@@ -1238,7 +1238,8 @@ class _ChatMessageList extends StatelessWidget {
 
           if (index == 0 && uploadingImageBatch != null) {
             return Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.x16),
+              // 맨 아래 항목이므로 완료된 메시지처럼 아래 간격을 두지 않습니다.
+              padding: EdgeInsets.zero,
               child: ChatPendingImageBatchItem(
                 key: ValueKey(uploadingImageBatch!.id),
                 batch: uploadingImageBatch!,
@@ -1254,7 +1255,9 @@ class _ChatMessageList extends StatelessWidget {
                     effectiveIndex -
                     1];
             return Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.x16),
+              padding: EdgeInsets.only(
+                bottom: index == 0 ? 0 : AppSpacing.x16,
+              ),
               child: ChatPendingAttachmentItem(
                 key: ValueKey(pending.localId),
                 attachment: pending,
@@ -1301,8 +1304,11 @@ class _ChatMessageList extends StatelessWidget {
               imageBatch.length > 1 ||
               nextMessage == null ||
               !_isSameMessageGroup(message, nextMessage);
+          // 아래에 전송 중인 항목이 있으면 마지막 메시지로 보지 않아야 간격이 유지됩니다.
           final isLastMessage =
-              messageIndex == messages.length - 1 && pendingAttachments.isEmpty;
+              messageIndex == messages.length - 1 &&
+              pendingAttachments.isEmpty &&
+              uploadingImageBatch == null;
 
           final messageGap = isLastMessage
               ? 0.0

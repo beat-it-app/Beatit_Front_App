@@ -312,8 +312,7 @@ class _PopupWarningIcon extends StatelessWidget {
               width: 60,
               height: 60,
               colorFilter: ColorFilter.mode(
-                warningColor ??
-                    (isDark ? context.grays.gray5 : context.grays.gray7),
+                warningColor ?? (!isDark ? AppColor.gray7 : AppColor.gray1),
                 BlendMode.srcIn,
               ),
             ),
