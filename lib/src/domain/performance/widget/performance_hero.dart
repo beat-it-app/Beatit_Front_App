@@ -38,7 +38,7 @@ class PerformanceHero extends StatelessWidget {
 
     return SizedBox(
       // 💡 하단 여백 48px 확보를 위해 전체 배너 높이 확장 (600 -> 624)
-      height: 624,
+      height: 580,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -59,9 +59,9 @@ class PerformanceHero extends StatelessWidget {
               // 💡 D-Day 배지 ~ 배너 하단 끝 높이를 48px로 설정
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.x20,
-                58,
+                30,
                 AppSpacing.x20,
-                48,
+                5,
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,

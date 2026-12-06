@@ -767,6 +767,7 @@ class _PerformanceInvitationPageState
                                   child: ReorderableListView.builder(
                                     shrinkWrap: true,
                                     scrollDirection: Axis.horizontal,
+                                    padding: const EdgeInsets.only(right: 4),
                                     buildDefaultDragHandles: false,
                                     proxyDecorator: (child, index, animation) {
                                       return Material(
@@ -878,6 +879,7 @@ class _PerformanceInvitationPageState
                                     },
                                   ),
                                 ),
+                                const SizedBox(width: 12),
                                 GestureDetector(
                                   onTap: _addTeam,
                                   child: Container(
