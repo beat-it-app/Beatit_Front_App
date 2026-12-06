@@ -17,6 +17,7 @@ class AppDropdownItem {
     required this.label,
     required this.onPressed,
     this.svgLink,
+    this.svgAtEnd = false,
     this.isSelected = false,
     this.enabled = true,
   });
@@ -28,6 +29,9 @@ class AppDropdownItem {
   final VoidCallback onPressed;
 
   final String? svgLink;
+
+  /// true면 아이콘을 텍스트 앞이 아니라 오른쪽 끝에 표시
+  final bool svgAtEnd;
 
   /// 현재 드롭다운에서 선택된 항목인지 여부
   final bool isSelected;
@@ -287,7 +291,7 @@ class _AppDropdownMenuItemState extends State<_AppDropdownMenuItem> {
                       : const SizedBox.shrink(key: ValueKey('empty-check')),
                 ),
                 // svgLink가 있을 때만 아이콘과 간격(8px) 표시
-                if (widget.item.svgLink != null) ...[
+                if (widget.item.svgLink != null && !widget.item.svgAtEnd) ...[
                   Center(
                     child: SvgPicture.asset(
                       widget.item.svgLink!,
@@ -306,6 +310,15 @@ class _AppDropdownMenuItemState extends State<_AppDropdownMenuItem> {
                     style: FontStyles.med16.copyWith(color: textColor),
                   ),
                 ),
+                if (widget.item.svgLink != null && widget.item.svgAtEnd) ...[
+                  const SizedBox(width: AppSpacing.x8),
+                  SvgPicture.asset(
+                    widget.item.svgLink!,
+                    colorFilter: ColorFilter.mode(textColor, BlendMode.srcIn),
+                    width: 23,
+                    height: 23,
+                  ),
+                ],
               ],
             ),
           ),

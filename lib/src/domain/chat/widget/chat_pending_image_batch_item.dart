@@ -24,29 +24,24 @@ class ChatPendingImageBatchItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
+    return Padding(
+      // 보낸 메시지(_SentMessage)와 같은 오른쪽 여백
+      padding: const EdgeInsets.only(right: AppSpacing.x4),
+      child: Align(
       alignment: Alignment.centerRight,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         mainAxisSize: MainAxisSize.min,
         children: [
           if (batch.files.length == 1)
+            // 전송 완료 후의 단일 사진(ChatImageMessage)과 같은 크기로 보여줍니다.
             ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.lg),
               child: SizedBox(
-                width: 245,
-                child: GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: AppSpacing.x4,
-                    crossAxisSpacing: AppSpacing.x4,
-                  ),
-                  itemCount: 1,
-                  itemBuilder: (context, index) => _PendingImageTile(
-                    file: batch.files[index],
-                  ),
+                width: 280,
+                child: _PendingImageTile(
+                  file: batch.files.first,
+                  keepAspectRatio: true,
                 ),
               ),
             )
@@ -77,31 +72,38 @@ class ChatPendingImageBatchItem extends StatelessWidget {
           ],
         ],
       ),
+      ),
     );
   }
 }
 
 class _PendingImageTile extends StatelessWidget {
-  const _PendingImageTile({required this.file});
+  const _PendingImageTile({required this.file, this.keepAspectRatio = false});
 
   final ChatImageBatchFile file;
+
+  /// true면 원본 비율 그대로, false면 주어진 칸을 채웁니다.
+  final bool keepAspectRatio;
 
   @override
   Widget build(BuildContext context) {
     final done = file.messageId != null;
+    final image = Image.file(
+      File(file.path),
+      width: keepAspectRatio ? 280 : null,
+      fit: keepAspectRatio ? BoxFit.fitWidth : BoxFit.cover,
+      errorBuilder: (_, _, _) => SizedBox(
+        height: keepAspectRatio ? 180 : null,
+        child: Icon(Icons.broken_image_outlined, color: context.grays.gray5),
+      ),
+    );
     return Stack(
-      fit: StackFit.expand,
+      fit: keepAspectRatio ? StackFit.loose : StackFit.expand,
       children: [
-        Image.file(
-          File(file.path),
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Icon(
-            Icons.broken_image_outlined,
-            color: context.grays.gray5,
-          ),
-        ),
+        image,
         if (!done)
-          ColoredBox(
+          Positioned.fill(
+            child: ColoredBox(
             color: Theme.of(context)
                 .colorScheme.scrim.withValues(alpha: 0.26),
             child: Center(
@@ -111,9 +113,11 @@ class _PendingImageTile extends StatelessWidget {
                       color: context.grays.white),
             ),
           ),
+          ),
         if (done)
-          Align(
-            alignment: Alignment.bottomRight,
+          Positioned(
+            right: 0,
+            bottom: 0,
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.x4),
               child: Icon(Icons.check_circle,

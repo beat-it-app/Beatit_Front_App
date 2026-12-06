@@ -15,7 +15,7 @@ class ChatImageCollage extends StatelessWidget {
   final IndexedWidgetBuilder itemBuilder;
 
   static const double _maxWidth = 245;
-  static const double _gap = AppSpacing.x4;
+  static const double _gap = AppSpacing.x4 / 2;
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +79,15 @@ class ChatImageCollage extends StatelessWidget {
       add(half + _gap, y + half + _gap, half, half);
     }
 
+    // 열 수 목록대로 위에서부터 한 줄씩 정사각형으로 배치합니다.
+    void rows(List<int> columns) {
+      var y = 0.0;
+      for (final c in columns) {
+        row(c, c, y);
+        y += (width - _gap * (c - 1)) / c + _gap;
+      }
+    }
+
     void five(double y) {
       row(2, 2, y);
       row(3, 3, y + half + _gap);
@@ -105,12 +114,10 @@ class ChatImageCollage extends StatelessWidget {
         row(3, 3, third + _gap);
         break;
       case 7:
-        heroThree(0);
-        twoByTwo(width + _gap);
+        rows(const [2, 2, 3]);
         break;
       case 8:
-        twoByTwo(0);
-        twoByTwo(width + _gap);
+        rows(const [2, 3, 3]);
         break;
       case 9:
         for (var r = 0; r < 3; r++) {
@@ -118,9 +125,7 @@ class ChatImageCollage extends StatelessWidget {
         }
         break;
       case 10:
-        // 동일한 5장 구성을 두 번 배치합니다 (2+3 / 2+3).
-        five(0);
-        five(half + third + _gap * 2);
+        rows(const [2, 2, 3, 3]);
         break;
       default:
         for (var r = 0; r < (count + 2) ~/ 3; r++) {

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:beatit_front_app/src/domain/auth/provider/auth_provider.dart';
@@ -484,10 +484,18 @@ class ChatRoomNotifier extends Notifier<ChatRoomState> {
     await _refreshLatestMessages(
       fallbackMessage: '사진을 전송했지만 채팅 내용을 다시 불러오지 못했습니다.',
     );
-    final batch = state.imageUploadBatch;
+    var batch = state.imageUploadBatch;
     if (batch == null) return false;
     if (!failed && batch.isComplete) {
+      // 서버 이미지를 미리 받아 둔 뒤 교체해야 빈 칸이나 크기 점프가 없습니다.
+      final release = await _preloadBatchImages(batch);
+      if (_isDisposed || state.chatId != chatId) {
+        release();
+        return false;
+      }
       state = state.copyWith(clearImageUploadBatch: true);
+      // 새 위젯이 이미지를 가져간 다음 프레임에 해제합니다.
+      WidgetsBinding.instance.addPostFrameCallback((_) => release());
       return true;
     }
     state = state.copyWith(imageUploadBatch: batch.copyWith(
@@ -495,6 +503,41 @@ class ChatRoomNotifier extends Notifier<ChatRoomState> {
       errorMessage: batch.errorMessage ?? '전송하지 못한 사진이 있습니다.',
     ));
     return false;
+  }
+
+  /// 전송한 사진들의 서버 이미지를 불러옵니다. 반환값을 호출하면 참조를 해제합니다.
+  Future<VoidCallback> _preloadBatchImages(ChatImageUploadBatch batch) async {
+    final ids = batch.files.map((file) => file.messageId).toSet();
+    final releases = <VoidCallback>[];
+    final loads = <Future<void>>[];
+    for (final message in state.messages) {
+      if (!ids.contains(message.messageId)) continue;
+      final completer = Completer<void>();
+      void finish() {
+        if (!completer.isCompleted) completer.complete();
+      }
+
+      final stream = NetworkImage(message.content)
+          .resolve(ImageConfiguration.empty);
+      final listener = ImageStreamListener(
+        (image, _) {
+          image.dispose();
+          finish();
+        },
+        onError: (_, _) => finish(),
+      );
+      stream.addListener(listener);
+      releases.add(() => stream.removeListener(listener));
+      loads.add(completer.future);
+    }
+    // 네트워크가 느려도 로딩 카드에 계속 머물지 않도록 제한합니다.
+    await Future.wait(loads)
+        .timeout(const Duration(seconds: 8), onTimeout: () => const []);
+    return () {
+      for (final release in releases) {
+        release();
+      }
+    };
   }
 
   Future<bool> retryAttachment(String localId) async {
