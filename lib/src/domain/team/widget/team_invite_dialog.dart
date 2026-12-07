@@ -87,7 +87,7 @@ void showTeamInviteDialog({
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      '📲 앱 다운로드\n• Android: https://play.google.com\n• iOS: https://apps.apple.com/...',
+                      '📲 앱 다운로드\n• Android: https://play.google.com/store/apps/details?id=com.beatit.android\n• iOS: https://apps.apple.com/app/id6819216969',
                       style: FontStyles.reg14.copyWith(
                         color: context.colors.onSurface,
                         height: 1.45,
