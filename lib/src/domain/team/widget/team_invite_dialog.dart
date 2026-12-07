@@ -18,8 +18,8 @@ void showTeamInviteDialog({
 🔑 팀 초대코드: $inviteCode
 
 📲 앱 다운로드
-• Android: https://play.google.com
-• iOS: https://apps.apple.com/...
+• Android: https://play.google.com/store/apps/details?id=com.beatit.android
+• iOS: https://apps.apple.com/app/id6819216969
 '''
           .trim();
 
