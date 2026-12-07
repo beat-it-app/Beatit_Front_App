@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 
+import '../../../core/theme/app_colors.dart';
+
 void showTeamInviteDialog({
   required BuildContext context,
   required String teamName,
@@ -16,8 +18,8 @@ void showTeamInviteDialog({
 🔑 팀 초대코드: $inviteCode
 
 📲 앱 다운로드
-• Android: https://play.google.com
-• iOS: https://apps.apple.com/...
+• Android: https://play.google.com/store/apps/details?id=com.beatit.android
+• iOS: https://apps.apple.com/app/id6819216969
 '''
           .trim();
 
@@ -26,7 +28,7 @@ void showTeamInviteDialog({
     barrierDismissible: true,
     builder: (dialogContext) {
       return Dialog(
-        backgroundColor: Colors.white,
+        backgroundColor: context.colors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         insetPadding: const EdgeInsets.symmetric(horizontal: 28),
         child: Padding(
@@ -37,7 +39,9 @@ void showTeamInviteDialog({
               // 팝업 타이틀
               Text(
                 '팀 초대 메시지',
-                style: FontStyles.bold22.copyWith(color: Colors.black),
+                style: FontStyles.bold22.copyWith(
+                  color: context.colors.onSurface,
+                ),
               ),
               const SizedBox(height: 20),
               Text(
@@ -83,7 +87,7 @@ void showTeamInviteDialog({
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      '📲 앱 다운로드\n• Android: https://play.google.com\n• iOS: https://apps.apple.com/...',
+                      '📲 앱 다운로드\n• Android: https://play.google.com/store/apps/details?id=com.beatit.android\n• iOS: https://apps.apple.com/app/id6819216969',
                       style: FontStyles.reg14.copyWith(
                         color: context.colors.onSurface,
                         height: 1.45,
@@ -120,13 +124,11 @@ void showTeamInviteDialog({
                   icon: Icon(
                     Icons.copy_rounded,
                     size: 18,
-                    color: context.colors.surface,
+                    color: AppColor.white,
                   ),
                   label: Text(
                     '메시지 복사',
-                    style: FontStyles.semi16.copyWith(
-                      color: context.colors.surface,
-                    ),
+                    style: FontStyles.semi16.copyWith(color: AppColor.white),
                   ),
                 ),
               ),

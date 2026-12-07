@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
@@ -8,12 +9,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 Future<void> showCloudStorageBottomSheet({required BuildContext context}) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+
   return showModalBottomSheet<void>(
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
     backgroundColor: context.grays.white.withValues(alpha: 0.0),
-    barrierColor: context.grays.black.withValues(alpha: 0.55),
+    barrierColor: !isDark
+        ? AppColor.black.withValues(alpha: 0.55)
+        : AppColor.gray1.withValues(alpha: 0.55),
     builder: (_) => const CloudStorageBottomSheet(),
   );
 }

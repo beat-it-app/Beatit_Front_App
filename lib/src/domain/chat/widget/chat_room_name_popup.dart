@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
@@ -10,8 +11,12 @@ Future<String?> showChatRoomNamePopup(
   BuildContext context, {
   required String initialName,
 }) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
   return showDialog<String>(
     context: context,
+    barrierColor: !isDark
+        ? Colors.black54
+        : AppColor.gray1.withValues(alpha: 0.54),
     builder: (_) => ChatRoomNamePopup(initialName: initialName),
   );
 }

@@ -28,6 +28,8 @@ import 'package:beatit_front_app/src/domain/performance/model/performance_data.d
 import 'package:beatit_front_app/src/domain/performance/model/performance_detail_response_model.dart';
 import 'package:beatit_front_app/src/domain/performance/widget/progress_bar_widget.dart';
 
+import '../../../core/theme/app_colors.dart';
+
 class PerformanceInvitationPage extends ConsumerStatefulWidget {
   const PerformanceInvitationPage({
     super.key,
@@ -270,11 +272,13 @@ class _PerformanceInvitationPageState
 
   Future _handleCloseConfirmation() async {
     _unfocusAll();
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final confirmed = await AppPopup.show(
       context,
       title: '작성을 중단하시겠습니까?',
       content: '중단 시, 작성된 내용은\n저장되지 않습니다.',
       warningType: WarningType.circle,
+      warningColor: isDark ? context.grays.gray1 : null,
       buttonNum: ButtonNum.two,
       confirmText: '나가기',
       cancelText: '계속 작성',
@@ -598,6 +602,8 @@ class _PerformanceInvitationPageState
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+
     if (_isEditMode && (_isPrefillingInvitation || _prefillError != null)) {
       return PopScope(
         canPop: false,
@@ -683,8 +689,7 @@ class _PerformanceInvitationPageState
                                 context,
                                 label: '공연 날짜',
                                 requiredMark: true,
-                                value:
-                                    AppDateTimeFormatter.formatDate(
+                                value: AppDateTimeFormatter.formatDate(
                                   widget.step1.startsAt,
                                 ),
                                 suffixAsset:
@@ -697,8 +702,7 @@ class _PerformanceInvitationPageState
                                 context,
                                 label: '공연 시간',
                                 requiredMark: true,
-                                value:
-                                    AppDateTimeFormatter.formatTime(
+                                value: AppDateTimeFormatter.formatTime(
                                   widget.step1.startsAt,
                                 ),
                                 suffixAsset:
@@ -763,6 +767,7 @@ class _PerformanceInvitationPageState
                                   child: ReorderableListView.builder(
                                     shrinkWrap: true,
                                     scrollDirection: Axis.horizontal,
+                                    padding: const EdgeInsets.only(right: 4),
                                     buildDefaultDragHandles: false,
                                     proxyDecorator: (child, index, animation) {
                                       return Material(
@@ -838,9 +843,8 @@ class _PerformanceInvitationPageState
                                                           .copyWith(
                                                             color: isSelected
                                                                 ? Colors.white
-                                                                : context
-                                                                      .grays
-                                                                      .black,
+                                                                : AppColor
+                                                                      .gray1,
                                                           ),
                                                     ),
                                                   ),
@@ -875,6 +879,7 @@ class _PerformanceInvitationPageState
                                     },
                                   ),
                                 ),
+                                const SizedBox(width: 12),
                                 GestureDetector(
                                   onTap: _addTeam,
                                   child: Container(
@@ -905,7 +910,9 @@ class _PerformanceInvitationPageState
                           Container(
                             padding: const EdgeInsets.all(AppSpacing.x16),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF3F3F3),
+                              color: isDark
+                                  ? AppColor.gray1
+                                  : context.grays.gray8,
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Column(
@@ -921,7 +928,9 @@ class _PerformanceInvitationPageState
                                 Container(
                                   height: 48,
                                   decoration: BoxDecoration(
-                                    color: Colors.white,
+                                    color: isDark
+                                        ? AppColor.grayBackground
+                                        : AppColor.white,
                                     borderRadius: BorderRadius.circular(5),
                                   ),
                                   alignment: Alignment.centerLeft,
@@ -984,6 +993,7 @@ class _PerformanceInvitationPageState
                                       key: ValueKey(music),
                                       music: music,
                                       index: mIdx,
+                                      isDark: isDark,
                                       onSelectMusic: () => _selectMusic(music),
                                       onDelete: () {
                                         _unfocusAll();
@@ -1019,7 +1029,7 @@ class _PerformanceInvitationPageState
                                       ),
                                       child: Icon(
                                         Icons.add,
-                                        color: context.grays.gray4,
+                                        color: context.grays.gray6,
                                         size: 24,
                                       ),
                                     ),
@@ -1115,10 +1125,14 @@ class _PerformanceInvitationPageState
     required Key key,
     required _MusicEntry music,
     required int index,
+    required bool isDark,
     required VoidCallback onSelectMusic,
     required VoidCallback onDelete,
   }) {
     final hasMusic = music.musicTitle.text.trim().isNotEmpty;
+    final Color fieldBgColor = isDark
+        ? AppColor.grayBackground
+        : AppColor.white;
 
     return Container(
       key: key,
@@ -1134,7 +1148,7 @@ class _PerformanceInvitationPageState
                   width: 44,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: fieldBgColor,
                     borderRadius: BorderRadius.circular(5),
                   ),
                   child: Center(
@@ -1158,7 +1172,7 @@ class _PerformanceInvitationPageState
                   child: Container(
                     height: 48,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: fieldBgColor,
                       borderRadius: BorderRadius.circular(5),
                     ),
                     child: Row(
@@ -1213,7 +1227,7 @@ class _PerformanceInvitationPageState
                               width: 24,
                               height: 24,
                               colorFilter: ColorFilter.mode(
-                                context.grays.gray5,
+                                AppColor.gray5,
                                 BlendMode.srcIn,
                               ),
                             ),
@@ -1234,7 +1248,7 @@ class _PerformanceInvitationPageState
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: fieldBgColor,
                     borderRadius: BorderRadius.circular(5),
                   ),
                   child: TextField(

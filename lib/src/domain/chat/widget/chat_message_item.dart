@@ -1,9 +1,12 @@
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
+import 'package:beatit_front_app/src/core/widgets/dropdowns/app_dropdown_list.dart';
 import 'package:beatit_front_app/src/core/utils/app_date_time_formatter.dart';
 import 'package:beatit_front_app/src/domain/chat/model/chat_message_models.dart';
 import 'package:beatit_front_app/src/domain/chat/widget/chat_attachment_message_card.dart';
@@ -250,7 +253,15 @@ class _MessageContent extends StatelessWidget {
       case ChatMessageType.unknown:
         final uri = _wholeMessageUri(message.content);
         if (uri == null) {
-          return _MessageBubble(content: message.content, isMine: isMine);
+          return _CopyOnLongPress(
+            content: message.content,
+            child: _isEmojiOnly(message.content)
+                ? Text(
+                    message.content.trim(),
+                    style: const TextStyle(fontSize: 60, height: 1.2),
+                  )
+                : _MessageBubble(content: message.content, isMine: isMine),
+          );
         }
         return Column(
           crossAxisAlignment: isMine
@@ -258,7 +269,10 @@ class _MessageContent extends StatelessWidget {
               : CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            _MessageBubble(content: message.content, isMine: isMine),
+            _CopyOnLongPress(
+              content: message.content,
+              child: _MessageBubble(content: message.content, isMine: isMine),
+            ),
             const SizedBox(height: AppSpacing.x8),
             ChatLinkMessagePreview(uri: uri),
           ],
@@ -266,6 +280,22 @@ class _MessageContent extends StatelessWidget {
       case ChatMessageType.system:
         return const SizedBox.shrink();
     }
+  }
+
+  static final RegExp _emojiPattern = RegExp(
+    // unicode 모드에서는 유효한 패턴이며, 린트 오탐만 무시합니다.
+    // ignore: valid_regexps
+    r'^(?:\p{Extended_Pictographic}|(?:\p{Regional_Indicator}){2}|[#*0-9]\uFE0F?\u20E3)',
+    unicode: true,
+  );
+
+  /// 이모지만 1~3개로 이루어진 메시지인지 확인합니다.
+  bool _isEmojiOnly(String content) {
+    final text = content.trim();
+    if (text.isEmpty) return false;
+    final clusters = text.characters;
+    if (clusters.length > 3) return false;
+    return clusters.every(_emojiPattern.hasMatch);
   }
 
   Uri? _wholeMessageUri(String content) {
@@ -276,6 +306,36 @@ class _MessageContent extends StatelessWidget {
       return null;
     }
     return uri;
+  }
+}
+
+/// 메시지를 길게 누르면 '복사하기' 드롭다운을 보여 줍니다.
+class _CopyOnLongPress extends StatelessWidget {
+  const _CopyOnLongPress({required this.content, required this.child});
+
+  final String content;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppDropdownList(
+      width: 152,
+      showPressedCheck: false,
+      alignmentOffset: const Offset(0, 42),
+      items: [
+        AppDropdownItem(
+          label: '복사하기',
+          svgLink: 'assets/icons/chat/copy.svg',
+          svgAtEnd: true,
+          onPressed: () => Clipboard.setData(ClipboardData(text: content)),
+        ),
+      ],
+      triggerBuilder: (context, controller) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onLongPress: controller.open,
+        child: child,
+      ),
+    );
   }
 }
 
@@ -307,6 +367,8 @@ class _MessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       constraints: const BoxConstraints(maxWidth: 280),
       padding: const EdgeInsets.symmetric(
@@ -314,7 +376,11 @@ class _MessageBubble extends StatelessWidget {
         horizontal: AppSpacing.x12,
       ),
       decoration: BoxDecoration(
-        color: isMine ? context.colors.primary : context.grays.gray8,
+        color: isMine
+            ? AppColor.beatOrange1
+            : !isDark
+            ? AppColor.gray8
+            : AppColor.gray1,
         borderRadius: BorderRadius.only(
           topLeft: const Radius.circular(AppRadius.xxl),
           topRight: const Radius.circular(AppRadius.xxl),
@@ -325,7 +391,7 @@ class _MessageBubble extends StatelessWidget {
       child: Text(
         content,
         style: FontStyles.med16.copyWith(
-          color: isMine ? context.grays.white : context.grays.black,
+          color: isMine ? AppColor.white : context.grays.black,
           height: 1.35,
         ),
       ),
@@ -378,10 +444,8 @@ class _ChatImageGrid extends StatelessWidget {
         child: Image.network(
           messages[index].content,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Icon(
-            Icons.broken_image_outlined,
-            color: context.grays.gray5,
-          ),
+          errorBuilder: (_, __, ___) =>
+              Icon(Icons.broken_image_outlined, color: context.grays.gray5),
         ),
       ),
     );

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/domain/etc/model/music_search_result.dart';
@@ -166,6 +167,7 @@ class _MusicSearchPageState extends ConsumerState<MusicSearchPage> {
   @override
   Widget build(BuildContext context) {
     final searchState = ref.watch(musicSearchProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       body: SafeArea(
@@ -199,7 +201,7 @@ class _MusicSearchPageState extends ConsumerState<MusicSearchPage> {
                             width: 24,
                             height: 24,
                             colorFilter: ColorFilter.mode(
-                              context.grays.gray1,
+                              !isDark ? AppColor.gray1 : AppColor.white,
                               BlendMode.srcIn,
                             ),
                           ),

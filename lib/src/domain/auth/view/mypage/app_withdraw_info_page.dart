@@ -13,6 +13,7 @@ import 'package:beatit_front_app/src/core/widgets/buttons/app_button.dart';
 import 'package:beatit_front_app/src/core/widgets/popups/app_popup.dart';
 import 'package:beatit_front_app/src/domain/auth/provider/auth_provider.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../api/withdrawal_api.dart';
 import 'app_withdraw_complete_page.dart';
 import 'team_withdraw_page.dart';
@@ -83,13 +84,15 @@ class _AppWithdrawInfoPageState extends ConsumerState<AppWithdrawInfoPage> {
     }
 
     try {
+      final bool isDark = Theme.of(context).brightness == Brightness.dark;
       // 2. 최종 탈퇴 확정 팝업
       final confirmed = await AppPopup.show(
         context,
         title: '정말 빗잇을 탈퇴하시겠습니까?',
         content: '탈퇴 후 7일 이내 로그인 시 계정을 복구할 수 있으며, 이후에는 계정이 삭제됩니다.',
-        warningType: WarningType.triangle,
+        warningType: WarningType.circle,
         warningColor: context.colors.primary,
+        pointColor: !isDark ? AppColor.white : AppColor.white,
         contentType: ContentType.small,
         buttonNum: ButtonNum.two,
         confirmText: '확인',
@@ -131,6 +134,7 @@ class _AppWithdrawInfoPageState extends ConsumerState<AppWithdrawInfoPage> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -357,13 +361,23 @@ class _AppWithdrawInfoPageState extends ConsumerState<AppWithdrawInfoPage> {
                     ),
                     const SizedBox(height: AppSpacing.x20),
 
-                    // 계속 이용할게요 버튼
-                    AppButton(
-                      text: '계속 이용할게요',
-                      variant: ButtonVariant.black,
-                      width: ButtonWidth.expand,
-                      height: ButtonHeight.normal,
-                      onPressed: () => Navigator.of(context).pop(),
+                    Theme(
+                      data: isDark
+                          ? Theme.of(context).copyWith(
+                              colorScheme: Theme.of(context).colorScheme
+                                  .copyWith(
+                                    secondary: AppColor.gray1,
+                                    onSecondary: AppColor.white,
+                                  ),
+                            )
+                          : Theme.of(context),
+                      child: AppButton(
+                        text: '계속 이용할게요',
+                        variant: ButtonVariant.black,
+                        width: ButtonWidth.expand,
+                        height: ButtonHeight.normal,
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.x16),
 
@@ -406,6 +420,7 @@ class _InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.x20),
       decoration: BoxDecoration(
@@ -415,7 +430,14 @@ class _InfoCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SvgPicture.asset(svgPath, width: 36, height: 36),
+          SvgPicture.asset(
+            svgPath,
+            width: 36,
+            height: 36,
+            colorFilter: isDark
+                ? ColorFilter.mode(context.grays.gray4, BlendMode.srcIn)
+                : null,
+          ),
           const SizedBox(width: AppSpacing.x12),
           Expanded(
             child: Column(
@@ -455,6 +477,7 @@ class _AlternativeActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final colors = Theme.of(context).colorScheme;
 
     return Container(
@@ -488,6 +511,7 @@ class _AlternativeActionCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.x20),
           OutlinedButton(
             style: OutlinedButton.styleFrom(
+              backgroundColor: isDark ? context.grays.gray1 : null,
               minimumSize: const Size.fromHeight(42),
               side: BorderSide(color: context.grays.gray7),
               shape: RoundedRectangleBorder(
@@ -497,7 +521,7 @@ class _AlternativeActionCard extends StatelessWidget {
             onPressed: onTap,
             child: Text(
               buttonText,
-              style: FontStyles.semi14.copyWith(color: context.grays.gray1),
+              style: FontStyles.semi14.copyWith(color: AppColor.white),
             ),
           ),
         ],

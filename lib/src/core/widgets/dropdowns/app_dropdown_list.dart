@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
@@ -16,6 +17,7 @@ class AppDropdownItem {
     required this.label,
     required this.onPressed,
     this.svgLink,
+    this.svgAtEnd = false,
     this.isSelected = false,
     this.enabled = true,
   });
@@ -27,6 +29,9 @@ class AppDropdownItem {
   final VoidCallback onPressed;
 
   final String? svgLink;
+
+  /// true면 아이콘을 텍스트 앞이 아니라 오른쪽 끝에 표시
+  final bool svgAtEnd;
 
   /// 현재 드롭다운에서 선택된 항목인지 여부
   final bool isSelected;
@@ -98,15 +103,15 @@ class _AppDropdownListState extends State<AppDropdownList> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return MenuAnchor(
       controller: _menuController,
       useRootOverlay: widget.useRootOverlay,
-      // 💡 사방 그림자가 잘리지 않도록 Clip.none 설정
       clipBehavior: Clip.none,
       alignmentOffset: _resolvedAlignmentOffset,
       style: const MenuStyle(
         alignment: Alignment.topLeft,
-        // 💡 기본 아래쪽 쏠림 그림자와 배경을 투명하게 제거하고 아래 Container에서 직접 스타일링
         backgroundColor: WidgetStatePropertyAll(Colors.transparent),
         surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
         shadowColor: WidgetStatePropertyAll(Colors.transparent),
@@ -118,10 +123,10 @@ class _AppDropdownListState extends State<AppDropdownList> {
         Container(
           width: widget.width,
           decoration: BoxDecoration(
-            // 1. fill color white (투명도 90%)
-            color: Colors.white.withValues(alpha: 0.90),
+            color: !isDark
+                ? AppColor.white.withValues(alpha: 0.90)
+                : AppColor.gray1.withValues(alpha: 0.90),
             borderRadius: BorderRadius.circular(AppRadius.md),
-            // 2. 사방으로 고르게 퍼지는 그림자 (Offset.zero)
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.08),
@@ -148,6 +153,7 @@ class _AppDropdownListState extends State<AppDropdownList> {
 
   List<Widget> _buildMenuChildren() {
     final children = <Widget>[];
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     for (var index = 0; index < widget.items.length; index++) {
       final item = widget.items[index];
@@ -171,7 +177,11 @@ class _AppDropdownListState extends State<AppDropdownList> {
         children.add(
           SizedBox(
             width: widget.width,
-            child: Divider(height: 1, thickness: 1, color: context.grays.gray7),
+            child: Divider(
+              height: 1,
+              thickness: 1,
+              color: !isDark ? AppColor.gray7 : AppColor.gray2,
+            ),
           ),
         );
       }
@@ -281,7 +291,7 @@ class _AppDropdownMenuItemState extends State<_AppDropdownMenuItem> {
                       : const SizedBox.shrink(key: ValueKey('empty-check')),
                 ),
                 // svgLink가 있을 때만 아이콘과 간격(8px) 표시
-                if (widget.item.svgLink != null) ...[
+                if (widget.item.svgLink != null && !widget.item.svgAtEnd) ...[
                   Center(
                     child: SvgPicture.asset(
                       widget.item.svgLink!,
@@ -300,6 +310,15 @@ class _AppDropdownMenuItemState extends State<_AppDropdownMenuItem> {
                     style: FontStyles.med16.copyWith(color: textColor),
                   ),
                 ),
+                if (widget.item.svgLink != null && widget.item.svgAtEnd) ...[
+                  const SizedBox(width: AppSpacing.x8),
+                  SvgPicture.asset(
+                    widget.item.svgLink!,
+                    colorFilter: ColorFilter.mode(textColor, BlendMode.srcIn),
+                    width: 23,
+                    height: 23,
+                  ),
+                ],
               ],
             ),
           ),

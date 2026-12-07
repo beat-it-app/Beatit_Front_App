@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:beatit_front_app/src/core/network/dio_provider.dart';
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/core/widgets/appbars/app_top_appbar.dart';
@@ -161,6 +162,8 @@ class _PerformanceMainPageState extends ConsumerState<PerformanceMainPage> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       backgroundColor: context.grays.white,
       appBar: AppTopAppBar.backMore(
@@ -265,11 +268,13 @@ class _PerformanceMainPageState extends ConsumerState<PerformanceMainPage> {
         child: OutlinedButton(
           onPressed: _openCreatePage,
           style: OutlinedButton.styleFrom(
-            backgroundColor: context.grays.white,
-            foregroundColor: context.colors.onSurface,
+            backgroundColor: isDark ? AppColor.gray1 : context.grays.white,
+            foregroundColor: isDark ? Colors.white : context.colors.onSurface,
             side: BorderSide(color: context.grays.gray7),
             shape: const StadiumBorder(),
-            textStyle: FontStyles.med16.copyWith(color: context.grays.gray3),
+            textStyle: FontStyles.med16.copyWith(
+              color: isDark ? Colors.white : context.grays.gray3,
+            ),
           ),
           child: const Text('공연 등록하기'),
         ),

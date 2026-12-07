@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
@@ -175,7 +176,7 @@ class KakaoStaticMapWidget extends StatelessWidget {
                                     width: 14,
                                     height: 14,
                                     decoration: BoxDecoration(
-                                      color: context.grays.white,
+                                      color: AppColor.white,
                                       shape: BoxShape.circle,
                                     ),
                                   ),
@@ -203,7 +204,7 @@ class KakaoStaticMapWidget extends StatelessWidget {
                                     vertical: AppSpacing.x8,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: context.grays.gray1,
+                                    color: AppColor.gray1,
                                     borderRadius: BorderRadius.circular(
                                       AppRadius.pill,
                                     ),
@@ -213,7 +214,7 @@ class KakaoStaticMapWidget extends StatelessWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: FontStyles.med16.copyWith(
-                                      color: context.grays.white,
+                                      color: AppColor.white,
                                     ),
                                   ),
                                 ),

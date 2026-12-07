@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/domain/meetit/model/meetit_detail_response.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 enum MeetitTimeGridMode { detail, edit }
@@ -81,10 +83,6 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
   static const double _cellHeight = 40.0;
   static const double _horizontalDragAreaHeight = 40.0;
 
-  /// 자정 이후(00시~종료)와 전날 저녁(시작~24시) 사이의 표시용 공백.
-  /// 30분 셀 2개의 높이이므로 정확히 1시간만큼 떨어져 보입니다.
-  static const double _overnightGapHeight = _cellHeight * 2;
-
   final ScrollController _horizontalScrollController = ScrollController();
 
   /// 최신 백엔드 timetableGrid에는 응답자가 없는 슬롯도 포함됩니다.
@@ -120,6 +118,8 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
     super.dispose();
   }
 
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+
   @override
   Widget build(BuildContext context) {
     final dates = widget.dates.map(DateUtils.dateOnly).toList(growable: false);
@@ -153,7 +153,8 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
           0.0,
           constraints.maxWidth - _timeLabelWidth,
         );
-        final gridWidth = gridDates.length * _cellWidth;
+        final columnLefts = _columnLefts(gridDates);
+        final gridWidth = columnLefts.last + _cellWidth;
         final canScrollHorizontally = gridWidth > availableGridWidth;
 
         return Row(
@@ -195,6 +196,23 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
       },
     );
   }
+
+  /// 각 날짜 열의 x 위치입니다. 주(월~일)가 바뀌는 곳은 한 칸을 비웁니다.
+  List<double> _columnLefts(List<DateTime> dates) {
+    final lefts = <double>[];
+    var left = 0.0;
+    for (var i = 0; i < dates.length; i++) {
+      if (i > 0 && _weekStart(dates[i]) != _weekStart(dates[i - 1])) {
+        left += _cellWidth;
+      }
+      lefts.add(left);
+      left += _cellWidth;
+    }
+    return lefts;
+  }
+
+  DateTime _weekStart(DateTime date) =>
+      DateTime(date.year, date.month, date.day - (date.weekday - 1));
 
   Widget _buildDateOnlyGrid(BuildContext context, List<DateTime> dates) {
     const columnsPerRow = 7;
@@ -309,6 +327,7 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
   Widget _buildDateOnlyCell(BuildContext context, DateTime date) {
     final slotStart = DateUtils.dateOnly(date);
     final enabled = _canEdit;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Semantics(
       button: enabled,
@@ -328,7 +347,9 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
             Text(
               '${date.month}/${date.day}',
               maxLines: 1,
-              style: FontStyles.semi14.copyWith(color: context.grays.gray1),
+              style: FontStyles.semi14.copyWith(
+                color: !isDark ? AppColor.gray1 : AppColor.white,
+              ),
             ),
             Text(
               _weekdayLabel(date.weekday),
@@ -439,26 +460,31 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
   }
 
   Widget _buildDateHeader(BuildContext context, List<DateTime> dates) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final columnLefts = _columnLefts(dates);
+
     return SizedBox(
       height: _headerHeight,
-      child: Row(
+      child: Stack(
         children: [
-          for (final date in dates)
-            SizedBox(
+          for (var column = 0; column < dates.length; column++)
+            Positioned(
+              left: columnLefts[column],
               width: _cellWidth,
               height: _headerHeight,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    '${date.month}/${date.day}',
+                    '${dates[column].month}/${dates[column].day}',
                     style: FontStyles.semi14.copyWith(
-                      color: context.grays.gray1,
+                      color: !isDark ? AppColor.gray1 : AppColor.white,
                     ),
                   ),
                   const SizedBox(height: 1.0),
                   Text(
-                    _weekdayLabel(date.weekday),
+                    _weekdayLabel(dates[column].weekday),
                     style: FontStyles.semi16.copyWith(
                       color: context.grays.gray2,
                     ),
@@ -476,9 +502,10 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
     required List<DateTime> dates,
     required int slotCount,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final gridHeight = slotCount * _cellHeight + _gapHeight;
-    final gridWidth = dates.length * _cellWidth;
-
+    final columnLefts = _columnLefts(dates);
+    final gridWidth = columnLefts.last + _cellWidth;
     final grid = SizedBox(
       width: gridWidth,
       height: gridHeight,
@@ -487,7 +514,7 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
           for (var row = 0; row < slotCount; row++)
             for (var column = 0; column < dates.length; column++)
               Positioned(
-                left: column * _cellWidth,
+                left: columnLefts[column],
                 top: _rowTop(row),
                 width: _cellWidth,
                 height: _cellHeight,
@@ -506,15 +533,15 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
                             _GridPosition(row: row, column: column),
                           ),
                         )
-                      : context.grays.gray3,
+                      : AppColor.gray3,
                 ),
               ),
           Positioned.fill(
             child: IgnorePointer(
               child: CustomPaint(
                 painter: _MeetitGridLinePainter(
-                  lineColor: context.grays.gray1,
-                  columnCount: dates.length,
+                  lineColor: !isDark ? AppColor.gray1 : AppColor.gray6,
+                  columnLefts: columnLefts,
                   slotCount: slotCount,
                   cellWidth: _cellWidth,
                   cellHeight: _cellHeight,
@@ -543,7 +570,7 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
         onTapUp: (details) {
           final position = _positionFromOffset(
             details.localPosition,
-            dates.length,
+            columnLefts,
             slotCount,
           );
           if (position == null) return;
@@ -561,7 +588,7 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
         onPanStart: (details) {
           final position = _positionFromOffset(
             details.localPosition,
-            dates.length,
+            columnLefts,
             slotCount,
           );
           if (position == null) return;
@@ -579,7 +606,7 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
         onPanUpdate: (details) {
           final current = _positionFromOffset(
             details.localPosition,
-            dates.length,
+            columnLefts,
             slotCount,
             clampToGrid: true,
           );
@@ -645,7 +672,7 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
     if (availableCount == 0) return context.grays.white;
 
     final ratio = (availableCount / denominator).clamp(0.0, 1.0).toDouble();
-    return Color.lerp(context.grays.white, context.brands.beatOrange1, ratio) ??
+    return Color.lerp(AppColor.white, context.brands.beatOrange1, ratio) ??
         context.brands.beatOrange1;
   }
 
@@ -670,7 +697,7 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
         .clamp(0.0, 1.0)
         .toDouble();
 
-    return Color.lerp(context.grays.white, context.brands.beatOrange1, ratio) ??
+    return Color.lerp(AppColor.white, context.brands.beatOrange1, ratio) ??
         context.brands.beatOrange1;
   }
 
@@ -756,37 +783,39 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
 
   _GridPosition? _positionFromOffset(
     Offset offset,
-    int columnCount,
+    List<double> columnLefts,
     int rowCount, {
     bool clampToGrid = false,
   }) {
     var dx = offset.dx;
     var dy = offset.dy;
+    final width = columnLefts.last + _cellWidth;
 
     if (clampToGrid) {
-      dx = dx.clamp(0.0, columnCount * _cellWidth - 0.001).toDouble();
+      dx = dx.clamp(0.0, width - 0.001).toDouble();
       dy = dy
           .clamp(0.0, rowCount * _cellHeight + _gapHeight - 0.001)
           .toDouble();
     }
 
     if (dx < 0 || dy < 0) return null;
-    if (dx >= columnCount * _cellWidth ||
+    if (dx >= width ||
         dy >= rowCount * _cellHeight + _gapHeight) {
       return null;
     }
 
-    // 1시간 높이의 공백에는 셀이 없으므로 탭/드래그로 선택할 수 없습니다.
+    // 공백에는 셀이 없으므로 탭/드래그로 선택할 수 없습니다.
     if (_gapHeight > 0) {
       final gapTop = _tailRows * _cellHeight;
       if (dy >= gapTop && dy < gapTop + _gapHeight) return null;
       if (dy >= gapTop + _gapHeight) dy -= _gapHeight;
     }
 
-    return _GridPosition(
-      row: (dy / _cellHeight).floor(),
-      column: (dx / _cellWidth).floor(),
-    );
+    // 주 사이 빈 칸은 선택할 수 없고, 드래그 중이면 직전 열로 간주합니다.
+    final column = columnLefts.lastIndexWhere((left) => left <= dx);
+    if (!clampToGrid && dx >= columnLefts[column] + _cellWidth) return null;
+
+    return _GridPosition(row: (dy / _cellHeight).floor(), column: column);
   }
 
   DateTime _slotForPosition(List<DateTime> dates, _GridPosition position) {
@@ -807,8 +836,15 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
   /// 백엔드는 종료 시간이 시작 시간과 같아도 다음 날까지 24시간을 생성합니다.
   bool get _isOvernight => _endMinutes <= _startMinutes;
 
-  /// 새벽 구간이 있을 때만 두 시간대 사이에 공백을 둡니다.
-  double get _gapHeight => _tailRows > 0 ? _overnightGapHeight : 0.0;
+  /// 새벽 구간(00시~종료)과 저녁 구간(시작~24시) 사이의 표시용 공백입니다.
+  /// 종료·시작 시각의 분이 같으면(정각끼리, 30분끼리) 1시간 높이,
+  /// 서로 다르면 30분 높이를 비웁니다. 새벽 구간이 없으면 공백도 없습니다.
+  double get _gapHeight {
+    if (_tailRows == 0) return 0.0;
+    return _endMinutes % 60 == _startMinutes % 60
+        ? _cellHeight * 2
+        : _cellHeight;
+  }
 
   double _rowTop(int row) =>
       row * _cellHeight + (row >= _tailRows ? _gapHeight : 0.0);
@@ -882,7 +918,7 @@ class _MeetitTimeGridState extends State<MeetitTimeGrid> {
 class _MeetitGridLinePainter extends CustomPainter {
   const _MeetitGridLinePainter({
     required this.lineColor,
-    required this.columnCount,
+    required this.columnLefts,
     required this.slotCount,
     required this.cellWidth,
     required this.cellHeight,
@@ -892,7 +928,7 @@ class _MeetitGridLinePainter extends CustomPainter {
   });
 
   final Color lineColor;
-  final int columnCount;
+  final List<double> columnLefts;
   final int slotCount;
   final double cellWidth;
   final double cellHeight;
@@ -907,21 +943,24 @@ class _MeetitGridLinePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..isAntiAlias = false;
 
-    // 공백을 가로지르는 테두리/구분선을 그리지 않고 각 시간대를 분리합니다.
-    void drawSection(int firstRow, int rowCount, double top) {
-      if (rowCount <= 0) return;
-      final width = columnCount * cellWidth;
+    // 공백을 가로지르는 테두리/구분선을 그리지 않고 시간대와 주를 각각 분리합니다.
+    void drawBlock(
+      int firstRow,
+      int rowCount,
+      double top,
+      double left,
+      double right,
+    ) {
       final height = rowCount * cellHeight;
 
       paint.strokeWidth = 0.5;
       canvas.drawRect(
-        Rect.fromLTWH(0.25, top + 0.25, width - 0.5, height - 0.5),
+        Rect.fromLTRB(left + 0.25, top + 0.25, right - 0.25, top + height - 0.25),
         paint,
       );
 
       paint.strokeWidth = 1.0;
-      for (var column = 1; column < columnCount; column++) {
-        final x = column * cellWidth;
+      for (var x = left + cellWidth; x < right; x += cellWidth) {
         canvas.drawLine(Offset(x, top), Offset(x, top + height), paint);
       }
 
@@ -931,7 +970,20 @@ class _MeetitGridLinePainter extends CustomPainter {
             : startMinutes + (firstRow + row - tailRows) * 30;
         paint.strokeWidth = minutes % 60 == 0 ? 1.0 : 0.5;
         final y = top + row * cellHeight;
-        canvas.drawLine(Offset(0, y), Offset(width, y), paint);
+        canvas.drawLine(Offset(left, y), Offset(right, y), paint);
+      }
+    }
+
+    void drawSection(int firstRow, int rowCount, double top) {
+      if (rowCount <= 0 || columnLefts.isEmpty) return;
+      var blockLeft = columnLefts.first;
+      for (var i = 0; i < columnLefts.length; i++) {
+        final right = columnLefts[i] + cellWidth;
+        final isBlockEnd =
+            i == columnLefts.length - 1 || columnLefts[i + 1] > right;
+        if (!isBlockEnd) continue;
+        drawBlock(firstRow, rowCount, top, blockLeft, right);
+        if (i < columnLefts.length - 1) blockLeft = columnLefts[i + 1];
       }
     }
 
@@ -950,7 +1002,7 @@ class _MeetitGridLinePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _MeetitGridLinePainter oldDelegate) {
     return oldDelegate.lineColor != lineColor ||
-        oldDelegate.columnCount != columnCount ||
+        !listEquals(oldDelegate.columnLefts, columnLefts) ||
         oldDelegate.slotCount != slotCount ||
         oldDelegate.cellWidth != cellWidth ||
         oldDelegate.cellHeight != cellHeight ||

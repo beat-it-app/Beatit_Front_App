@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
@@ -61,6 +62,7 @@ class _TeamWithdrawPageState extends ConsumerState<TeamWithdrawPage> {
       context,
       title: '정말 탈퇴하시겠습니까?',
       content: '탈퇴 시, 해당 팀 활동 데이터를\n영구적으로 사용하실 수 없습니다.',
+      pointColor: AppColor.white,
       warningType: WarningType.circle,
       warningColor: context.colors.primary,
       contentType: ContentType.small,
@@ -93,6 +95,7 @@ class _TeamWithdrawPageState extends ConsumerState<TeamWithdrawPage> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final colors = Theme.of(context).colorScheme;
     final team = ref.watch(myPageProvider).data?.team;
     final teamName = team?.name ?? '팀';
@@ -241,7 +244,9 @@ class _TeamWithdrawPageState extends ConsumerState<TeamWithdrawPage> {
                               colorFilter: ColorFilter.mode(
                                 _isConfirmed
                                     ? context.colors.primary
-                                    : context.grays.gray6,
+                                    : (isDark
+                                          ? context.grays.gray4
+                                          : context.grays.gray6),
                                 BlendMode.srcIn,
                               ),
                             ),
@@ -259,13 +264,24 @@ class _TeamWithdrawPageState extends ConsumerState<TeamWithdrawPage> {
                     const SizedBox(height: AppSpacing.x30),
 
                     // 탈퇴하기 버튼
-                    AppButton(
-                      text: '탈퇴하기',
-                      variant: ButtonVariant.darkGray,
-                      width: ButtonWidth.expand,
-                      height: ButtonHeight.normal,
-                      isLoading: _isWithdrawing,
-                      onPressed: _isConfirmed ? _handleWithdraw : null,
+                    Theme(
+                      data: isDark
+                          ? Theme.of(context).copyWith(
+                              colorScheme: Theme.of(context).colorScheme
+                                  .copyWith(
+                                    secondary: AppColor.gray1,
+                                    onSecondary: AppColor.white,
+                                  ),
+                            )
+                          : Theme.of(context),
+                      child: AppButton(
+                        text: '탈퇴하기',
+                        variant: ButtonVariant.black,
+                        width: ButtonWidth.expand,
+                        height: ButtonHeight.normal,
+                        isLoading: _isWithdrawing,
+                        onPressed: _isConfirmed ? _handleWithdraw : null,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.x24),
                   ],
@@ -289,6 +305,8 @@ class _InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       padding: const EdgeInsets.all(AppSpacing.x20),
       decoration: BoxDecoration(
@@ -298,7 +316,14 @@ class _InfoCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SvgPicture.asset(svgPath, width: 36, height: 36),
+          SvgPicture.asset(
+            svgPath,
+            width: 36,
+            height: 36,
+            colorFilter: isDark
+                ? ColorFilter.mode(context.grays.gray4, BlendMode.srcIn)
+                : null,
+          ),
           const SizedBox(width: AppSpacing.x12),
           Expanded(
             child: Column(

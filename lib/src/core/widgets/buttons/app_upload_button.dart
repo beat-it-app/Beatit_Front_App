@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../extensions/app_theme_extension.dart';
+import '../../theme/app_colors.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_radius.dart';
 import '../../theme/app_spacing.dart';
@@ -74,10 +75,12 @@ class _AppUploadButtonState extends State<AppUploadButton> {
   Widget build(BuildContext context) {
     final grays = context.grays;
     final colors = context.colors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final baseBackgroundColor = _isDisabled
         ? colors.surfaceContainerHighest
-        : widget.backgroundColor ?? grays.white;
+        : widget.backgroundColor ??
+              (!isDark ? grays.white : AppColor.grayBackground);
 
     final effectiveBackgroundColor = _isPressed
         ? widget.pressedBackgroundColor ??
@@ -89,19 +92,20 @@ class _AppUploadButtonState extends State<AppUploadButton> {
 
     final effectiveBorderColor = _isDisabled
         ? grays.gray6
-        : widget.borderColor ?? grays.gray7;
+        : widget.borderColor ?? (!isDark ? grays.gray7 : AppColor.gray3);
 
     final effectiveTextColor = _isDisabled
         ? colors.onSurfaceVariant
-        : widget.textColor ?? grays.gray1;
+        : widget.textColor ?? (!isDark ? grays.gray1 : AppColor.white);
 
     final effectiveIconCircleBackgroundColor = _isDisabled
         ? grays.gray6
-        : widget.iconCircleBackgroundColor ?? grays.gray1;
+        : widget.iconCircleBackgroundColor ??
+              (!isDark ? grays.gray1 : AppColor.gray8);
 
     final effectiveIconColor = _isDisabled
         ? grays.gray4
-        : widget.iconColor ?? grays.white;
+        : widget.iconColor ?? (!isDark ? grays.white : AppColor.black);
 
     return Semantics(
       button: true,

@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
@@ -236,6 +237,8 @@ class _AppBarPressIconButtonState extends State<_AppBarPressIconButton> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Semantics(
       button: true,
       label: widget.semanticLabel,
@@ -255,7 +258,7 @@ class _AppBarPressIconButtonState extends State<_AppBarPressIconButton> {
           width: 60,
           height: 60,
           decoration: BoxDecoration(
-            color: context.grays.gray8,
+            color: !isDark ? AppColor.gray8 : AppColor.grayBackground,
             borderRadius: BorderRadius.circular(AppRadius.pill),
           ),
           child: Center(
@@ -270,7 +273,7 @@ class _AppBarPressIconButtonState extends State<_AppBarPressIconButton> {
                 width: widget.iconSize,
                 height: widget.iconSize,
                 colorFilter: ColorFilter.mode(
-                  context.grays.gray5,
+                  !isDark ? AppColor.gray5 : AppColor.white,
                   BlendMode.srcIn,
                 ),
               ),

@@ -19,6 +19,8 @@ import 'package:beatit_front_app/src/core/widgets/bottomsheets/app_time_bottomsh
 import 'package:beatit_front_app/src/domain/team/api/team_detail_api.dart';
 import 'package:beatit_front_app/src/domain/team/provider/team_detail_provider.dart';
 
+import '../../../core/theme/app_colors.dart';
+
 class TeamUpdatePage extends ConsumerStatefulWidget {
   const TeamUpdatePage({super.key});
 
@@ -522,13 +524,13 @@ class _TeamUpdatePageState extends ConsumerState<TeamUpdatePage> {
                           child: Container(
                             width: 36,
                             height: 36,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFFF2F2F7),
+                            decoration: BoxDecoration(
+                              color: context.grays.gray8,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.add,
-                              color: Color(0xFF8E8E93),
+                              color: context.grays.gray6,
                               size: 20,
                             ),
                           ),
@@ -601,7 +603,7 @@ class _LinkInputField extends StatelessWidget {
                   width: 24,
                   height: 24,
                   colorFilter: ColorFilter.mode(
-                    context.grays.gray6,
+                    AppColor.gray6,
                     BlendMode.srcIn,
                   ),
                 ),

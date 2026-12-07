@@ -207,25 +207,24 @@ class TeamCreateSuccessPage extends ConsumerWidget {
       return Image.network(
         teamImageUrl!,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _buildPlaceholder(colors),
+        errorBuilder: (_, __, ___) => _buildDefaultTeamImage(),
       );
     }
-    return _buildPlaceholder(colors);
+    return _buildDefaultTeamImage();
   }
 
-  Widget _buildPlaceholder(ColorScheme colors) {
+  Widget _buildDefaultTeamImage() {
     return Container(
-      color: colors.surfaceContainerHighest,
-      child: Center(
-        child: SvgPicture.asset(
-          'assets/icons/profile/profile1.svg',
-          width: 64,
-          height: 64,
-          colorFilter: ColorFilter.mode(
-            colors.onSurfaceVariant.withValues(alpha: 0.4),
-            BlendMode.srcIn,
+      color: Colors.black,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/images/team/team_view_profile.png',
+            fit: BoxFit.cover,
           ),
-        ),
+          Container(color: Colors.black.withValues(alpha: 0.45)),
+        ],
       ),
     );
   }

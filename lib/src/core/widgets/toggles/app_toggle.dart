@@ -1,3 +1,4 @@
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 import '../../extensions/app_theme_extension.dart';
@@ -44,7 +45,7 @@ class AppToggle extends StatelessWidget {
           decoration: BoxDecoration(
             color: colors.background,
             borderRadius: BorderRadius.circular(AppRadius.pill),
-            border: Border.all(color: colors.border),
+            border: Border.all(color: colors.border, width: 1.0),
           ),
           child: AnimatedDefaultTextStyle(
             duration: const Duration(milliseconds: 160),
@@ -77,23 +78,25 @@ class _AppToggleColors {
     required bool isSelected,
     bool isEnabled = true,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     if (!isEnabled) {
       return _AppToggleColors(
-        background: context.grays.white,
-        border: context.grays.gray7,
-        text: context.grays.gray6,
+        background: !isDark ? AppColor.white : AppColor.gray2,
+        border: !isDark ? context.grays.gray7 : AppColor.gray4,
+        text: AppColor.gray6,
       );
     }
     if (isSelected) {
       return _AppToggleColors(
-        background: context.colors.primary.withValues(alpha: 0.20),
-        border: context.brands.beatOrange2,
-        text: context.brands.beatOrange1,
+        background: AppColor.beatOrange6,
+        border: AppColor.beatOrange2,
+        text: AppColor.beatOrange2,
       );
     }
 
     return _AppToggleColors(
-      background: context.grays.white,
+      background: AppColor.white,
       border: context.grays.gray4,
       text: context.grays.gray1,
     );

@@ -220,7 +220,7 @@ class _PerformanceDetailPageState extends ConsumerState<PerformanceDetailPage> {
                     // ClipRect로 감싸 배너 하단 그림자/블러가 탭바 위로 번지지 않게 차단
                     ClipRect(
                       child: SizedBox(
-                        height: 624,
+                        height: 580,
                         child: PerformanceHero(
                           performance: performance,
                           isMine: showMyPageFeatures,

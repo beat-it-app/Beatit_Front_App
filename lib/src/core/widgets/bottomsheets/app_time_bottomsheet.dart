@@ -1,6 +1,7 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/core/widgets/buttons/app_button.dart';
@@ -50,8 +51,12 @@ class AppTimeBottomSheet extends StatefulWidget {
     bool excludeMidnightHour = false,
   }) {
     assert(minuteInterval > 0 && 60 % minuteInterval == 0);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return showModalBottomSheet<TimeOfDay>(
       context: context,
+      barrierColor: !isDark
+          ? Colors.black54
+          : AppColor.gray1.withValues(alpha: 0.54),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => AppTimeBottomSheet(
@@ -76,8 +81,12 @@ class AppTimeBottomSheet extends StatefulWidget {
     DateTime? minDate,
     DateTime? maxDate,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return showModalBottomSheet<DateTime>(
       context: context,
+      barrierColor: !isDark
+          ? Colors.black54
+          : AppColor.gray1.withValues(alpha: 0.54),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => AppTimeBottomSheet(

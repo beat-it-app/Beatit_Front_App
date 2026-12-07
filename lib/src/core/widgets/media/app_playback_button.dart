@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ class AppPlaybackButton extends StatelessWidget {
     required this.onPressed,
     this.width = 80.0,
     this.height = 66.0,
+    this.isPlaying = true,
   });
 
   final String semanticLabel;
@@ -19,9 +21,12 @@ class AppPlaybackButton extends StatelessWidget {
   final VoidCallback onPressed;
   final double width;
   final double height;
+  final bool isPlaying;
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Semantics(
       button: true,
       label: semanticLabel,
@@ -35,10 +40,12 @@ class AppPlaybackButton extends StatelessWidget {
             width: width,
             height: height,
             decoration: BoxDecoration(
-              color: context.grays.white.withValues(alpha: 0.92),
+              color: AppColor.white.withValues(alpha: 0.92),
               borderRadius: BorderRadius.circular(22.0),
               border: Border.all(
-                color: context.grays.gray7.withValues(alpha: 0.9),
+                color: !isDark
+                    ? context.grays.gray7.withValues(alpha: 0.9)
+                    : Colors.transparent,
               ),
               boxShadow: [
                 BoxShadow(
@@ -49,14 +56,16 @@ class AppPlaybackButton extends StatelessWidget {
               ],
             ),
             child: Padding(
-              padding: EdgeInsets.only(left: AppSpacing.x4),
+              padding: isPlaying
+                  ? const EdgeInsets.all(0.0)
+                  : const EdgeInsets.only(left: 4.0),
               child: Center(
                 child: SvgPicture.asset(
                   iconPath,
                   width: 27.0,
                   height: 27.0,
                   colorFilter: ColorFilter.mode(
-                    context.grays.gray1,
+                    AppColor.gray1,
                     BlendMode.srcIn,
                   ),
                 ),

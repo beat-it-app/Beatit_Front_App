@@ -81,7 +81,7 @@ class _MusicResultWidgetState extends State<MusicResultWidget> {
                                       width: 28,
                                       height: 28,
                                       colorFilter: ColorFilter.mode(
-                                        context.grays.white,
+                                        AppColor.white,
                                         BlendMode.srcIn,
                                       ),
                                     )
@@ -92,7 +92,7 @@ class _MusicResultWidgetState extends State<MusicResultWidget> {
                                         width: 18,
                                         height: 18,
                                         colorFilter: ColorFilter.mode(
-                                          context.grays.white,
+                                          AppColor.white,
                                           BlendMode.srcIn,
                                         ),
                                       ),

@@ -2,6 +2,7 @@
 
 import 'dart:convert';
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/domain/performance/model/performance_data.dart';
@@ -19,6 +20,7 @@ Future<void> showPerformanceHostDialog({
 }) => showDialog<void>(
   context: context,
   builder: (dialogContext) {
+    final bool isDark = Theme.of(dialogContext).brightness == Brightness.dark;
     final isLink = contactType == PerformanceHostContactType.link;
 
     Future<void> act() async {
@@ -77,7 +79,7 @@ Future<void> showPerformanceHostDialog({
                 width: double.infinity,
                 padding: const EdgeInsets.all(AppSpacing.x16),
                 decoration: BoxDecoration(
-                  color: context.grays.gray8,
+                  color: isDark ? AppColor.gray8 : context.grays.gray8,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Column(
@@ -85,9 +87,7 @@ Future<void> showPerformanceHostDialog({
                   children: [
                     Text(
                       '[$hostName] 문의하기',
-                      style: FontStyles.semi16.copyWith(
-                        color: context.grays.black,
-                      ),
+                      style: FontStyles.semi16.copyWith(color: AppColor.black),
                     ),
                     const SizedBox(height: AppSpacing.x8),
                     Row(
@@ -113,8 +113,8 @@ Future<void> showPerformanceHostDialog({
                             contact,
                             style: FontStyles.reg16.copyWith(
                               color: isLink
-                                  ? context.brands.beatOrange2
-                                  : context.grays.black,
+                                  ? AppColor.beatOrange1
+                                  : AppColor.black,
                             ),
                             softWrap: true,
                           ),
@@ -161,39 +161,42 @@ class _DialogActionButton extends StatelessWidget {
   final String? iconLink;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 52,
-    width: double.infinity,
-    child: TextButton(
-      onPressed: onPressed,
-      style: TextButton.styleFrom(
-        backgroundColor: primary ? context.grays.gray1 : context.grays.gray8,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (iconLink != null) ...[
-            SvgPicture.asset(
-              iconLink!,
-              colorFilter: ColorFilter.mode(
-                context.grays.white,
-                BlendMode.srcIn,
+  Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return SizedBox(
+      height: 52,
+      width: double.infinity,
+      child: TextButton(
+        onPressed: onPressed,
+        style: TextButton.styleFrom(
+          backgroundColor: primary ? context.grays.gray1 : context.grays.gray8,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (iconLink != null) ...[
+              SvgPicture.asset(
+                iconLink!,
+                colorFilter: ColorFilter.mode(AppColor.white, BlendMode.srcIn),
+                width: 20.0,
+                height: 20.0,
               ),
-              width: 20.0,
-              height: 20.0,
+              const SizedBox(width: AppSpacing.x8),
+            ],
+            Text(
+              text,
+              style: FontStyles.semi16.copyWith(
+                color: primary
+                    ? (isDark ? AppColor.white : context.grays.white)
+                    : context.grays.gray4,
+              ),
             ),
-            const SizedBox(width: AppSpacing.x8),
           ],
-          Text(
-            text,
-            style: FontStyles.semi16.copyWith(
-              color: primary ? context.grays.white : context.grays.gray4,
-            ),
-          ),
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

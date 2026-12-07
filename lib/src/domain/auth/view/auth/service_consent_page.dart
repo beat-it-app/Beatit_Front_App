@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
@@ -14,6 +15,7 @@ class ServiceConsentPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: colors.surface,
@@ -169,8 +171,9 @@ class _ServiceTermsContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final textStyle = FontStyles.med12.copyWith(
-      color: context.grays.gray1,
+      color: !isDark ? context.grays.gray1 : AppColor.white,
       height: 1.8,
       fontSize: 13.0,
     );

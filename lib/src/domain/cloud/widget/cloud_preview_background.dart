@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 /// Cloud의 모든 Preview 화면에서 공통으로 사용하는 배경이다.
@@ -12,6 +13,7 @@ class CloudPreviewBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -20,7 +22,7 @@ class CloudPreviewBackground extends StatelessWidget {
           colors: [
             context.grays.white,
             context.grays.white,
-            context.grays.gray7,
+            !isDark ? AppColor.gray7 : AppColor.grayBackground,
           ],
         ),
       ),

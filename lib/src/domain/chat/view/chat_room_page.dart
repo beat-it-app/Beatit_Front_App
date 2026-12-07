@@ -1,3 +1,4 @@
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1071,6 +1072,7 @@ class _ChatNewMessageBanner extends StatelessWidget {
         : preview;
 
     final profileUrl = message.profileImageUrl;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return ConstrainedBox(
       constraints: const BoxConstraints(
@@ -1079,11 +1081,16 @@ class _ChatNewMessageBanner extends StatelessWidget {
         minHeight: 60,
       ),
       child: Material(
-        color: context.grays.white.withValues(alpha: 0.90),
+        color: !isDark
+            ? context.grays.white.withValues(alpha: 0.90)
+            : AppColor.grayBackground.withValues(alpha: 0.90),
         shadowColor: context.grays.black.withValues(alpha: 0.15),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.xxxl),
-          side: BorderSide(color: context.grays.gray8, width: 1),
+          side: BorderSide(
+            color: !isDark ? context.grays.gray8 : AppColor.grayBackground,
+            width: 1,
+          ),
         ),
         elevation: 5,
         clipBehavior: Clip.antiAlias,
@@ -1231,7 +1238,8 @@ class _ChatMessageList extends StatelessWidget {
 
           if (index == 0 && uploadingImageBatch != null) {
             return Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.x16),
+              // 맨 아래 항목이므로 완료된 메시지처럼 아래 간격을 두지 않습니다.
+              padding: EdgeInsets.zero,
               child: ChatPendingImageBatchItem(
                 key: ValueKey(uploadingImageBatch!.id),
                 batch: uploadingImageBatch!,
@@ -1247,7 +1255,9 @@ class _ChatMessageList extends StatelessWidget {
                     effectiveIndex -
                     1];
             return Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.x16),
+              padding: EdgeInsets.only(
+                bottom: index == 0 ? 0 : AppSpacing.x16,
+              ),
               child: ChatPendingAttachmentItem(
                 key: ValueKey(pending.localId),
                 attachment: pending,
@@ -1294,8 +1304,11 @@ class _ChatMessageList extends StatelessWidget {
               imageBatch.length > 1 ||
               nextMessage == null ||
               !_isSameMessageGroup(message, nextMessage);
+          // 아래에 전송 중인 항목이 있으면 마지막 메시지로 보지 않아야 간격이 유지됩니다.
           final isLastMessage =
-              messageIndex == messages.length - 1 && pendingAttachments.isEmpty;
+              messageIndex == messages.length - 1 &&
+              pendingAttachments.isEmpty &&
+              uploadingImageBatch == null;
 
           final messageGap = isLastMessage
               ? 0.0

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:video_thumbnail/video_thumbnail.dart';
 
@@ -656,6 +657,8 @@ class _AppVideoTimelineState extends State<AppVideoTimeline> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return SizedBox(
       width: double.infinity,
       height: widget.containerHeight + (_playheadExtension * 2),
@@ -683,8 +686,12 @@ class _AppVideoTimelineState extends State<AppVideoTimeline> {
               children: [
                 CustomPaint(
                   painter: _AppVideoTimelineBackgroundPainter(
-                    backgroundColor: context.grays.white,
-                    borderColor: context.grays.gray7,
+                    backgroundColor: !isDark
+                        ? context.grays.white
+                        : AppColor.grayBackground,
+                    borderColor: !isDark
+                        ? context.grays.gray7
+                        : Colors.transparent,
                     containerHeight: widget.containerHeight,
                     playheadExtension: _playheadExtension,
                   ),

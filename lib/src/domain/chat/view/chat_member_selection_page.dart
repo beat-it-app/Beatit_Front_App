@@ -1,3 +1,4 @@
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -391,10 +392,10 @@ class _SelectAllRow extends StatelessWidget {
                 alignment: Alignment.center,
                 child: SvgPicture.asset(
                   'assets/icons/check/check.svg',
-                  width: 18,
-                  height: 18,
+                  width: 16,
+                  height: 16,
                   colorFilter: ColorFilter.mode(
-                    context.grays.white,
+                    AppColor.white,
                     BlendMode.srcIn,
                   ),
                 ),

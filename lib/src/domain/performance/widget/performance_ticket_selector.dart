@@ -11,6 +11,8 @@ import 'package:beatit_front_app/src/core/widgets/inputs/app_text_field.dart';
 import 'package:beatit_front_app/src/domain/performance/model/performance_data.dart';
 import 'package:beatit_front_app/src/domain/performance/widget/performance_ticket_information_popup.dart';
 
+import '../../../core/theme/app_colors.dart';
+
 class PerformanceTicketSelector extends StatelessWidget {
   const PerformanceTicketSelector({
     super.key,
@@ -199,7 +201,7 @@ class _TicketOption extends StatelessWidget {
                       width: 12,
                       height: 12,
                       colorFilter: ColorFilter.mode(
-                        context.grays.white,
+                        AppColor.white,
                         BlendMode.srcIn,
                       ),
                     )

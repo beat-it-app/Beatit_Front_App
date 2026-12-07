@@ -51,6 +51,7 @@ class _WithdrawalTypeSelectPageState
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: colors.surface,
@@ -95,7 +96,7 @@ class _WithdrawalTypeSelectPageState
               // 다음 버튼
               AppButton(
                 text: '다음',
-                variant: ButtonVariant.black,
+                variant: isDark ? ButtonVariant.primary : ButtonVariant.black,
                 width: ButtonWidth.expand,
                 height: ButtonHeight.normal,
                 onPressed: _selectedType != null ? _handleNext : null,

@@ -1,4 +1,5 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
@@ -157,32 +158,50 @@ class CalendarDayItem extends StatelessWidget {
 
   /// 큰 날짜 원 색상
   Color _resolveDayBackgroundColor(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     // 선택한 공휴일
     // 일요일도 isHoliday == true이므로 동일하게 적용됨
     if (isSelected && isHoliday) {
-      return context.brands.beatOrange1;
+      return AppColor.beatOrange1;
     }
 
-    return switch (highlightState) {
+    if (isDark && CalendarHighlightState.today == highlightState) {
+      return AppColor.white;
+    }
+
+    switch (highlightState) {
       // 오늘
-      CalendarHighlightState.today => context.grays.gray1,
+      case CalendarHighlightState.today:
+        if (isDark) return AppColor.white;
+
+        return AppColor.gray1;
 
       // 선택한 일반 날짜
-      CalendarHighlightState.selected => context.brands.beatOrange3,
+      case CalendarHighlightState.selected:
+        return context.brands.beatOrange3;
 
       // 일반 날짜 / 선택되지 않은 공휴일 모두 gray8
-      CalendarHighlightState.normal => context.grays.gray8,
-    };
+      case CalendarHighlightState.normal:
+        if (isDark) return AppColor.gray1;
+
+        return context.grays.gray8;
+    }
   }
 
   Color _resolveDayTextColor(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     // 선택한 날짜는 배경 위에서 보여야 하므로 white
     if (isSelected) {
-      return context.grays.white;
+      return AppColor.white;
     }
     // 오늘
     if (highlightState == CalendarHighlightState.today) {
-      return context.grays.white;
+      if (isDark)
+        return AppColor.gray1;
+      else
+        return AppColor.white;
     }
     // 이전/다음 달 날짜
     if (monthState == CalendarMonthState.outsideMonth) {

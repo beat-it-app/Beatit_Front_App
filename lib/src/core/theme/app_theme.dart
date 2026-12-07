@@ -71,10 +71,10 @@ abstract final class AppTheme {
           onSecondary: AppColor.black,
           surface: AppColor.black,
           onSurface: AppColor.white,
-          error: AppColor.error,
+          error: AppColor.errorNight,
           onError: AppColor.white,
           errorContainer: AppColor.errorContainer,
-          onErrorContainer: AppColor.error,
+          onErrorContainer: AppColor.errorNight,
           outline: AppColor.gray6,
           surfaceContainerHighest: AppColor.gray2,
           onSurfaceVariant: AppColor.gray5,
@@ -133,7 +133,9 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          disabledBackgroundColor: colorScheme.surfaceContainerHighest,
+          disabledBackgroundColor: colorScheme.brightness == Brightness.dark
+              ? AppColor.gray1
+              : colorScheme.surfaceContainerHighest,
           disabledForegroundColor: colorScheme.onSurfaceVariant,
           minimumSize: const Size.fromHeight(48),
           padding: const EdgeInsets.symmetric(
