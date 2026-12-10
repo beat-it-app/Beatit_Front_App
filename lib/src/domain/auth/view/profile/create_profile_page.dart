@@ -10,14 +10,16 @@ import 'package:beatit_front_app/src/core/widgets/inputs/app_text_field.dart';
 import 'preview_profile_page.dart';
 
 class CreateProfilePage extends StatefulWidget {
-  const CreateProfilePage({super.key});
+  const CreateProfilePage({super.key, this.initialName});
+
+  final String? initialName;
 
   @override
   State<CreateProfilePage> createState() => _CreateProfilePageState();
 }
 
 class _CreateProfilePageState extends State<CreateProfilePage> {
-  final _nameController = TextEditingController();
+  late final TextEditingController _nameController;
 
   String get _profileName {
     return _nameController.text.trim();
@@ -51,6 +53,12 @@ class _CreateProfilePageState extends State<CreateProfilePage> {
         builder: (_) => PreviewProfilePage(userName: _profileName),
       ),
     );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.initialName ?? '');
   }
 
   @override

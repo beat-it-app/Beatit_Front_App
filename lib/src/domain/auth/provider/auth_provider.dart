@@ -54,6 +54,15 @@ class AuthNotifier extends Notifier<AsyncValue<AuthSession?>> {
     return const AsyncData(null);
   }
 
+  String? _appleFullName;
+
+  /// 프로필 생성 화면 진입 시 애플 로그인 이름을 1회성으로 꺼내고 비웁니다.
+  String? takeAppleFullName() {
+    final name = _appleFullName;
+    _appleFullName = null;
+    return name;
+  }
+
   static const Set<String> _invalidRefreshTokenCodes = {
     'LOGIN-006',
     'LOGIN-007',
@@ -231,7 +240,11 @@ class AuthNotifier extends Notifier<AsyncValue<AuthSession?>> {
         return null;
       }
 
-      debugPrint('[Auth] Apple SDK credential acquired');
+      _appleFullName = credential.fullName;
+
+      debugPrint(
+        '[Auth] Apple SDK credential acquired, fullName: ${credential.fullName}',
+      );
       final deviceFields = await ref
           .read(authPushRegistrationProvider)
           .collectLoginFields(includePushToken: false);
