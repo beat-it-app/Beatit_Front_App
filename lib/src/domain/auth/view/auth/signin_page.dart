@@ -129,12 +129,6 @@ class _SigninPageState extends ConsumerState<SigninPage> {
     await ref.read(authProvider.notifier).loginWithApple();
   }
 
-  void _showUnsupportedSocialLogin(String providerName) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$providerName 로그인은 아직 연동되지 않았습니다.')),
-    );
-  }
-
   void _handleLoginSuccess(AuthSession session) {
     if (session.createdProfile) {
       Navigator.of(context).pushAndRemoveUntil(
@@ -144,9 +138,13 @@ class _SigninPageState extends ConsumerState<SigninPage> {
       return;
     }
 
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => const CreateProfilePage()));
+    final initialName = ref.read(authProvider.notifier).takeAppleFullName();
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => CreateProfilePage(initialName: initialName),
+      ),
+    );
   }
 
   Future<void> _confirmRestore() async {
@@ -384,7 +382,6 @@ class _SigninPageState extends ConsumerState<SigninPage> {
                                   variant: SocialLoginButtonVariant.circle,
                                   onPressed: _loginWithKakao,
                                 ),
-                                // 애플 로그인은 Android에서는 표시하지 않는다.
                                 if (defaultTargetPlatform !=
                                     TargetPlatform.android) ...[
                                   const SizedBox(width: AppSpacing.x12),
