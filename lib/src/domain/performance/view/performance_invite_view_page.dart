@@ -4,24 +4,25 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
-import 'package:beatit_front_app/src/core/utils/platform_media_image_saver.dart';
 import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/core/theme/app_theme.dart';
+import 'package:beatit_front_app/src/core/utils/platform_media_image_saver.dart';
 import 'package:beatit_front_app/src/domain/performance/model/performance_detail_response_model.dart';
 import 'package:beatit_front_app/src/domain/performance/model/performance_invitation_view_model.dart';
 import 'package:beatit_front_app/src/domain/performance/provider/performance_invitation_provider.dart';
-import 'package:beatit_front_app/src/domain/performance/widget/performance_invitation_actions.dart';
-import 'package:beatit_front_app/src/domain/performance/widget/performance_invitation_hero.dart';
 import 'package:beatit_front_app/src/domain/performance/widget/performance_image_capture.dart';
+import 'package:beatit_front_app/src/domain/performance/widget/performance_invitation_actions.dart';
 import 'package:beatit_front_app/src/domain/performance/widget/performance_invitation_export.dart';
-import 'package:beatit_front_app/src/domain/performance/widget/performance_setlist_image_exporter.dart';
+import 'package:beatit_front_app/src/domain/performance/widget/performance_invitation_hero.dart';
 import 'package:beatit_front_app/src/domain/performance/widget/performance_invitation_scroll_arrow.dart';
+import 'package:beatit_front_app/src/domain/performance/widget/performance_setlist_image_exporter.dart';
 import 'package:beatit_front_app/src/domain/performance/widget/performance_setlist_section.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:just_audio/just_audio.dart';
 
 /// 서버의 모바일 초대장 API에서 셋리스트를 읽은 뒤 기존 UI에 전달한다.
 /// 디버그용 로컬 미리보기에서는 fetchFromApi: false로 기존 Mock 데이터를 사용한다.
@@ -97,7 +98,7 @@ class _PerformanceInvitationLoadState extends StatelessWidget {
   }
 }
 
-/// 기존 티켓 캐러셀·셋리스트 슬리버 구조를 유지하면서 저장을 보완한다.
+/// 기존 티켓 캐러셀·셋리스트 슬리버 구조를 유지하면서 저장 및 재생을 보완한다.
 class _PerformanceInviteViewContent extends StatefulWidget {
   const _PerformanceInviteViewContent({required this.performance});
 
@@ -123,6 +124,14 @@ class _PerformanceInviteViewContentState
   double _heroHeight = 0;
   bool _isSharing = false;
 
+  final AudioPlayer _player = AudioPlayer();
+  StreamSubscription<PlayerState>? _playerStateSubscription;
+  int? _playingSongIndex;
+  bool _isPlaying = false;
+  bool _isLoadingPreview = false;
+  bool _isStoppingPreview = false;
+  int _previewRequestId = 0;
+
   List<PerformanceSetlistTeam> get _teams =>
       widget.performance.invitationCard?.setlist ?? const [];
 
@@ -133,8 +142,6 @@ class _PerformanceInviteViewContentState
 
   bool get _hasSetlist => _teams.any((team) => team.musics.isNotEmpty);
 
-  // 각 팀은 처음 10곡만 노출한다. 더보기는 화면 표시만 확장하며,
-  // 저장용 PNG에는 항상 해당 팀의 전체 곡이 들어간다.
   int get _visibleSongCount =>
       _showAllSongs || _selectedSongs.length <= 10 ? _selectedSongs.length : 10;
 
@@ -153,6 +160,28 @@ class _PerformanceInviteViewContentState
       if (mounted) _entranceController.forward();
     });
     _scrollController.addListener(_syncArrowWithScroll);
+    _playerStateSubscription = _player.playerStateStream.listen((state) {
+      if (!mounted || _playingSongIndex == null || _isStoppingPreview) return;
+      if (state.processingState == ProcessingState.completed) {
+        setState(() {
+          _playingSongIndex = null;
+          _isPlaying = false;
+          _isLoadingPreview = false;
+        });
+        return;
+      }
+      final buffering =
+          state.processingState == ProcessingState.loading ||
+          state.processingState == ProcessingState.buffering;
+      final playing =
+          state.playing && state.processingState == ProcessingState.ready;
+      if (_isLoadingPreview != buffering || _isPlaying != playing) {
+        setState(() {
+          _isLoadingPreview = buffering;
+          _isPlaying = playing;
+        });
+      }
+    });
   }
 
   void _syncArrowWithScroll() {
@@ -167,8 +196,80 @@ class _PerformanceInviteViewContentState
     }
   }
 
+  Future<void> _stopSongPreview() async {
+    if (_isStoppingPreview) return;
+    _isStoppingPreview = true;
+    ++_previewRequestId;
+    try {
+      await _player.stop();
+    } catch (error) {
+      debugPrint('[PerformanceInviteView] preview stop failed: $error');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _playingSongIndex = null;
+          _isPlaying = false;
+          _isLoadingPreview = false;
+        });
+      }
+      _isStoppingPreview = false;
+    }
+  }
+
+  Future<void> _toggleSongPreview(
+    int index,
+    PerformanceSetlistSong song,
+  ) async {
+    if (_playingSongIndex == index) {
+      await _stopSongPreview();
+      return;
+    }
+
+    final rawUrl = song.musicPreviewUrl?.trim();
+    final uri = rawUrl == null ? null : Uri.tryParse(rawUrl);
+    final validUrl =
+        uri != null &&
+        (uri.scheme == 'http' || uri.scheme == 'https') &&
+        uri.host.isNotEmpty;
+    if (!validUrl) {
+      _notify('미리듣기 음원이 없습니다.');
+      return;
+    }
+
+    final requestId = ++_previewRequestId;
+    setState(() {
+      _playingSongIndex = index;
+      _isPlaying = false;
+      _isLoadingPreview = true;
+    });
+
+    try {
+      await _player.stop();
+      if (!mounted || requestId != _previewRequestId) return;
+      await _player.setUrl(rawUrl!);
+      if (!mounted || requestId != _previewRequestId) return;
+      await _player.seek(Duration.zero);
+      if (!mounted || requestId != _previewRequestId) return;
+      setState(() => _isLoadingPreview = false);
+      unawaited(_player.play());
+    } catch (error, stackTrace) {
+      debugPrint('[PerformanceInviteView] preview load failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (!mounted || requestId != _previewRequestId) return;
+      setState(() {
+        _playingSongIndex = null;
+        _isPlaying = false;
+        _isLoadingPreview = false;
+      });
+      _notify('미리듣기 음원을 불러오지 못했습니다.');
+    }
+  }
+
   @override
   void dispose() {
+    ++_previewRequestId;
+    unawaited(_playerStateSubscription?.cancel());
+    unawaited(_player.dispose());
     _entranceTimer?.cancel();
     (_entrance as CurvedAnimation).dispose();
     _entranceController.dispose();
@@ -180,8 +281,9 @@ class _PerformanceInviteViewContentState
   Future<void> _toggleScroll() async {
     if (!_scrollController.hasClients ||
         _isProgrammaticScroll ||
-        !_entranceController.isCompleted)
+        !_entranceController.isCompleted) {
       return;
+    }
     final goingUp = _isLowerSectionVisible;
     final target = goingUp
         ? 0.0
@@ -212,9 +314,6 @@ class _PerformanceInviteViewContentState
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  /// 행사 정보(두 번째) 티켓 + 하단 안내 문구를 PNG로 만든다.
-  /// 셋리스트 및 팀 클라우드와 동일한 플랫폼별 저장 정책을 적용한다.
-  /// Android: 사진 앱에 직접 저장 / iOS: 공유 시트에서 '이미지 저장' 선택.
   Future<void> _saveInvitationImage() async {
     if (_isSharing) return;
     setState(() => _isSharing = true);
@@ -226,7 +325,6 @@ class _PerformanceInviteViewContentState
       );
       if (!mounted) return;
 
-      // 고유한 이름을 사용해 여러 번 저장해도 이전 초대장을 덮어쓰지 않는다.
       final fileName =
           'beatit_invitation_${DateTime.now().millisecondsSinceEpoch}.png';
       final outcome = await PlatformMediaImageSaver.savePngBytes(
@@ -238,7 +336,6 @@ class _PerformanceInviteViewContentState
       if (outcome == PlatformImageSaveOutcome.savedToGallery) {
         _notify('초대장 이미지를 갤러리에 저장했습니다.');
       } else {
-        // iOS 공유 시트 종료는 사진 앱 저장 완료를 뜻하지 않는다.
         _notify('초대장 공유를 마쳤습니다. 사진 앱 저장 여부를 확인해주세요.');
       }
     } catch (error, stackTrace) {
@@ -250,8 +347,6 @@ class _PerformanceInviteViewContentState
     }
   }
 
-  /// 팀마다 전체 곡을 하나의 PNG로 생성한 뒤 플랫폼별로 내보낸다.
-  /// Android: 갤러리에 직접 저장 / iOS: 팀당 공유 시트에서 저장 선택.
   Future<void> _shareSetlist() async {
     if (_isSharing) return;
     final exportTeams = _teams
@@ -269,8 +364,6 @@ class _PerformanceInviteViewContentState
     final images = <({Uint8List bytes, String fileName})>[];
     final savedAt = DateTime.now().millisecondsSinceEpoch;
 
-    // 팀별 이미지 생성과 저장이 끝날 때까지 로딩 화면을 하나로 이어서 유지한다.
-    // 캡처마다 생기는 임시 로딩 화면이 사이사이 깜빡이지 않게 아래에 깔아둔다.
     final loadingEntry = OverlayEntry(
       builder: (_) => const Positioned.fill(
         child: ColoredBox(
@@ -303,7 +396,6 @@ class _PerformanceInviteViewContentState
             'beatit_setlist_${savedAt}_${entry.key + 1}_$safeName.png';
 
         try {
-          // 더보기 여부와 무관하게 team.musics 전체를 렌더링한다.
           final Uint8List bytes = await PerformanceSetlistImageExporter.export(
             context: context,
             team: team,
@@ -321,14 +413,12 @@ class _PerformanceInviteViewContentState
       }
 
       if (!mounted) return;
-      // iOS는 공유 시트가 뜨기 전에 로딩 화면을 걷는다. Android는 저장이 끝날 때까지 유지한다.
       if (defaultTargetPlatform == TargetPlatform.iOS) removeLoading();
 
       var gallerySaved = 0;
       var shared = 0;
       if (images.isNotEmpty) {
         try {
-          // 생성한 팀별 이미지를 한 번에 저장(Android) / 공유 시트 한 번(iOS).
           final outcome = await PlatformMediaImageSaver.savePngBatch(
             images: images,
             sharePositionOrigin: _shareAnchor(),
@@ -362,8 +452,6 @@ class _PerformanceInviteViewContentState
 
   @override
   Widget build(BuildContext context) {
-    // 참고 화면은 검정 바탕의 공연 티켓 경험이므로 Light/Dark 시스템 설정과
-    // 관계없이 앱에 이미 정의된 Dark 테마 토큰을 적용한다.
     return Theme(
       data: AppTheme.dark,
       child: Builder(
@@ -445,45 +533,59 @@ class _PerformanceInviteViewContentState
                           ),
                         ),
                       ),
-                      SliverPersistentHeader(
-                        pinned: true,
-                        delegate: PerformanceSetlistHeaderDelegate(
-                          child: PerformanceSetlistHeader(
-                            teams: _teams,
-                            selectedIndex: _selectedTeamIndex,
-                            onTeamSelected: (index) {
-                              setState(() {
-                                _selectedTeamIndex = index;
-                                _showAllSongs = false;
-                              });
-                            },
+                      if (_hasSetlist) ...[
+                        SliverPersistentHeader(
+                          pinned: true,
+                          delegate: PerformanceSetlistHeaderDelegate(
+                            child: PerformanceSetlistHeader(
+                              teams: _teams,
+                              selectedIndex: _selectedTeamIndex,
+                              onTeamSelected: (index) {
+                                unawaited(_stopSongPreview());
+                                setState(() {
+                                  _selectedTeamIndex = index;
+                                  _showAllSongs = false;
+                                });
+                              },
+                            ),
                           ),
                         ),
-                      ),
-                      if (_selectedSongs.isEmpty)
-                        const SliverToBoxAdapter(
-                          child: PerformanceSetlistEmpty(),
-                        )
-                      else
-                        SliverList.builder(
-                          itemCount: _visibleSongCount,
-                          itemBuilder: (context, index) =>
-                              PerformanceSetlistSongItem(
-                                number: index + 1,
-                                song: _selectedSongs[index],
+                        if (_selectedSongs.isEmpty)
+                          const SliverToBoxAdapter(
+                            child: PerformanceSetlistEmpty(),
+                          )
+                        else
+                          SliverList.builder(
+                            itemCount: _visibleSongCount,
+                            itemBuilder: (context, index) =>
+                                PerformanceSetlistSongItem(
+                                  number: index + 1,
+                                  song: _selectedSongs[index],
+                                  isPlaying:
+                                      _playingSongIndex == index &&
+                                      _isPlaying &&
+                                      !_isLoadingPreview,
+                                  onTogglePlay: () => unawaited(
+                                    _toggleSongPreview(
+                                      index,
+                                      _selectedSongs[index],
+                                    ),
+                                  ),
+                                ),
+                          ),
+                        if (_selectedSongs.length > 10)
+                          SliverToBoxAdapter(
+                            child: PerformanceSetlistExpandButton(
+                              expanded: _showAllSongs,
+                              onPressed: () => setState(
+                                () => _showAllSongs = !_showAllSongs,
                               ),
-                        ),
-                      if (_selectedSongs.length > 10)
-                        SliverToBoxAdapter(
-                          child: PerformanceSetlistExpandButton(
-                            expanded: _showAllSongs,
-                            onPressed: () =>
-                                setState(() => _showAllSongs = !_showAllSongs),
+                            ),
                           ),
+                        const SliverToBoxAdapter(
+                          child: SizedBox(height: AppSpacing.x20),
                         ),
-                      const SliverToBoxAdapter(
-                        child: SizedBox(height: AppSpacing.x20),
-                      ),
+                      ],
                     ],
                   );
                 },
