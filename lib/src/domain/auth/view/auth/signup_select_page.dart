@@ -11,6 +11,7 @@ import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/core/theme/app_theme.dart';
 import 'package:beatit_front_app/src/domain/auth/model/login/auth_session.dart';
 import 'package:beatit_front_app/src/domain/auth/provider/auth_provider.dart';
+import 'package:beatit_front_app/src/domain/auth/util/login_error_message.dart';
 import 'package:beatit_front_app/src/domain/auth/widget/social_login_button.dart';
 import 'package:beatit_front_app/src/domain/auth/widget/text_link_button.dart';
 import 'package:beatit_front_app/src/domain/auth/view/auth/signin_page.dart';
@@ -85,7 +86,7 @@ class _SignupSelectPageState extends ConsumerState<SignupSelectPage> {
 
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(SnackBar(content: Text(error.toString())));
+          ).showSnackBar(SnackBar(content: Text(loginErrorMessage(error))));
         },
       );
     });

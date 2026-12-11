@@ -12,6 +12,7 @@ import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/core/widgets/appbars/app_top_appbar.dart';
+import 'package:beatit_front_app/src/core/widgets/buttons/app_button.dart';
 import 'package:beatit_front_app/src/core/widgets/dropdowns/app_dropdown_list.dart';
 import 'package:beatit_front_app/src/core/widgets/popups/app_popup.dart';
 import 'package:beatit_front_app/src/domain/performance/model/performance_data.dart';
@@ -19,6 +20,7 @@ import 'package:beatit_front_app/src/domain/performance/model/performance_detail
 import 'package:beatit_front_app/src/domain/performance/provider/performance_detail_provider.dart';
 import 'package:beatit_front_app/src/domain/performance/view/performance_information_page.dart';
 import 'package:beatit_front_app/src/domain/performance/view/performance_invite_view_page.dart';
+import 'package:beatit_front_app/src/domain/performance/util/performance_link_share.dart';
 import 'package:beatit_front_app/src/domain/performance/widget/performance_detail_sections.dart';
 import 'package:beatit_front_app/src/domain/performance/widget/performance_hero.dart';
 import 'package:beatit_front_app/src/domain/performance/widget/performance_host_dialog.dart';
@@ -260,7 +262,7 @@ class _PerformanceDetailPageState extends ConsumerState<PerformanceDetailPage> {
                                   if (showShareButton)
                                     IconButton(
                                       icon: SvgPicture.asset(
-                                        'assets/icons/team/share.svg',
+                                        'assets/icons/performance/link.svg',
                                         width: 22,
                                         height: 22,
                                         colorFilter: const ColorFilter.mode(
@@ -268,7 +270,11 @@ class _PerformanceDetailPageState extends ConsumerState<PerformanceDetailPage> {
                                           BlendMode.srcIn,
                                         ),
                                       ),
-                                      onPressed: () => _unavailable('준비 중입니다.'),
+                                      onPressed: () => sharePerformanceLink(
+                                        context,
+                                        publicId: widget.performancePublicId,
+                                        title: serverModel.title,
+                                      ),
                                     ),
                                   if (canEditOrDelete)
                                     AppDropdownList(
@@ -372,34 +378,17 @@ class _PerformanceDetailPageState extends ConsumerState<PerformanceDetailPage> {
                       horizontal: AppSpacing.x20,
                       vertical: AppSpacing.x12,
                     ),
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton(
-                        onPressed:
-                            widget.onViewResponses ??
-                            () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => PerformanceInviteViewPage(
-                                  performance: serverModel,
-                                ),
+                    child: AppButton(
+                      text: '초대장 보기',
+                      onPressed:
+                          widget.onViewResponses ??
+                          () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => PerformanceInviteViewPage(
+                                performance: serverModel,
                               ),
                             ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: context.colors.primary,
-                          foregroundColor: context.grays.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(6),
                           ),
-                        ),
-                        child: Text(
-                          '초대장 보기',
-                          style: FontStyles.med16.copyWith(
-                            color: context.grays.white,
-                          ),
-                        ),
-                      ),
                     ),
                   ),
                 )
