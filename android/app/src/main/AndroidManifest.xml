@@ -48,7 +48,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
-                    android:scheme="kakaoa94cff68fd6d931048f34e82f8aabd42"
+                    android:scheme="kakaoa9bc6f4c5d9b8f18ad4f3cd85a386c40"
                     android:host="oauth" />
             </intent-filter>
         </activity>
@@ -57,7 +57,7 @@
         <!-- 네이버 로그인 SDK 설정 -->
         <meta-data
             android:name="com.naver.sdk.clientId"
-            android:value="MGLTPCHlcJ8scWOBZgyI" />
+            android:value="y9Vunp1HrVZNZE6RkIfd" />
 
         <meta-data
             android:name="com.naver.sdk.clientSecret"
