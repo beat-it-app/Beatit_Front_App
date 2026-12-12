@@ -8,15 +8,20 @@ import 'package:flutter/material.dart';
 
 /// 최초 진입 시 안내 문구는 즉시 보이고, 1초 뒤 티켓만 아래에서 올라온다.
 /// 카드의 중심은 안내 문구가 아닌 화면의 중심을 기준으로 배치한다.
+/// [hint]가 1에 가까울수록 티켓이 밝아진다(웹 초대장의 ticket-hint와 동일).
 class PerformanceInvitationHero extends StatefulWidget {
   const PerformanceInvitationHero({
     super.key,
     required this.performance,
     required this.entrance,
+    required this.hint,
+    this.onTicketChanged,
   });
 
   final PerformanceDetailModel performance;
   final Animation<double> entrance;
+  final Animation<double> hint;
+  final ValueChanged<int>? onTicketChanged;
 
   @override
   State<PerformanceInvitationHero> createState() =>
@@ -89,10 +94,19 @@ class _PerformanceInvitationHeroState extends State<PerformanceInvitationHero> {
                   ),
                 );
               },
-              child: PerformanceTicketCarousel(
-                performance: widget.performance,
-                onPageChanged: (index) =>
-                    setState(() => _currentTicket = index),
+              child: AnimatedBuilder(
+                animation: widget.hint,
+                builder: (context, child) => ColorFiltered(
+                  colorFilter: _hintFilter(widget.hint.value),
+                  child: child,
+                ),
+                child: PerformanceTicketCarousel(
+                  performance: widget.performance,
+                  onPageChanged: (index) {
+                    setState(() => _currentTicket = index);
+                    widget.onTicketChanged?.call(index);
+                  },
+                ),
               ),
             ),
           ),
@@ -100,4 +114,18 @@ class _PerformanceInvitationHeroState extends State<PerformanceInvitationHero> {
       ),
     );
   }
+}
+
+/// CSS `saturate(0.7) brightness(1.4)`를 [value](0~1) 비율만큼 적용한다.
+ColorFilter _hintFilter(double value) {
+  final s = 1 - 0.3 * value;
+  final b = 1 + 0.4 * value;
+  // dart format off
+  return ColorFilter.matrix([
+    (0.213 + 0.787 * s) * b, (0.715 - 0.715 * s) * b, (0.072 - 0.072 * s) * b, 0, 0,
+    (0.213 - 0.213 * s) * b, (0.715 + 0.285 * s) * b, (0.072 - 0.072 * s) * b, 0, 0,
+    (0.213 - 0.213 * s) * b, (0.715 - 0.715 * s) * b, (0.072 + 0.928 * s) * b, 0, 0,
+    0, 0, 0, 1, 0,
+  ]);
+  // dart format on
 }

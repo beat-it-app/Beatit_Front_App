@@ -9,6 +9,7 @@ import 'package:beatit_front_app/src/core/widgets/popups/app_popup.dart';
 import 'package:beatit_front_app/src/domain/auth/api/auth_api.dart';
 import 'package:beatit_front_app/src/domain/auth/model/login/auth_session.dart';
 import 'package:beatit_front_app/src/domain/auth/provider/auth_provider.dart';
+import 'package:beatit_front_app/src/domain/auth/util/login_error_message.dart';
 import 'package:beatit_front_app/src/domain/auth/view/auth/account_recovery_page.dart';
 import 'package:beatit_front_app/src/domain/auth/view/auth/signup_page.dart';
 import 'package:beatit_front_app/src/domain/auth/view/profile/create_profile_page.dart';
@@ -190,7 +191,7 @@ class _SigninPageState extends ConsumerState<SigninPage> {
 
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(error.toString())));
+    ).showSnackBar(SnackBar(content: Text(loginErrorMessage(error))));
   }
 
   @override

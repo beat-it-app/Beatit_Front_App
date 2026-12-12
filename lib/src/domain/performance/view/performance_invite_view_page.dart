@@ -11,11 +11,13 @@ import 'package:beatit_front_app/src/core/utils/platform_media_image_saver.dart'
 import 'package:beatit_front_app/src/domain/performance/model/performance_detail_response_model.dart';
 import 'package:beatit_front_app/src/domain/performance/model/performance_invitation_view_model.dart';
 import 'package:beatit_front_app/src/domain/performance/provider/performance_invitation_provider.dart';
+import 'package:beatit_front_app/src/domain/performance/util/performance_link_share.dart';
 import 'package:beatit_front_app/src/domain/performance/widget/performance_image_capture.dart';
 import 'package:beatit_front_app/src/domain/performance/widget/performance_invitation_actions.dart';
 import 'package:beatit_front_app/src/domain/performance/widget/performance_invitation_export.dart';
 import 'package:beatit_front_app/src/domain/performance/widget/performance_invitation_hero.dart';
 import 'package:beatit_front_app/src/domain/performance/widget/performance_invitation_scroll_arrow.dart';
+import 'package:beatit_front_app/src/domain/performance/widget/performance_invitation_ticket.dart';
 import 'package:beatit_front_app/src/domain/performance/widget/performance_setlist_image_exporter.dart';
 import 'package:beatit_front_app/src/domain/performance/widget/performance_setlist_section.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
@@ -111,12 +113,18 @@ class _PerformanceInviteViewContent extends StatefulWidget {
 
 class _PerformanceInviteViewContentState
     extends State<_PerformanceInviteViewContent>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   static const double _arrowHeight = 80;
+  static final int _lastTicketIndex = InvitationTicketFace.values.length - 1;
   final ScrollController _scrollController = ScrollController();
   late final AnimationController _entranceController;
   late final Animation<double> _entrance;
+  // 첫 진입 후 티켓을 만지기 전까지 티켓·화살표를 반복해서 강조한다.
+  late final AnimationController _hintController;
+  late final Animation<double> _hint;
   Timer? _entranceTimer;
+  int _currentTicket = 0;
+  bool _isTicketTouched = false;
   bool _isLowerSectionVisible = false;
   bool _isProgrammaticScroll = false;
   int _selectedTeamIndex = 0;
@@ -142,6 +150,9 @@ class _PerformanceInviteViewContentState
 
   bool get _hasSetlist => _teams.any((team) => team.musics.isNotEmpty);
 
+  // 1·2번째 티켓에서는 스크롤을 막고, 3번째 티켓에서만 아래로 내려갈 수 있다.
+  bool get _isOnLastTicket => _currentTicket == _lastTicketIndex;
+
   int get _visibleSongCount =>
       _showAllSongs || _selectedSongs.length <= 10 ? _selectedSongs.length : 10;
 
@@ -156,8 +167,32 @@ class _PerformanceInviteViewContentState
       parent: _entranceController,
       curve: Curves.easeOutCubic,
     );
+    _hintController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1600),
+    );
+    _hint = _hintController.drive(
+      TweenSequence<double>([
+        TweenSequenceItem(
+          tween: Tween(
+            begin: 0.0,
+            end: 1.0,
+          ).chain(CurveTween(curve: Curves.easeInOut)),
+          weight: 50,
+        ),
+        TweenSequenceItem(
+          tween: Tween(
+            begin: 1.0,
+            end: 0.0,
+          ).chain(CurveTween(curve: Curves.easeInOut)),
+          weight: 50,
+        ),
+      ]),
+    );
     _entranceTimer = Timer(const Duration(seconds: 1), () {
-      if (mounted) _entranceController.forward();
+      if (!mounted) return;
+      _entranceController.forward();
+      if (!_isTicketTouched) _hintController.repeat();
     });
     _scrollController.addListener(_syncArrowWithScroll);
     _playerStateSubscription = _player.playerStateStream.listen((state) {
@@ -182,6 +217,25 @@ class _PerformanceInviteViewContentState
         });
       }
     });
+  }
+
+  void _onTicketChanged(int index) {
+    if (!_isTicketTouched) {
+      _isTicketTouched = true;
+      _hintController
+        ..stop()
+        ..reset();
+    }
+    setState(() => _currentTicket = index);
+    if (!_isOnLastTicket &&
+        _scrollController.hasClients &&
+        _scrollController.offset > 0) {
+      _scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 600),
+        curve: Curves.easeInOutCubic,
+      );
+    }
   }
 
   void _syncArrowWithScroll() {
@@ -271,6 +325,7 @@ class _PerformanceInviteViewContentState
     unawaited(_playerStateSubscription?.cancel());
     unawaited(_player.dispose());
     _entranceTimer?.cancel();
+    _hintController.dispose();
     (_entrance as CurvedAnimation).dispose();
     _entranceController.dispose();
     _scrollController.removeListener(_syncArrowWithScroll);
@@ -280,6 +335,7 @@ class _PerformanceInviteViewContentState
 
   Future<void> _toggleScroll() async {
     if (!_scrollController.hasClients ||
+        !_isOnLastTicket ||
         _isProgrammaticScroll ||
         !_entranceController.isCompleted) {
       return;
@@ -475,10 +531,15 @@ class _PerformanceInviteViewContentState
               ),
               actions: [
                 IconButton(
-                  tooltip: '현재 티켓 저장 또는 공유',
-                  onPressed: () => _notify('준비 중입니다.'),
+                  tooltip: '초대장 링크 공유',
+                  onPressed: () => sharePerformanceLink(
+                    context,
+                    publicId: widget.performance.performancePublicId,
+                    title: widget.performance.title,
+                    invitation: true,
+                  ),
                   icon: SvgPicture.asset(
-                    'assets/icons/team/share.svg',
+                    'assets/icons/performance/link.svg',
                     width: 22,
                     height: 22,
                     colorFilter: ColorFilter.mode(foreground, BlendMode.srcIn),
@@ -497,7 +558,9 @@ class _PerformanceInviteViewContentState
                   );
                   return CustomScrollView(
                     controller: _scrollController,
-                    physics: const ClampingScrollPhysics(),
+                    physics: _isOnLastTicket
+                        ? const ClampingScrollPhysics()
+                        : const NeverScrollableScrollPhysics(),
                     slivers: [
                       SliverToBoxAdapter(
                         child: SizedBox(
@@ -505,6 +568,8 @@ class _PerformanceInviteViewContentState
                           child: PerformanceInvitationHero(
                             performance: widget.performance,
                             entrance: _entrance,
+                            hint: _hint,
+                            onTicketChanged: _onTicketChanged,
                           ),
                         ),
                       ),
@@ -513,7 +578,9 @@ class _PerformanceInviteViewContentState
                         delegate: PerformanceInvitationArrowDelegate(
                           child: PerformanceInvitationScrollArrow(
                             entrance: _entrance,
-                            isExpanded: _isLowerSectionVisible,
+                            hint: _hint,
+                            pointsDown:
+                                _isOnLastTicket && !_isLowerSectionVisible,
                             onPressed: _toggleScroll,
                           ),
                         ),
