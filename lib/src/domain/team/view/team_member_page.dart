@@ -7,11 +7,13 @@ import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
 import 'package:beatit_front_app/src/core/extensions/app_gray_colors.dart';
 import 'package:beatit_front_app/src/core/widgets/appbars/app_top_appbar.dart';
+import 'package:beatit_front_app/src/core/widgets/bottomsheets/app_profile_bottomsheet.dart';
 import 'package:beatit_front_app/src/core/widgets/dropdowns/app_dropdown_list.dart';
 import 'package:beatit_front_app/src/core/widgets/popups/app_popup.dart';
 import 'package:beatit_front_app/src/domain/team/model/team_member_model.dart';
 import 'package:beatit_front_app/src/domain/team/model/team_member_position_model.dart';
 import 'package:beatit_front_app/src/domain/team/provider/team_member_provider.dart';
+import 'package:beatit_front_app/src/domain/team/view/team_block_list_page.dart';
 import 'package:beatit_front_app/src/domain/team/view/team_select_page.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -34,6 +36,9 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
   final Map<String, bool> _tempManagerStates = {};
   String? _tempLeaderPublicId;
   final Map<int, TextEditingController> _tempPositionControllers = {};
+
+  // TODO: 차단 API가 준비되면 서버 상태로 교체 (현재는 이 화면에서만 유지)
+  final Map<String, TeamMemberModel> _blockedMembers = {};
 
   @override
   void initState() {
@@ -58,6 +63,34 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
     _debounce = Timer(const Duration(milliseconds: 300), () {
       ref.read(teamMemberProvider.notifier).fetchMembers(query: query);
     });
+  }
+
+  Future<void> _openProfile(TeamMemberModel member) async {
+    final id = member.userPublicId;
+    final isBlocked = await AppProfileBottomSheet.show(
+      context,
+      name: member.name,
+      isBlocked: _blockedMembers.containsKey(id),
+      profileImageUrl: member.profileImageUrl,
+      roleLabel: member.roleLabel,
+      position: member.displayPosition,
+    );
+    if (isBlocked == true) {
+      _blockedMembers[id] = member;
+    } else if (isBlocked == false) {
+      _blockedMembers.remove(id);
+    }
+  }
+
+  void _openBlockList() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => TeamBlockListPage(
+          members: _blockedMembers.values.toList(),
+          onUnblocked: (member) => _blockedMembers.remove(member.userPublicId),
+        ),
+      ),
+    );
   }
 
   // 대표/운영진 수정 모드 진입
@@ -312,7 +345,6 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
     final String myRole = (state.myRole ?? '').trim().toUpperCase();
     final bool isLeader = myRole == 'LEADER';
     final bool isManager = myRole == 'MANAGER';
-    final bool canEdit = isLeader || isManager;
 
     // 권한별 드롭다운 메뉴 리스트 구성
     final List<AppDropdownItem> menuItems = [];
@@ -362,8 +394,10 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
       );
     }
 
+    menuItems.add(AppDropdownItem(label: '차단 목록', onPressed: _openBlockList));
+
     // 수정 모드 중이 아닐 때만 더보기 메뉴 노출
-    final bool showMoreMenu = canEdit && _currentMode == 'normal';
+    final bool showMoreMenu = _currentMode == 'normal';
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -698,47 +732,51 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
           }
         }
 
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            ClipOval(
-              child: _buildProfileImage(member.profileImageUrl, size: 56),
-            ),
-            const SizedBox(width: 16),
-            // 포지션이 있을 때는 Column, 없을 때는 이름 단독으로 가운데 정렬
-            Expanded(
-              child: hasPosition
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _currentMode == 'normal' ? () => _openProfile(member) : null,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              ClipOval(
+                child: _buildProfileImage(member.profileImageUrl, size: 56),
+              ),
+              const SizedBox(width: 16),
+              // 포지션이 있을 때는 Column, 없을 때는 이름 단독으로 가운데 정렬
+              Expanded(
+                child: hasPosition
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            name,
+                            style: FontStyles.semi20.copyWith(
+                              color: colors.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            rawPosition!,
+                            style: FontStyles.reg16.copyWith(
+                              color: context.grays.gray5,
+                            ),
+                          ),
+                        ],
+                      )
+                    : Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
                           name,
                           style: FontStyles.semi20.copyWith(
                             color: colors.onSurface,
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          rawPosition!,
-                          style: FontStyles.reg16.copyWith(
-                            color: context.grays.gray5,
-                          ),
-                        ),
-                      ],
-                    )
-                  : Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        name,
-                        style: FontStyles.semi20.copyWith(
-                          color: colors.onSurface,
-                        ),
                       ),
-                    ),
-            ),
-            if (rightWidget != null) rightWidget,
-          ],
+              ),
+              if (rightWidget != null) rightWidget,
+            ],
+          ),
         );
       },
     );
