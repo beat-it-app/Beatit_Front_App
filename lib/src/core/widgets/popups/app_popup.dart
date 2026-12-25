@@ -42,6 +42,9 @@ class AppPopup extends StatelessWidget {
   final String confirmText;
   final String cancelText;
 
+  /// 확인 버튼의 색상 스타일
+  final ButtonVariant confirmVariant;
+
   /// 지정하면 확인을 눌러도 팝업을 유지한 채 로딩 오버레이를 덮고,
   /// 작업이 끝난 뒤 팝업을 닫는다.
   final Future<void> Function()? confirmTask;
@@ -61,6 +64,7 @@ class AppPopup extends StatelessWidget {
     this.pointColor,
     this.confirmText = '확인',
     this.cancelText = '취소',
+    this.confirmVariant = ButtonVariant.primary,
     this.confirmTask,
   });
 
@@ -82,6 +86,7 @@ class AppPopup extends StatelessWidget {
     Color? pointColor,
     String confirmText = '확인',
     String cancelText = '취소',
+    ButtonVariant confirmVariant = ButtonVariant.primary,
     bool barrierDismissible = true,
     Future<void> Function()? confirmTask,
     ThemeData? theme,
@@ -121,6 +126,7 @@ class AppPopup extends StatelessWidget {
           pointColor: pointColor,
           confirmText: confirmText,
           cancelText: cancelText,
+          confirmVariant: confirmVariant,
           confirmTask: confirmTask == null ? null : runTask,
         );
 
@@ -244,6 +250,7 @@ class AppPopup extends StatelessWidget {
                 buttonSymmetric: buttonSymmetric,
                 confirmText: confirmText,
                 cancelText: cancelText,
+                confirmVariant: confirmVariant,
                 onConfirm: () => _handleConfirm(context),
                 onCancel: () => _handleCancel(context),
               ),
@@ -379,6 +386,7 @@ class _PopupButtons extends StatelessWidget {
 
   final String confirmText;
   final String cancelText;
+  final ButtonVariant confirmVariant;
 
   final VoidCallback onConfirm;
   final VoidCallback onCancel;
@@ -388,6 +396,7 @@ class _PopupButtons extends StatelessWidget {
     required this.buttonSymmetric,
     required this.confirmText,
     required this.cancelText,
+    required this.confirmVariant,
     required this.onConfirm,
     required this.onCancel,
   });
@@ -397,7 +406,7 @@ class _PopupButtons extends StatelessWidget {
     if (buttonNum == ButtonNum.one) {
       return AppButton(
         onPressed: onConfirm,
-        variant: ButtonVariant.primary,
+        variant: confirmVariant,
         text: confirmText,
       );
     }
@@ -409,7 +418,7 @@ class _PopupButtons extends StatelessWidget {
         children: [
           AppButton(
             onPressed: onConfirm,
-            variant: ButtonVariant.primary,
+            variant: confirmVariant,
             text: confirmText,
           ),
           const SizedBox(height: AppSpacing.x8),
@@ -435,7 +444,7 @@ class _PopupButtons extends StatelessWidget {
         Expanded(
           child: AppButton(
             onPressed: onConfirm,
-            variant: ButtonVariant.primary,
+            variant: confirmVariant,
             text: confirmText,
           ),
         ),

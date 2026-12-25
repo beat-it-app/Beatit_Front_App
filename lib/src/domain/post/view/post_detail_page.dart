@@ -7,6 +7,7 @@ import 'package:beatit_front_app/src/core/utils/should_show_updated_at.dart';
 import 'package:beatit_front_app/src/core/widgets/appbars/app_top_appbar.dart';
 import 'package:beatit_front_app/src/core/widgets/dropdowns/app_dropdown_list.dart';
 import 'package:beatit_front_app/src/core/widgets/popups/app_popup.dart';
+import 'package:beatit_front_app/src/core/widgets/report/app_report_page.dart';
 import 'package:beatit_front_app/src/domain/etc/view/picture_preview_page.dart';
 import 'package:beatit_front_app/src/domain/post/view/post_create_page.dart';
 import 'package:beatit_front_app/src/domain/post/widget/post_comments.dart';
@@ -167,6 +168,12 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
     }
   }
 
+  void _openReportPage() {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const AppReportPage()));
+  }
+
   Future<void> _confirmDelete() async {
     try {
       final confirmed = await AppPopup.show(
@@ -225,22 +232,25 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
       );
     }
     return Scaffold(
-      appBar: _data!.isWriter
-          ? AppTopAppBar.backMore(
-              onBackPressed: () {
-                Navigator.of(context).maybePop();
-              },
-              moreMenuOffset: const Offset(-16, 40),
-              moreMenuItems: [
-                AppDropdownItem(label: '수정하기', onPressed: _openEditPage),
-                AppDropdownItem(label: '삭제하기', onPressed: _confirmDelete),
-              ],
-            )
-          : AppTopAppBar.backOnly(
-              onBackPressed: () {
-                Navigator.of(context).maybePop();
-              },
-            ),
+      appBar: AppTopAppBar.backMore(
+        onBackPressed: () {
+          Navigator.of(context).maybePop();
+        },
+        moreMenuOffset: const Offset(-16, 40),
+        moreMenuItems: [
+          if (_data!.isWriter) ...[
+            AppDropdownItem(label: '수정하기', onPressed: _openEditPage),
+            AppDropdownItem(label: '삭제하기', onPressed: _confirmDelete),
+          ],
+          AppDropdownItem(
+            label: '신고하기',
+            svgLink: 'assets/icons/core/report.svg',
+            svgAtEnd: true,
+            svgSize: 20,
+            onPressed: _openReportPage,
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: [
@@ -587,6 +597,7 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
                           onReply: (comment) =>
                               _composerKey.currentState?.replyTo(comment),
                           onDelete: _deleteComment,
+                          onReport: (_) => _openReportPage(),
                         ),
                       ),
                     ],

@@ -18,11 +18,15 @@ class PostCommentList extends StatelessWidget {
     required this.comments,
     required this.onReply,
     required this.onDelete,
+    this.onReport,
   });
 
   final List<PostComment> comments;
   final ValueChanged<PostComment> onReply;
   final Future<void> Function(int commentId) onDelete;
+
+  /// 지정한 화면에서만 댓글을 밀었을 때 신고 버튼을 표시한다.
+  final ValueChanged<PostComment>? onReport;
 
   void _replyKeepingParentVisible(
     BuildContext parentContext,
@@ -68,6 +72,7 @@ class PostCommentList extends StatelessWidget {
                       _replyKeepingParentVisible(parentContext, comment),
                   replyToName: null,
                   onDelete: () => onDelete(comment.commentId),
+                  onReport: onReport == null ? null : () => onReport!(comment),
                 ),
                 for (final reply in comment.replies)
                   Padding(
@@ -84,6 +89,9 @@ class PostCommentList extends StatelessWidget {
                       // 서버가 대댓글을 최상위 댓글 아래에 평탄화합니다.
                       replyToName: comment.writerName,
                       onDelete: () => onDelete(reply.commentId),
+                      onReport: onReport == null
+                          ? null
+                          : () => onReport!(reply),
                     ),
                   ),
                 const SizedBox(height: AppSpacing.x20),
@@ -102,6 +110,7 @@ class _SwipeComment extends StatefulWidget {
     required this.canDelete,
     required this.onReply,
     required this.onDelete,
+    required this.onReport,
     required this.replyToName,
   });
 
@@ -110,15 +119,27 @@ class _SwipeComment extends StatefulWidget {
   final bool canDelete;
   final VoidCallback onReply;
   final Future<void> Function() onDelete;
+  final VoidCallback? onReport;
 
   @override
   State<_SwipeComment> createState() => _SwipeCommentState();
 }
 
 class _SwipeCommentState extends State<_SwipeComment> {
+  static const double _actionWidth = 80;
+
   bool _opened = false;
   bool _deleting = false;
   double _dragDistance = 0;
+
+  double get _actionsWidth =>
+      (widget.canDelete ? _actionWidth : 0) +
+      (widget.onReport != null ? _actionWidth : 0);
+
+  void _report() {
+    setState(() => _opened = false);
+    widget.onReport?.call();
+  }
 
   Future<void> _delete() async {
     if (_deleting) return;
@@ -144,52 +165,44 @@ class _SwipeCommentState extends State<_SwipeComment> {
     return ClipRect(
       child: Stack(
         children: [
-          if (widget.canDelete)
-            Positioned.fill(
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: SizedBox(
-                  width: 80,
-                  child: Material(
-                    color: context.brands.beatOrange1,
-                    child: InkWell(
-                      onTap: _delete,
-                      child: Center(
-                        child: _deleting
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : SvgPicture.asset(
-                                'assets/icons/post/waste.svg',
-                                width: 24,
-                                height: 24,
-                                colorFilter: ColorFilter.mode(
-                                  AppColor.white,
-                                  BlendMode.srcIn,
-                                ),
-                              ),
-                      ),
-                    ),
+          Positioned.fill(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (widget.onReport != null)
+                  _SwipeAction(
+                    width: _actionWidth,
+                    color: context.grays.gray1,
+                    icon: 'assets/icons/core/report.svg',
+                    iconSize: 20,
+                    label: '댓글 신고',
+                    onTap: _report,
                   ),
-                ),
-              ),
+                if (widget.canDelete)
+                  _SwipeAction(
+                    width: _actionWidth,
+                    color: context.brands.beatOrange1,
+                    icon: 'assets/icons/post/waste.svg',
+                    label: '댓글 삭제',
+                    isLoading: _deleting,
+                    onTap: _delete,
+                  ),
+              ],
             ),
+          ),
           GestureDetector(
-            // 열린 상태에서 빈 오른쪽 영역의 탭이 뒤쪽 삭제 버튼으로 전달됩니다.
+            // 열린 상태에서 빈 오른쪽 영역의 탭이 뒤쪽 버튼으로 전달됩니다.
             behavior: HitTestBehavior.deferToChild,
             onHorizontalDragStart: (_) => _dragDistance = 0,
             onHorizontalDragUpdate: (details) {
               _dragDistance += details.delta.dx;
             },
             onHorizontalDragEnd: (_) {
-              if (!widget.canDelete || _deleting) return;
+              if (_actionsWidth == 0 || _deleting) return;
 
               if (_dragDistance < -48) {
-                // 드래그는 삭제 버튼만 열고, 실제 삭제는 빨간 버튼을 눌렀을 때만 합니다.
+                // 드래그는 버튼만 열고, 실제 동작은 각 버튼을 눌렀을 때만 합니다.
                 if (!_opened) setState(() => _opened = true);
                 return;
               }
@@ -200,7 +213,11 @@ class _SwipeCommentState extends State<_SwipeComment> {
             },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
-              transform: Matrix4.translationValues(_opened ? -80 : 0, 0, 0),
+              transform: Matrix4.translationValues(
+                _opened ? -_actionsWidth : 0,
+                0,
+                0,
+              ),
               color: colors.surface,
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.x4),
               child: Row(
@@ -393,6 +410,60 @@ class _SwipeCommentState extends State<_SwipeComment> {
       spans.add(TextSpan(text: visibleText.substring(cursor)));
     }
     return TextSpan(style: baseStyle, children: spans);
+  }
+}
+
+class _SwipeAction extends StatelessWidget {
+  const _SwipeAction({
+    required this.width,
+    required this.color,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.iconSize = 24,
+    this.isLoading = false,
+  });
+
+  final double width;
+  final Color color;
+  final String icon;
+  final double iconSize;
+  final String label;
+  final VoidCallback onTap;
+  final bool isLoading;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      child: Semantics(
+        button: true,
+        label: label,
+        child: Material(
+          color: color,
+          child: InkWell(
+            onTap: onTap,
+            child: Center(
+              child: isLoading
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : SvgPicture.asset(
+                      icon,
+                      width: iconSize,
+                      height: iconSize,
+                      colorFilter: const ColorFilter.mode(
+                        AppColor.white,
+                        BlendMode.srcIn,
+                      ),
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

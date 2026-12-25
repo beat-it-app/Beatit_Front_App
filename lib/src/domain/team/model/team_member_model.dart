@@ -17,6 +17,19 @@ class TeamMemberModel {
 
   bool get isManager => teamRole == 'MANAGER';
 
+  /// 일반 멤버는 역할 라벨을 표시하지 않는다.
+  String? get roleLabel => isLeader
+      ? '대표'
+      : isManager
+      ? '운영진'
+      : null;
+
+  /// 포지션이 없거나 미지정이면 null
+  String? get displayPosition {
+    final value = position?.trim();
+    return value == null || value.isEmpty || value == '미지정' ? null : value;
+  }
+
   factory TeamMemberModel.fromJson(Map<String, dynamic> json) {
     return TeamMemberModel(
       userPublicId: json['userPublicId'] as String? ?? '',
