@@ -11,6 +11,7 @@ import 'package:beatit_front_app/src/core/widgets/appbars/app_top_appbar.dart';
 import 'package:beatit_front_app/src/core/widgets/bottomsheets/app_profile_bottomsheet.dart';
 import 'package:beatit_front_app/src/core/widgets/dropdowns/app_dropdown_list.dart';
 import 'package:beatit_front_app/src/core/widgets/popups/app_popup.dart';
+import 'package:beatit_front_app/src/domain/etc/view/picture_preview_page.dart';
 import 'package:beatit_front_app/src/domain/team/model/team_member_model.dart';
 import 'package:beatit_front_app/src/domain/team/model/team_member_position_model.dart';
 import 'package:beatit_front_app/src/domain/team/provider/team_member_provider.dart';
@@ -92,6 +93,8 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
       name: member.name,
       userPublicId: id,
       isBlocked: _blockedUserIds.contains(id),
+      onViewProfile: (source) =>
+          PicturePreviewPage.openProfile(context, source),
       profileImageUrl: member.profileImageUrl,
       roleLabel: member.roleLabel,
       position: member.displayPosition,

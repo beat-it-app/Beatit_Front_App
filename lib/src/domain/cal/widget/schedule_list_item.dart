@@ -121,31 +121,35 @@ class _ScheduleListItemState extends State<ScheduleListItem> {
                 ),
               ),
               const SizedBox(width: AppSpacing.x16),
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.titleText,
-                    style: FontStyles.semi16.copyWith(
-                      color: context.grays.black,
-                      height: 1,
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.titleText,
+                      style: FontStyles.semi16.copyWith(
+                        color: context.grays.black,
+                        height: 1,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.x4),
-                  Text(
-                    widget.locationText,
-                    style: FontStyles.med14.copyWith(
-                      color: context.grays.gray4,
+                    const SizedBox(height: AppSpacing.x4),
+                    Text(
+                      widget.locationText,
+                      style: FontStyles.med14.copyWith(
+                        color: context.grays.gray4,
+                      ),
                     ),
-                  ),
-                  Text(
-                    widget.timeText,
-                    style: FontStyles.med12.copyWith(
-                      color: context.grays.gray4,
+                    Text(
+                      widget.timeText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: FontStyles.med12.copyWith(
+                        color: context.grays.gray4,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),

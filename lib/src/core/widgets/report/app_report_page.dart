@@ -50,14 +50,16 @@ class _AppReportPageState extends State<AppReportPage> {
   final TextEditingController _otherReasonController = TextEditingController();
   AppReportReason? _selectedReason;
 
-  /// 상세 사유는 선택 입력이며 '기타'일 때만 전송한다.
+  /// 상세 사유는 '기타'일 때만 전송하며, 이때는 필수로 입력해야 한다.
   String get _detail => _selectedReason == AppReportReason.other
       ? _otherReasonController.text.trim()
       : '';
 
   bool get _isDetailTooLong => _detail.length > _maxDetailLength;
 
-  bool get _canSubmit => _selectedReason != null && !_isDetailTooLong;
+  bool get _canSubmit => _selectedReason == AppReportReason.other
+      ? _detail.isNotEmpty && !_isDetailTooLong
+      : _selectedReason != null;
 
   @override
   void dispose() {

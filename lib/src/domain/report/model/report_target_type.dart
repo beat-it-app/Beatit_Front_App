@@ -4,7 +4,9 @@ enum ReportTargetType {
   notice('NOTICE'),
   poll('POLL'),
   schedule('SCHEDULE'),
-  postComment('POST_COMMENT');
+  postComment('POST_COMMENT'),
+  archive('ARCHIVE'),
+  archiveComment('ARCHIVE_COMMENT');
 
   const ReportTargetType(this.apiValue);
 

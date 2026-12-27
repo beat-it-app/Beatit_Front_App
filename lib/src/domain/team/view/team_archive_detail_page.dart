@@ -11,13 +11,13 @@ import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/core/utils/should_show_updated_at.dart';
 import 'package:beatit_front_app/src/core/widgets/appbars/app_top_appbar.dart';
-import 'package:beatit_front_app/src/core/widgets/bottomsheets/app_profile_bottomsheet.dart';
 import 'package:beatit_front_app/src/core/widgets/dropdowns/app_dropdown_list.dart';
 import 'package:beatit_front_app/src/core/widgets/popups/app_popup.dart';
-import 'package:beatit_front_app/src/core/widgets/report/app_report_page.dart';
 import 'package:beatit_front_app/src/domain/etc/provider/location_detail_provider.dart';
 import 'package:beatit_front_app/src/domain/etc/view/location_map_preview_page.dart';
 import 'package:beatit_front_app/src/domain/etc/view/picture_preview_page.dart';
+import 'package:beatit_front_app/src/domain/report/model/report_target_type.dart';
+import 'package:beatit_front_app/src/domain/report/util/report_navigation.dart';
 import 'package:beatit_front_app/src/domain/etc/widget/kakao_static_map_widget.dart';
 import 'package:beatit_front_app/src/domain/team/api/team_archive_api.dart';
 import 'package:beatit_front_app/src/domain/team/model/team_archive_detail_model.dart';
@@ -43,9 +43,6 @@ class _TeamArchiveDetailPageState extends ConsumerState<TeamArchiveDetailPage> {
   bool _isLoading = true;
   String? _errorMessage;
   TeamArchiveDetailModel? _detail;
-
-  // TODO: 차단 API 연동 시 서버 상태로 교체
-  final Set<String> _blockedWriterNames = {};
 
   // 지도 프리로드 및 상태 관리
   bool _isMapReady = false;
@@ -164,26 +161,26 @@ class _TeamArchiveDetailPageState extends ConsumerState<TeamArchiveDetailPage> {
     );
   }
 
-  void _openReportPage() {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => const AppReportPage()));
+  Future<void> _reportArchive() async {
+    final shouldRefresh = await openReportPage(
+      context: context,
+      ref: ref,
+      targetType: ReportTargetType.archive,
+      targetId: widget.archiveId,
+    );
+    if (!shouldRefresh || !mounted) return;
+    ref.read(teamArchiveProvider.notifier).fetchArchives();
+    Navigator.of(context).pop();
   }
 
-  Future<void> _openCommentProfile(TeamArchiveCommentModel comment) async {
-    final key = comment.writerName;
-    final isBlocked = await AppProfileBottomSheet.show(
-      context,
-      name: comment.writerName,
-      isBlocked: _blockedWriterNames.contains(key),
-      profileImageUrl: comment.profileImageUrl,
+  Future<void> _reportComment(TeamArchiveCommentModel comment) async {
+    final shouldRefresh = await openReportPage(
+      context: context,
+      ref: ref,
+      targetType: ReportTargetType.archiveComment,
+      targetId: comment.commentId,
     );
-    if (!mounted) return;
-    if (isBlocked == true) {
-      setState(() => _blockedWriterNames.add(key));
-    } else if (isBlocked == false) {
-      setState(() => _blockedWriterNames.remove(key));
-    }
+    if (shouldRefresh && mounted) await _fetchDetail(showLoading: false);
   }
 
   void _toggleMapVisibility() {
@@ -659,14 +656,14 @@ class _TeamArchiveDetailPageState extends ConsumerState<TeamArchiveDetailPage> {
                 }
               },
             ),
-          ],
-          AppDropdownItem(
-            label: '신고하기',
-            svgLink: 'assets/icons/core/report.svg',
-            svgAtEnd: true,
-            svgSize: 20,
-            onPressed: _openReportPage,
-          ),
+          ] else
+            AppDropdownItem(
+              label: '신고하기',
+              svgLink: 'assets/icons/core/report.svg',
+              svgAtEnd: true,
+              svgSize: 20,
+              onPressed: _reportArchive,
+            ),
         ],
       ),
       body: SafeArea(
@@ -1054,8 +1051,7 @@ class _TeamArchiveDetailPageState extends ConsumerState<TeamArchiveDetailPage> {
                           onReply: (comment) =>
                               _composerKey.currentState?.replyTo(comment),
                           onDelete: _deleteComment,
-                          onReport: (_) => _openReportPage(),
-                          onProfileTap: _openCommentProfile,
+                          onReport: _reportComment,
                         ),
                       ),
                     ],

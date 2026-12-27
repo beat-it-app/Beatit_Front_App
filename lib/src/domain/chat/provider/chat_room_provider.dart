@@ -957,6 +957,7 @@ class ChatRoomNotifier extends Notifier<ChatRoomState> {
     final realtimeMessage = ChatMessage(
       messageId: event.messageId,
       senderId: event.senderId,
+      senderPublicId: event.senderPublicId,
       senderName: isMine
           ? '나'
           : knownSenderMessage?.senderName ?? pendingSenderName,

@@ -598,7 +598,7 @@ as bool,
 /// @nodoc
 mixin _$ChatMessage {
 
- int get messageId; int get senderId; String get senderName; String? get profileImageUrl; String get content;@JsonKey(unknownEnumValue: ChatMessageType.unknown) ChatMessageType get messageType; DateTime get createdAt;@JsonKey(name: 'isMine') bool get isMine; String? get attachmentName; int? get attachmentSizeBytes; String? get attachmentMimeType;
+ int get messageId; int get senderId; String? get senderPublicId; String get senderName; String? get profileImageUrl; String get content;@JsonKey(unknownEnumValue: ChatMessageType.unknown) ChatMessageType get messageType; DateTime get createdAt;@JsonKey(name: 'isMine') bool get isMine; String? get attachmentName; int? get attachmentSizeBytes; String? get attachmentMimeType;
 /// Create a copy of ChatMessage
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -612,20 +612,20 @@ $ChatMessageCopyWith<ChatMessage> get copyWith => _$ChatMessageCopyWithImpl<Chat
 @override
 bool operator ==(Object other) {
   final _this = this as ChatMessage;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessage&&(identical(other.messageId, _this.messageId) || other.messageId == _this.messageId)&&(identical(other.senderId, _this.senderId) || other.senderId == _this.senderId)&&(identical(other.senderName, _this.senderName) || other.senderName == _this.senderName)&&(identical(other.profileImageUrl, _this.profileImageUrl) || other.profileImageUrl == _this.profileImageUrl)&&(identical(other.content, _this.content) || other.content == _this.content)&&(identical(other.messageType, _this.messageType) || other.messageType == _this.messageType)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.isMine, _this.isMine) || other.isMine == _this.isMine)&&(identical(other.attachmentName, _this.attachmentName) || other.attachmentName == _this.attachmentName)&&(identical(other.attachmentSizeBytes, _this.attachmentSizeBytes) || other.attachmentSizeBytes == _this.attachmentSizeBytes)&&(identical(other.attachmentMimeType, _this.attachmentMimeType) || other.attachmentMimeType == _this.attachmentMimeType));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessage&&(identical(other.messageId, _this.messageId) || other.messageId == _this.messageId)&&(identical(other.senderId, _this.senderId) || other.senderId == _this.senderId)&&(identical(other.senderPublicId, _this.senderPublicId) || other.senderPublicId == _this.senderPublicId)&&(identical(other.senderName, _this.senderName) || other.senderName == _this.senderName)&&(identical(other.profileImageUrl, _this.profileImageUrl) || other.profileImageUrl == _this.profileImageUrl)&&(identical(other.content, _this.content) || other.content == _this.content)&&(identical(other.messageType, _this.messageType) || other.messageType == _this.messageType)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.isMine, _this.isMine) || other.isMine == _this.isMine)&&(identical(other.attachmentName, _this.attachmentName) || other.attachmentName == _this.attachmentName)&&(identical(other.attachmentSizeBytes, _this.attachmentSizeBytes) || other.attachmentSizeBytes == _this.attachmentSizeBytes)&&(identical(other.attachmentMimeType, _this.attachmentMimeType) || other.attachmentMimeType == _this.attachmentMimeType));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ChatMessage;
-  return Object.hash(runtimeType,_this.messageId,_this.senderId,_this.senderName,_this.profileImageUrl,_this.content,_this.messageType,_this.createdAt,_this.isMine,_this.attachmentName,_this.attachmentSizeBytes,_this.attachmentMimeType);
+  return Object.hash(runtimeType,_this.messageId,_this.senderId,_this.senderPublicId,_this.senderName,_this.profileImageUrl,_this.content,_this.messageType,_this.createdAt,_this.isMine,_this.attachmentName,_this.attachmentSizeBytes,_this.attachmentMimeType);
 }
 
 @override
 String toString() {
   final _this = this as ChatMessage;
-  return 'ChatMessage(messageId: ${_this.messageId}, senderId: ${_this.senderId}, senderName: ${_this.senderName}, profileImageUrl: ${_this.profileImageUrl}, content: ${_this.content}, messageType: ${_this.messageType}, createdAt: ${_this.createdAt}, isMine: ${_this.isMine}, attachmentName: ${_this.attachmentName}, attachmentSizeBytes: ${_this.attachmentSizeBytes}, attachmentMimeType: ${_this.attachmentMimeType})';
+  return 'ChatMessage(messageId: ${_this.messageId}, senderId: ${_this.senderId}, senderPublicId: ${_this.senderPublicId}, senderName: ${_this.senderName}, profileImageUrl: ${_this.profileImageUrl}, content: ${_this.content}, messageType: ${_this.messageType}, createdAt: ${_this.createdAt}, isMine: ${_this.isMine}, attachmentName: ${_this.attachmentName}, attachmentSizeBytes: ${_this.attachmentSizeBytes}, attachmentMimeType: ${_this.attachmentMimeType})';
 }
 
 
@@ -636,7 +636,7 @@ abstract mixin class $ChatMessageCopyWith<$Res>  {
   factory $ChatMessageCopyWith(ChatMessage value, $Res Function(ChatMessage) _then) = _$ChatMessageCopyWithImpl;
 @useResult
 $Res call({
- int messageId, int senderId, String senderName, String? profileImageUrl, String content,@JsonKey(unknownEnumValue: ChatMessageType.unknown) ChatMessageType messageType, DateTime createdAt,@JsonKey(name: 'isMine') bool isMine, String? attachmentName, int? attachmentSizeBytes, String? attachmentMimeType
+ int messageId, int senderId, String? senderPublicId, String senderName, String? profileImageUrl, String content,@JsonKey(unknownEnumValue: ChatMessageType.unknown) ChatMessageType messageType, DateTime createdAt,@JsonKey(name: 'isMine') bool isMine, String? attachmentName, int? attachmentSizeBytes, String? attachmentMimeType
 });
 
 
@@ -653,11 +653,12 @@ class _$ChatMessageCopyWithImpl<$Res>
 
 /// Create a copy of ChatMessage
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? messageId = null,Object? senderId = null,Object? senderName = null,Object? profileImageUrl = freezed,Object? content = null,Object? messageType = null,Object? createdAt = null,Object? isMine = null,Object? attachmentName = freezed,Object? attachmentSizeBytes = freezed,Object? attachmentMimeType = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? messageId = null,Object? senderId = null,Object? senderPublicId = freezed,Object? senderName = null,Object? profileImageUrl = freezed,Object? content = null,Object? messageType = null,Object? createdAt = null,Object? isMine = null,Object? attachmentName = freezed,Object? attachmentSizeBytes = freezed,Object? attachmentMimeType = freezed,}) {
   return _then(ChatMessage(
 messageId: null == messageId ? _self.messageId : messageId // ignore: cast_nullable_to_non_nullable
 as int,senderId: null == senderId ? _self.senderId : senderId // ignore: cast_nullable_to_non_nullable
-as int,senderName: null == senderName ? _self.senderName : senderName // ignore: cast_nullable_to_non_nullable
+as int,senderPublicId: freezed == senderPublicId ? _self.senderPublicId : senderPublicId // ignore: cast_nullable_to_non_nullable
+as String?,senderName: null == senderName ? _self.senderName : senderName // ignore: cast_nullable_to_non_nullable
 as String,profileImageUrl: freezed == profileImageUrl ? _self.profileImageUrl : profileImageUrl // ignore: cast_nullable_to_non_nullable
 as String?,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
 as String,messageType: null == messageType ? _self.messageType : messageType // ignore: cast_nullable_to_non_nullable
@@ -751,10 +752,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int messageId,  int senderId,  String senderName,  String? profileImageUrl,  String content, @JsonKey(unknownEnumValue: ChatMessageType.unknown)  ChatMessageType messageType,  DateTime createdAt, @JsonKey(name: 'isMine')  bool isMine,  String? attachmentName,  int? attachmentSizeBytes,  String? attachmentMimeType)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int messageId,  int senderId,  String? senderPublicId,  String senderName,  String? profileImageUrl,  String content, @JsonKey(unknownEnumValue: ChatMessageType.unknown)  ChatMessageType messageType,  DateTime createdAt, @JsonKey(name: 'isMine')  bool isMine,  String? attachmentName,  int? attachmentSizeBytes,  String? attachmentMimeType)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ChatMessage() when $default != null:
-return $default(_that.messageId,_that.senderId,_that.senderName,_that.profileImageUrl,_that.content,_that.messageType,_that.createdAt,_that.isMine,_that.attachmentName,_that.attachmentSizeBytes,_that.attachmentMimeType);case _:
+return $default(_that.messageId,_that.senderId,_that.senderPublicId,_that.senderName,_that.profileImageUrl,_that.content,_that.messageType,_that.createdAt,_that.isMine,_that.attachmentName,_that.attachmentSizeBytes,_that.attachmentMimeType);case _:
   return orElse();
 
 }
@@ -772,10 +773,10 @@ return $default(_that.messageId,_that.senderId,_that.senderName,_that.profileIma
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int messageId,  int senderId,  String senderName,  String? profileImageUrl,  String content, @JsonKey(unknownEnumValue: ChatMessageType.unknown)  ChatMessageType messageType,  DateTime createdAt, @JsonKey(name: 'isMine')  bool isMine,  String? attachmentName,  int? attachmentSizeBytes,  String? attachmentMimeType)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int messageId,  int senderId,  String? senderPublicId,  String senderName,  String? profileImageUrl,  String content, @JsonKey(unknownEnumValue: ChatMessageType.unknown)  ChatMessageType messageType,  DateTime createdAt, @JsonKey(name: 'isMine')  bool isMine,  String? attachmentName,  int? attachmentSizeBytes,  String? attachmentMimeType)  $default,) {final _that = this;
 switch (_that) {
 case _ChatMessage():
-return $default(_that.messageId,_that.senderId,_that.senderName,_that.profileImageUrl,_that.content,_that.messageType,_that.createdAt,_that.isMine,_that.attachmentName,_that.attachmentSizeBytes,_that.attachmentMimeType);case _:
+return $default(_that.messageId,_that.senderId,_that.senderPublicId,_that.senderName,_that.profileImageUrl,_that.content,_that.messageType,_that.createdAt,_that.isMine,_that.attachmentName,_that.attachmentSizeBytes,_that.attachmentMimeType);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -792,10 +793,10 @@ return $default(_that.messageId,_that.senderId,_that.senderName,_that.profileIma
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int messageId,  int senderId,  String senderName,  String? profileImageUrl,  String content, @JsonKey(unknownEnumValue: ChatMessageType.unknown)  ChatMessageType messageType,  DateTime createdAt, @JsonKey(name: 'isMine')  bool isMine,  String? attachmentName,  int? attachmentSizeBytes,  String? attachmentMimeType)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int messageId,  int senderId,  String? senderPublicId,  String senderName,  String? profileImageUrl,  String content, @JsonKey(unknownEnumValue: ChatMessageType.unknown)  ChatMessageType messageType,  DateTime createdAt, @JsonKey(name: 'isMine')  bool isMine,  String? attachmentName,  int? attachmentSizeBytes,  String? attachmentMimeType)?  $default,) {final _that = this;
 switch (_that) {
 case _ChatMessage() when $default != null:
-return $default(_that.messageId,_that.senderId,_that.senderName,_that.profileImageUrl,_that.content,_that.messageType,_that.createdAt,_that.isMine,_that.attachmentName,_that.attachmentSizeBytes,_that.attachmentMimeType);case _:
+return $default(_that.messageId,_that.senderId,_that.senderPublicId,_that.senderName,_that.profileImageUrl,_that.content,_that.messageType,_that.createdAt,_that.isMine,_that.attachmentName,_that.attachmentSizeBytes,_that.attachmentMimeType);case _:
   return null;
 
 }
@@ -807,11 +808,12 @@ return $default(_that.messageId,_that.senderId,_that.senderName,_that.profileIma
 @JsonSerializable()
 
 class _ChatMessage implements ChatMessage {
-  const _ChatMessage({required this.messageId, required this.senderId, required this.senderName, this.profileImageUrl, required this.content, @JsonKey(unknownEnumValue: ChatMessageType.unknown) required this.messageType, required this.createdAt, @JsonKey(name: 'isMine') required this.isMine, this.attachmentName, this.attachmentSizeBytes, this.attachmentMimeType});
+  const _ChatMessage({required this.messageId, required this.senderId, this.senderPublicId, required this.senderName, this.profileImageUrl, required this.content, @JsonKey(unknownEnumValue: ChatMessageType.unknown) required this.messageType, required this.createdAt, @JsonKey(name: 'isMine') required this.isMine, this.attachmentName, this.attachmentSizeBytes, this.attachmentMimeType});
   factory _ChatMessage.fromJson(Map<String, dynamic> json) => _$ChatMessageFromJson(json);
 
 @override final  int messageId;
 @override final  int senderId;
+@override final  String? senderPublicId;
 @override final  String senderName;
 @override final  String? profileImageUrl;
 @override final  String content;
@@ -835,18 +837,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChatMessage&&(identical(other.messageId, messageId) || other.messageId == messageId)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.senderName, senderName) || other.senderName == senderName)&&(identical(other.profileImageUrl, profileImageUrl) || other.profileImageUrl == profileImageUrl)&&(identical(other.content, content) || other.content == content)&&(identical(other.messageType, messageType) || other.messageType == messageType)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.isMine, isMine) || other.isMine == isMine)&&(identical(other.attachmentName, attachmentName) || other.attachmentName == attachmentName)&&(identical(other.attachmentSizeBytes, attachmentSizeBytes) || other.attachmentSizeBytes == attachmentSizeBytes)&&(identical(other.attachmentMimeType, attachmentMimeType) || other.attachmentMimeType == attachmentMimeType));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChatMessage&&(identical(other.messageId, messageId) || other.messageId == messageId)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.senderPublicId, senderPublicId) || other.senderPublicId == senderPublicId)&&(identical(other.senderName, senderName) || other.senderName == senderName)&&(identical(other.profileImageUrl, profileImageUrl) || other.profileImageUrl == profileImageUrl)&&(identical(other.content, content) || other.content == content)&&(identical(other.messageType, messageType) || other.messageType == messageType)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.isMine, isMine) || other.isMine == isMine)&&(identical(other.attachmentName, attachmentName) || other.attachmentName == attachmentName)&&(identical(other.attachmentSizeBytes, attachmentSizeBytes) || other.attachmentSizeBytes == attachmentSizeBytes)&&(identical(other.attachmentMimeType, attachmentMimeType) || other.attachmentMimeType == attachmentMimeType));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,messageId,senderId,senderName,profileImageUrl,content,messageType,createdAt,isMine,attachmentName,attachmentSizeBytes,attachmentMimeType);
+    return Object.hash(runtimeType,messageId,senderId,senderPublicId,senderName,profileImageUrl,content,messageType,createdAt,isMine,attachmentName,attachmentSizeBytes,attachmentMimeType);
 }
 
 @override
 String toString() {
-    return 'ChatMessage(messageId: $messageId, senderId: $senderId, senderName: $senderName, profileImageUrl: $profileImageUrl, content: $content, messageType: $messageType, createdAt: $createdAt, isMine: $isMine, attachmentName: $attachmentName, attachmentSizeBytes: $attachmentSizeBytes, attachmentMimeType: $attachmentMimeType)';
+    return 'ChatMessage(messageId: $messageId, senderId: $senderId, senderPublicId: $senderPublicId, senderName: $senderName, profileImageUrl: $profileImageUrl, content: $content, messageType: $messageType, createdAt: $createdAt, isMine: $isMine, attachmentName: $attachmentName, attachmentSizeBytes: $attachmentSizeBytes, attachmentMimeType: $attachmentMimeType)';
 }
 
 
@@ -857,7 +859,7 @@ abstract mixin class _$ChatMessageCopyWith<$Res> implements $ChatMessageCopyWith
   factory _$ChatMessageCopyWith(_ChatMessage value, $Res Function(_ChatMessage) _then) = __$ChatMessageCopyWithImpl;
 @override @useResult
 $Res call({
- int messageId, int senderId, String senderName, String? profileImageUrl, String content,@JsonKey(unknownEnumValue: ChatMessageType.unknown) ChatMessageType messageType, DateTime createdAt,@JsonKey(name: 'isMine') bool isMine, String? attachmentName, int? attachmentSizeBytes, String? attachmentMimeType
+ int messageId, int senderId, String? senderPublicId, String senderName, String? profileImageUrl, String content,@JsonKey(unknownEnumValue: ChatMessageType.unknown) ChatMessageType messageType, DateTime createdAt,@JsonKey(name: 'isMine') bool isMine, String? attachmentName, int? attachmentSizeBytes, String? attachmentMimeType
 });
 
 
@@ -874,11 +876,12 @@ class __$ChatMessageCopyWithImpl<$Res>
 
 /// Create a copy of ChatMessage
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? messageId = null,Object? senderId = null,Object? senderName = null,Object? profileImageUrl = freezed,Object? content = null,Object? messageType = null,Object? createdAt = null,Object? isMine = null,Object? attachmentName = freezed,Object? attachmentSizeBytes = freezed,Object? attachmentMimeType = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? messageId = null,Object? senderId = null,Object? senderPublicId = freezed,Object? senderName = null,Object? profileImageUrl = freezed,Object? content = null,Object? messageType = null,Object? createdAt = null,Object? isMine = null,Object? attachmentName = freezed,Object? attachmentSizeBytes = freezed,Object? attachmentMimeType = freezed,}) {
   return _then(_ChatMessage(
 messageId: null == messageId ? _self.messageId : messageId // ignore: cast_nullable_to_non_nullable
 as int,senderId: null == senderId ? _self.senderId : senderId // ignore: cast_nullable_to_non_nullable
-as int,senderName: null == senderName ? _self.senderName : senderName // ignore: cast_nullable_to_non_nullable
+as int,senderPublicId: freezed == senderPublicId ? _self.senderPublicId : senderPublicId // ignore: cast_nullable_to_non_nullable
+as String?,senderName: null == senderName ? _self.senderName : senderName // ignore: cast_nullable_to_non_nullable
 as String,profileImageUrl: freezed == profileImageUrl ? _self.profileImageUrl : profileImageUrl // ignore: cast_nullable_to_non_nullable
 as String?,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
 as String,messageType: null == messageType ? _self.messageType : messageType // ignore: cast_nullable_to_non_nullable
@@ -1174,7 +1177,7 @@ as String?,
 /// @nodoc
 mixin _$ChatMessageSendData {
 
- int get messageId; int get chatId; int get senderId; String get content;@JsonKey(unknownEnumValue: ChatMessageType.unknown) ChatMessageType get messageType; DateTime get createdAt;
+ int get messageId; int get chatId; int get senderId; String? get senderPublicId; String get content;@JsonKey(unknownEnumValue: ChatMessageType.unknown) ChatMessageType get messageType; DateTime get createdAt;
 /// Create a copy of ChatMessageSendData
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1188,20 +1191,20 @@ $ChatMessageSendDataCopyWith<ChatMessageSendData> get copyWith => _$ChatMessageS
 @override
 bool operator ==(Object other) {
   final _this = this as ChatMessageSendData;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessageSendData&&(identical(other.messageId, _this.messageId) || other.messageId == _this.messageId)&&(identical(other.chatId, _this.chatId) || other.chatId == _this.chatId)&&(identical(other.senderId, _this.senderId) || other.senderId == _this.senderId)&&(identical(other.content, _this.content) || other.content == _this.content)&&(identical(other.messageType, _this.messageType) || other.messageType == _this.messageType)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessageSendData&&(identical(other.messageId, _this.messageId) || other.messageId == _this.messageId)&&(identical(other.chatId, _this.chatId) || other.chatId == _this.chatId)&&(identical(other.senderId, _this.senderId) || other.senderId == _this.senderId)&&(identical(other.senderPublicId, _this.senderPublicId) || other.senderPublicId == _this.senderPublicId)&&(identical(other.content, _this.content) || other.content == _this.content)&&(identical(other.messageType, _this.messageType) || other.messageType == _this.messageType)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ChatMessageSendData;
-  return Object.hash(runtimeType,_this.messageId,_this.chatId,_this.senderId,_this.content,_this.messageType,_this.createdAt);
+  return Object.hash(runtimeType,_this.messageId,_this.chatId,_this.senderId,_this.senderPublicId,_this.content,_this.messageType,_this.createdAt);
 }
 
 @override
 String toString() {
   final _this = this as ChatMessageSendData;
-  return 'ChatMessageSendData(messageId: ${_this.messageId}, chatId: ${_this.chatId}, senderId: ${_this.senderId}, content: ${_this.content}, messageType: ${_this.messageType}, createdAt: ${_this.createdAt})';
+  return 'ChatMessageSendData(messageId: ${_this.messageId}, chatId: ${_this.chatId}, senderId: ${_this.senderId}, senderPublicId: ${_this.senderPublicId}, content: ${_this.content}, messageType: ${_this.messageType}, createdAt: ${_this.createdAt})';
 }
 
 
@@ -1212,7 +1215,7 @@ abstract mixin class $ChatMessageSendDataCopyWith<$Res>  {
   factory $ChatMessageSendDataCopyWith(ChatMessageSendData value, $Res Function(ChatMessageSendData) _then) = _$ChatMessageSendDataCopyWithImpl;
 @useResult
 $Res call({
- int messageId, int chatId, int senderId, String content,@JsonKey(unknownEnumValue: ChatMessageType.unknown) ChatMessageType messageType, DateTime createdAt
+ int messageId, int chatId, int senderId, String? senderPublicId, String content,@JsonKey(unknownEnumValue: ChatMessageType.unknown) ChatMessageType messageType, DateTime createdAt
 });
 
 
@@ -1229,12 +1232,13 @@ class _$ChatMessageSendDataCopyWithImpl<$Res>
 
 /// Create a copy of ChatMessageSendData
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? messageId = null,Object? chatId = null,Object? senderId = null,Object? content = null,Object? messageType = null,Object? createdAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? messageId = null,Object? chatId = null,Object? senderId = null,Object? senderPublicId = freezed,Object? content = null,Object? messageType = null,Object? createdAt = null,}) {
   return _then(ChatMessageSendData(
 messageId: null == messageId ? _self.messageId : messageId // ignore: cast_nullable_to_non_nullable
 as int,chatId: null == chatId ? _self.chatId : chatId // ignore: cast_nullable_to_non_nullable
 as int,senderId: null == senderId ? _self.senderId : senderId // ignore: cast_nullable_to_non_nullable
-as int,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
+as int,senderPublicId: freezed == senderPublicId ? _self.senderPublicId : senderPublicId // ignore: cast_nullable_to_non_nullable
+as String?,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
 as String,messageType: null == messageType ? _self.messageType : messageType // ignore: cast_nullable_to_non_nullable
 as ChatMessageType,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
@@ -1322,10 +1326,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int messageId,  int chatId,  int senderId,  String content, @JsonKey(unknownEnumValue: ChatMessageType.unknown)  ChatMessageType messageType,  DateTime createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int messageId,  int chatId,  int senderId,  String? senderPublicId,  String content, @JsonKey(unknownEnumValue: ChatMessageType.unknown)  ChatMessageType messageType,  DateTime createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ChatMessageSendData() when $default != null:
-return $default(_that.messageId,_that.chatId,_that.senderId,_that.content,_that.messageType,_that.createdAt);case _:
+return $default(_that.messageId,_that.chatId,_that.senderId,_that.senderPublicId,_that.content,_that.messageType,_that.createdAt);case _:
   return orElse();
 
 }
@@ -1343,10 +1347,10 @@ return $default(_that.messageId,_that.chatId,_that.senderId,_that.content,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int messageId,  int chatId,  int senderId,  String content, @JsonKey(unknownEnumValue: ChatMessageType.unknown)  ChatMessageType messageType,  DateTime createdAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int messageId,  int chatId,  int senderId,  String? senderPublicId,  String content, @JsonKey(unknownEnumValue: ChatMessageType.unknown)  ChatMessageType messageType,  DateTime createdAt)  $default,) {final _that = this;
 switch (_that) {
 case _ChatMessageSendData():
-return $default(_that.messageId,_that.chatId,_that.senderId,_that.content,_that.messageType,_that.createdAt);case _:
+return $default(_that.messageId,_that.chatId,_that.senderId,_that.senderPublicId,_that.content,_that.messageType,_that.createdAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1363,10 +1367,10 @@ return $default(_that.messageId,_that.chatId,_that.senderId,_that.content,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int messageId,  int chatId,  int senderId,  String content, @JsonKey(unknownEnumValue: ChatMessageType.unknown)  ChatMessageType messageType,  DateTime createdAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int messageId,  int chatId,  int senderId,  String? senderPublicId,  String content, @JsonKey(unknownEnumValue: ChatMessageType.unknown)  ChatMessageType messageType,  DateTime createdAt)?  $default,) {final _that = this;
 switch (_that) {
 case _ChatMessageSendData() when $default != null:
-return $default(_that.messageId,_that.chatId,_that.senderId,_that.content,_that.messageType,_that.createdAt);case _:
+return $default(_that.messageId,_that.chatId,_that.senderId,_that.senderPublicId,_that.content,_that.messageType,_that.createdAt);case _:
   return null;
 
 }
@@ -1378,12 +1382,13 @@ return $default(_that.messageId,_that.chatId,_that.senderId,_that.content,_that.
 @JsonSerializable()
 
 class _ChatMessageSendData implements ChatMessageSendData {
-  const _ChatMessageSendData({required this.messageId, required this.chatId, required this.senderId, required this.content, @JsonKey(unknownEnumValue: ChatMessageType.unknown) required this.messageType, required this.createdAt});
+  const _ChatMessageSendData({required this.messageId, required this.chatId, required this.senderId, this.senderPublicId, required this.content, @JsonKey(unknownEnumValue: ChatMessageType.unknown) required this.messageType, required this.createdAt});
   factory _ChatMessageSendData.fromJson(Map<String, dynamic> json) => _$ChatMessageSendDataFromJson(json);
 
 @override final  int messageId;
 @override final  int chatId;
 @override final  int senderId;
+@override final  String? senderPublicId;
 @override final  String content;
 @override@JsonKey(unknownEnumValue: ChatMessageType.unknown) final  ChatMessageType messageType;
 @override final  DateTime createdAt;
@@ -1401,18 +1406,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChatMessageSendData&&(identical(other.messageId, messageId) || other.messageId == messageId)&&(identical(other.chatId, chatId) || other.chatId == chatId)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.content, content) || other.content == content)&&(identical(other.messageType, messageType) || other.messageType == messageType)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChatMessageSendData&&(identical(other.messageId, messageId) || other.messageId == messageId)&&(identical(other.chatId, chatId) || other.chatId == chatId)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.senderPublicId, senderPublicId) || other.senderPublicId == senderPublicId)&&(identical(other.content, content) || other.content == content)&&(identical(other.messageType, messageType) || other.messageType == messageType)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,messageId,chatId,senderId,content,messageType,createdAt);
+    return Object.hash(runtimeType,messageId,chatId,senderId,senderPublicId,content,messageType,createdAt);
 }
 
 @override
 String toString() {
-    return 'ChatMessageSendData(messageId: $messageId, chatId: $chatId, senderId: $senderId, content: $content, messageType: $messageType, createdAt: $createdAt)';
+    return 'ChatMessageSendData(messageId: $messageId, chatId: $chatId, senderId: $senderId, senderPublicId: $senderPublicId, content: $content, messageType: $messageType, createdAt: $createdAt)';
 }
 
 
@@ -1423,7 +1428,7 @@ abstract mixin class _$ChatMessageSendDataCopyWith<$Res> implements $ChatMessage
   factory _$ChatMessageSendDataCopyWith(_ChatMessageSendData value, $Res Function(_ChatMessageSendData) _then) = __$ChatMessageSendDataCopyWithImpl;
 @override @useResult
 $Res call({
- int messageId, int chatId, int senderId, String content,@JsonKey(unknownEnumValue: ChatMessageType.unknown) ChatMessageType messageType, DateTime createdAt
+ int messageId, int chatId, int senderId, String? senderPublicId, String content,@JsonKey(unknownEnumValue: ChatMessageType.unknown) ChatMessageType messageType, DateTime createdAt
 });
 
 
@@ -1440,12 +1445,13 @@ class __$ChatMessageSendDataCopyWithImpl<$Res>
 
 /// Create a copy of ChatMessageSendData
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? messageId = null,Object? chatId = null,Object? senderId = null,Object? content = null,Object? messageType = null,Object? createdAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? messageId = null,Object? chatId = null,Object? senderId = null,Object? senderPublicId = freezed,Object? content = null,Object? messageType = null,Object? createdAt = null,}) {
   return _then(_ChatMessageSendData(
 messageId: null == messageId ? _self.messageId : messageId // ignore: cast_nullable_to_non_nullable
 as int,chatId: null == chatId ? _self.chatId : chatId // ignore: cast_nullable_to_non_nullable
 as int,senderId: null == senderId ? _self.senderId : senderId // ignore: cast_nullable_to_non_nullable
-as int,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
+as int,senderPublicId: freezed == senderPublicId ? _self.senderPublicId : senderPublicId // ignore: cast_nullable_to_non_nullable
+as String?,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
 as String,messageType: null == messageType ? _self.messageType : messageType // ignore: cast_nullable_to_non_nullable
 as ChatMessageType,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,

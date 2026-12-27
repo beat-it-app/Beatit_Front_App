@@ -901,11 +901,7 @@ class _PollListItem extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.x4),
           Text(
-            _formatPollCloseText(
-              closeAt: item.closeAt,
-              isActive: isActive,
-              isUrgent: isUrgent,
-            ),
+            '${_formatPollCloseText(closeAt: item.closeAt, isActive: isActive, isUrgent: isUrgent)} · ${item.writerName}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: FontStyles.reg12.copyWith(

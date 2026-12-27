@@ -28,6 +28,7 @@ class ChatMessageItem extends StatelessWidget {
     this.imageGroup = const <ChatMessage>[],
     this.onGroupedImagePressed,
     this.onReport,
+    this.onProfileTap,
   });
 
   final ChatMessage message;
@@ -42,6 +43,9 @@ class ChatMessageItem extends StatelessWidget {
 
   /// 상대방의 메시지를 길게 눌러 신고할 때 호출한다.
   final ValueChanged<ChatMessage>? onReport;
+
+  /// 상대방의 프로필 사진을 눌렀을 때 호출한다.
+  final ValueChanged<ChatMessage>? onProfileTap;
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +75,7 @@ class ChatMessageItem extends StatelessWidget {
       imageGroup: imageGroup,
       onGroupedImagePressed: onGroupedImagePressed,
       onReport: onReport,
+      onProfileTap: onProfileTap,
     );
   }
 }
@@ -86,6 +91,7 @@ class _ReceivedMessage extends StatelessWidget {
     required this.imageGroup,
     required this.onGroupedImagePressed,
     required this.onReport,
+    required this.onProfileTap,
   });
 
   final ChatMessage message;
@@ -97,6 +103,7 @@ class _ReceivedMessage extends StatelessWidget {
   final List<ChatMessage> imageGroup;
   final ValueChanged<ChatMessage>? onGroupedImagePressed;
   final ValueChanged<ChatMessage>? onReport;
+  final ValueChanged<ChatMessage>? onProfileTap;
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +113,20 @@ class _ReceivedMessage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (showProfile)
-            _ChatProfileImage(imageUrl: message.profileImageUrl, size: 36)
+            Semantics(
+              container: true,
+              button: true,
+              label: '${message.senderName} 프로필',
+              child: GestureDetector(
+                onTap: onProfileTap == null
+                    ? null
+                    : () => onProfileTap!(message),
+                child: _ChatProfileImage(
+                  imageUrl: message.profileImageUrl,
+                  size: 36,
+                ),
+              ),
+            )
           else
             const SizedBox(width: 36),
           const SizedBox(width: AppSpacing.x8),

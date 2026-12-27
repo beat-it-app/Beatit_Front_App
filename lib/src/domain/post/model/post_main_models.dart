@@ -107,6 +107,7 @@ abstract class PollListItem with _$PollListItem {
     required int pollCount,
     @JsonKey(name: 'isVoted')
     required bool isVoted,
+    @Default('알 수 없음') String writerName,
   }) = _PollListItem;
 
   factory PollListItem.fromJson(Map<String, dynamic> json) =>

@@ -35,6 +35,7 @@ abstract class DateSchedule with _$DateSchedule {
     required DateTime startsAt,
     required DateTime endsAt,
     int? locationId,
+    @Default('알 수 없음') String writerName,
   }) = _DateSchedule;
 
   factory DateSchedule.fromJson(Map<String, dynamic> json) =>
