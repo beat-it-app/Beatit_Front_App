@@ -7,14 +7,19 @@ import 'package:beatit_front_app/src/core/widgets/buttons/app_button.dart';
 import 'package:beatit_front_app/src/core/widgets/dropdowns/app_dropdown_list.dart';
 import 'package:beatit_front_app/src/core/widgets/popups/app_popup.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../network/block_api.dart';
+
 /// 멤버를 눌렀을 때 공통으로 사용하는 프로필 바텀시트.
-class AppProfileBottomSheet extends StatelessWidget {
+class AppProfileBottomSheet extends ConsumerStatefulWidget {
   const AppProfileBottomSheet({
     super.key,
     required this.name,
     required this.isBlocked,
+    this.isMe = false,
+    this.userPublicId,
     this.profileImageUrl,
     this.roleLabel,
     this.position,
@@ -27,6 +32,8 @@ class AppProfileBottomSheet extends StatelessWidget {
 
   final String name;
   final bool isBlocked;
+  final bool isMe;
+  final String? userPublicId;
   final String? profileImageUrl;
   final String? roleLabel;
   final String? position;
@@ -36,6 +43,8 @@ class AppProfileBottomSheet extends StatelessWidget {
     BuildContext context, {
     required String name,
     required bool isBlocked,
+    bool isMe = false,
+    String? userPublicId,
     String? profileImageUrl,
     String? roleLabel,
     String? position,
@@ -52,6 +61,8 @@ class AppProfileBottomSheet extends StatelessWidget {
       builder: (_) => AppProfileBottomSheet(
         name: name,
         isBlocked: isBlocked,
+        isMe: isMe,
+        userPublicId: userPublicId,
         profileImageUrl: profileImageUrl,
         roleLabel: roleLabel,
         position: position,
@@ -59,7 +70,17 @@ class AppProfileBottomSheet extends StatelessWidget {
     );
   }
 
+  @override
+  ConsumerState<AppProfileBottomSheet> createState() =>
+      _AppProfileBottomSheetState();
+}
+
+class _AppProfileBottomSheetState extends ConsumerState<AppProfileBottomSheet> {
+  bool _isSubmitting = false;
+
   Future<void> _confirmBlock(BuildContext context) async {
+    if (_isSubmitting) return;
+
     final confirmed = await AppPopup.show(
       context,
       title: '사용자를 차단하시겠습니까?',
@@ -69,13 +90,72 @@ class AppProfileBottomSheet extends StatelessWidget {
       confirmText: '차단',
       cancelText: '취소',
     );
-    if (confirmed == true && context.mounted) Navigator.of(context).pop(true);
+    if (confirmed != true || !mounted) return;
+
+    final targetId = widget.userPublicId?.trim() ?? '';
+    if (targetId.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('차단할 사용자 정보가 없습니다.')));
+      return;
+    }
+
+    setState(() => _isSubmitting = true);
+    try {
+      final message = await ref.read(blockApiProvider).blockUser(targetId);
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      Navigator.of(context).pop(true);
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+    } on BlockApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
+  }
+
+  Future<void> _unblock(BuildContext context) async {
+    if (_isSubmitting) return;
+
+    final targetId = widget.userPublicId?.trim() ?? '';
+    if (targetId.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('차단을 해제할 사용자 정보가 없습니다.')));
+      return;
+    }
+
+    setState(() => _isSubmitting = true);
+    try {
+      final message = await ref.read(blockApiProvider).unblockUser(targetId);
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      Navigator.of(context).pop(false);
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+    } on BlockApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canShowBlockMenu =
+        !widget.isMe &&
+        (widget.isBlocked || (widget.userPublicId?.trim().isNotEmpty == true));
 
     return Container(
       width: double.infinity,
@@ -96,42 +176,52 @@ class AppProfileBottomSheet extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: AppDropdownList(
-                anchorWidth: _menuButtonSize,
-                alignment: AppDropdownAlignment.right,
-                alignmentOffset: const Offset(0, 40),
-                items: [
-                  if (isBlocked)
-                    AppDropdownItem(
-                      label: '차단 해제',
-                      onPressed: () => Navigator.of(context).pop(false),
-                    )
-                  else
-                    AppDropdownItem(
-                      label: '차단하기',
-                      onPressed: () => _confirmBlock(context),
-                    ),
-                ],
-                triggerBuilder: (context, controller) => Semantics(
-                  button: true,
-                  label: '더보기 메뉴',
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => controller.isOpen
-                        ? controller.close()
-                        : controller.open(),
-                    child: SizedBox.square(
-                      dimension: _menuButtonSize,
-                      child: Center(
-                        child: SvgPicture.asset(
-                          'assets/icons/appbar/menu.svg',
-                          width: 20,
-                          height: 20,
-                          colorFilter: ColorFilter.mode(
-                            context.grays.black,
-                            BlendMode.srcIn,
+            if (canShowBlockMenu)
+              Align(
+                alignment: Alignment.centerRight,
+                child: AppDropdownList(
+                  anchorWidth: AppProfileBottomSheet._menuButtonSize,
+                  alignment: AppDropdownAlignment.right,
+                  alignmentOffset: const Offset(0, 40),
+                  items: [
+                    if (widget.isBlocked)
+                      AppDropdownItem(
+                        label: _isSubmitting ? '해제 중...' : '차단 해제',
+                        onPressed: () {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted) _unblock(context);
+                          });
+                        },
+                      )
+                    else
+                      AppDropdownItem(
+                        label: _isSubmitting ? '차단 중...' : '차단하기',
+                        onPressed: () {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted) _confirmBlock(context);
+                          });
+                        },
+                      ),
+                  ],
+                  triggerBuilder: (context, controller) => Semantics(
+                    button: true,
+                    label: '더보기 메뉴',
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => controller.isOpen
+                          ? controller.close()
+                          : controller.open(),
+                      child: SizedBox.square(
+                        dimension: AppProfileBottomSheet._menuButtonSize,
+                        child: Center(
+                          child: SvgPicture.asset(
+                            'assets/icons/appbar/menu.svg',
+                            width: 20,
+                            height: 20,
+                            colorFilter: ColorFilter.mode(
+                              context.grays.black,
+                              BlendMode.srcIn,
+                            ),
                           ),
                         ),
                       ),
@@ -139,28 +229,27 @@ class AppProfileBottomSheet extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
             ClipOval(child: _buildProfileImage()),
             const SizedBox(height: AppSpacing.x16),
             Text(
-              name,
+              widget.name,
               textAlign: TextAlign.center,
               style: FontStyles.bold22.copyWith(color: colors.onSurface),
             ),
-            if (roleLabel != null || position != null) ...[
+            if (widget.roleLabel != null || widget.position != null) ...[
               const SizedBox(height: AppSpacing.x10),
               Wrap(
                 spacing: AppSpacing.x4,
                 runSpacing: AppSpacing.x4,
                 children: [
-                  if (roleLabel != null)
+                  if (widget.roleLabel != null)
                     _ProfileTag(
-                      label: roleLabel!,
+                      label: widget.roleLabel!,
                       backgroundColor: context.grays.gray8,
                     ),
-                  if (position != null)
+                  if (widget.position != null)
                     _ProfileTag(
-                      label: position!,
+                      label: widget.position!,
                       backgroundColor: !isDark
                           ? context.brands.beatOrange6
                           : context.brands.beatOrangeNightContainer,
@@ -183,17 +272,17 @@ class AppProfileBottomSheet extends StatelessWidget {
 
   Widget _buildProfileImage() {
     final fallback = Image.asset(
-      _fallbackAsset,
-      width: _profileImageSize,
-      height: _profileImageSize,
+      AppProfileBottomSheet._fallbackAsset,
+      width: AppProfileBottomSheet._profileImageSize,
+      height: AppProfileBottomSheet._profileImageSize,
       fit: BoxFit.cover,
     );
-    if (profileImageUrl?.trim().isNotEmpty != true) return fallback;
+    if (widget.profileImageUrl?.trim().isNotEmpty != true) return fallback;
 
     return Image.network(
-      profileImageUrl!,
-      width: _profileImageSize,
-      height: _profileImageSize,
+      widget.profileImageUrl!,
+      width: AppProfileBottomSheet._profileImageSize,
+      height: AppProfileBottomSheet._profileImageSize,
       fit: BoxFit.cover,
       errorBuilder: (_, _, _) => fallback,
     );
