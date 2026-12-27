@@ -1,42 +1,91 @@
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
+import 'package:beatit_front_app/src/core/network/block_api.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/core/widgets/appbars/app_top_appbar.dart';
 import 'package:beatit_front_app/src/core/widgets/bottomsheets/app_profile_bottomsheet.dart';
 import 'package:beatit_front_app/src/domain/team/model/team_member_model.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class TeamBlockListPage extends StatefulWidget {
+class TeamBlockListPage extends ConsumerStatefulWidget {
   const TeamBlockListPage({
     super.key,
-    required this.members,
-    required this.onUnblocked,
+    this.members = const [],
+    this.onUnblocked,
   });
 
   final List<TeamMemberModel> members;
-  final ValueChanged<TeamMemberModel> onUnblocked;
+  final ValueChanged<TeamMemberModel>? onUnblocked;
 
   @override
-  State<TeamBlockListPage> createState() => _TeamBlockListPageState();
+  ConsumerState<TeamBlockListPage> createState() => _TeamBlockListPageState();
 }
 
-class _TeamBlockListPageState extends State<TeamBlockListPage> {
-  // TODO: 차단 목록 조회 API가 준비되면 서버 응답으로 교체
-  late final List<TeamMemberModel> _members = [...widget.members];
+class _TeamBlockListPageState extends ConsumerState<TeamBlockListPage> {
+  List<BlockedUserModel> _blockedUsers = const [];
+  bool _isLoading = true;
+  String? _errorMessage;
 
-  Future<void> _openProfile(TeamMemberModel member) async {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _fetchBlockedUsers();
+    });
+  }
+
+  Future<void> _fetchBlockedUsers() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final list = await ref.read(blockApiProvider).getBlockedUsers();
+      if (!mounted) return;
+      setState(() {
+        _blockedUsers = list;
+        _isLoading = false;
+      });
+    } on BlockApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = e.message;
+        _isLoading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = '차단 목록을 불러오지 못했습니다.';
+        _isLoading = false;
+      });
+    }
+  }
+
+  Future<void> _openProfile(BlockedUserModel user) async {
     final isBlocked = await AppProfileBottomSheet.show(
       context,
-      name: member.name,
+      name: user.name,
+      userPublicId: user.userPublicId,
       isBlocked: true,
-      profileImageUrl: member.profileImageUrl,
-      roleLabel: member.roleLabel,
-      position: member.displayPosition,
+      profileImageUrl: user.profileImageUrl,
     );
     if (isBlocked != false || !mounted) return;
 
-    setState(() => _members.remove(member));
-    widget.onUnblocked(member);
+    setState(() {
+      _blockedUsers = _blockedUsers
+          .where((item) => item.userPublicId != user.userPublicId)
+          .toList();
+    });
+
+    final matchedMember = widget.members.cast<TeamMemberModel?>().firstWhere(
+      (m) => m?.userPublicId == user.userPublicId,
+      orElse: () => null,
+    );
+    if (matchedMember != null) {
+      widget.onUnblocked?.call(matchedMember);
+    }
   }
 
   @override
@@ -60,28 +109,10 @@ class _TeamBlockListPageState extends State<TeamBlockListPage> {
               ),
               const SizedBox(height: AppSpacing.x20),
               Expanded(
-                child: _members.isEmpty
-                    ? Center(
-                        child: Text(
-                          '차단한 멤버가 없습니다.',
-                          style: FontStyles.med16.copyWith(
-                            color: context.grays.gray5,
-                          ),
-                        ),
-                      )
-                    : ListView.separated(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.x16),
-                        itemCount: _members.length,
-                        separatorBuilder: (_, _) =>
-                            const SizedBox(height: AppSpacing.x16),
-                        itemBuilder: (_, index) {
-                          final member = _members[index];
-                          return _BlockedMemberItem(
-                            member: member,
-                            onTap: () => _openProfile(member),
-                          );
-                        },
-                      ),
+                child: RefreshIndicator(
+                  onRefresh: _fetchBlockedUsers,
+                  child: _buildBody(context),
+                ),
               ),
             ],
           ),
@@ -89,22 +120,72 @@ class _TeamBlockListPageState extends State<TeamBlockListPage> {
       ),
     );
   }
+
+  Widget _buildBody(BuildContext context) {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_errorMessage != null) {
+      return ListView(
+        children: [
+          const SizedBox(height: 120),
+          Center(
+            child: Text(
+              _errorMessage!,
+              style: FontStyles.med16.copyWith(color: context.colors.error),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Center(
+            child: TextButton(
+              onPressed: _fetchBlockedUsers,
+              child: const Text('다시 시도'),
+            ),
+          ),
+        ],
+      );
+    }
+
+    if (_blockedUsers.isEmpty) {
+      return ListView(
+        children: [
+          const SizedBox(height: 120),
+          Center(
+            child: Text(
+              '차단한 멤버가 없습니다.',
+              style: FontStyles.med16.copyWith(color: context.grays.gray5),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return ListView.separated(
+      padding: const EdgeInsets.only(bottom: AppSpacing.x16),
+      itemCount: _blockedUsers.length,
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.x16),
+      itemBuilder: (_, index) {
+        final user = _blockedUsers[index];
+        return _BlockedUserItem(user: user, onTap: () => _openProfile(user));
+      },
+    );
+  }
 }
 
-class _BlockedMemberItem extends StatelessWidget {
-  const _BlockedMemberItem({required this.member, required this.onTap});
+class _BlockedUserItem extends StatelessWidget {
+  const _BlockedUserItem({required this.user, required this.onTap});
 
   static const double _profileImageSize = 56;
   static const String _fallbackAsset =
       'assets/images/team/team_view_profile.png';
 
-  final TeamMemberModel member;
+  final BlockedUserModel user;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final imageUrl = member.profileImageUrl;
-    final position = member.displayPosition;
+    final imageUrl = user.profileImageUrl;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -126,23 +207,11 @@ class _BlockedMemberItem extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.x16),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  member.name,
-                  style: FontStyles.semi20.copyWith(
-                    color: context.colors.onSurface,
-                  ),
-                ),
-                if (position != null)
-                  Text(
-                    position,
-                    style: FontStyles.reg16.copyWith(
-                      color: context.grays.gray5,
-                    ),
-                  ),
-              ],
+            child: Text(
+              user.name,
+              style: FontStyles.semi20.copyWith(
+                color: context.colors.onSurface,
+              ),
             ),
           ),
         ],

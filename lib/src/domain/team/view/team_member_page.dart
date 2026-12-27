@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:beatit_front_app/src/core/network/block_api.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
@@ -26,25 +27,26 @@ class TeamMemberPage extends ConsumerStatefulWidget {
 }
 
 class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
-  // 모드 구분: 'normal', 'manager', 'leader', 'position'
   String _currentMode = 'normal';
 
   final TextEditingController _searchController = TextEditingController();
   Timer? _debounce;
 
-  // 수정 모드 상태값
   final Map<String, bool> _tempManagerStates = {};
   String? _tempLeaderPublicId;
   final Map<int, TextEditingController> _tempPositionControllers = {};
 
-  // TODO: 차단 API가 준비되면 서버 상태로 교체 (현재는 이 화면에서만 유지)
+  final Set<String> _blockedUserIds = {};
   final Map<String, TeamMemberModel> _blockedMembers = {};
+
+  bool _isSaving = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(teamMemberProvider.notifier).fetchMembers();
+      _syncBlockedUsers();
     });
   }
 
@@ -52,10 +54,28 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
   void dispose() {
     _debounce?.cancel();
     _searchController.dispose();
-    for (var controller in _tempPositionControllers.values) {
+    for (final controller in _tempPositionControllers.values) {
       controller.dispose();
     }
     super.dispose();
+  }
+
+  Future<void> _syncBlockedUsers() async {
+    try {
+      final blocked = await ref.read(blockApiProvider).getBlockedUsers();
+      if (!mounted) return;
+      setState(() {
+        _blockedUserIds
+          ..clear()
+          ..addAll(
+            blocked
+                .map((u) => u.userPublicId.trim())
+                .where((id) => id.isNotEmpty),
+          );
+      });
+    } catch (_) {
+      // 목록 조회 실패 시 기존 로컬 상태 유지
+    }
   }
 
   void _onSearchChanged(String query) {
@@ -70,36 +90,50 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
     final isBlocked = await AppProfileBottomSheet.show(
       context,
       name: member.name,
-      isBlocked: _blockedMembers.containsKey(id),
+      userPublicId: id,
+      isBlocked: _blockedUserIds.contains(id),
       profileImageUrl: member.profileImageUrl,
       roleLabel: member.roleLabel,
       position: member.displayPosition,
     );
+    if (!mounted) return;
     if (isBlocked == true) {
-      _blockedMembers[id] = member;
+      setState(() {
+        _blockedUserIds.add(id);
+        _blockedMembers[id] = member;
+      });
     } else if (isBlocked == false) {
-      _blockedMembers.remove(id);
+      setState(() {
+        _blockedUserIds.remove(id);
+        _blockedMembers.remove(id);
+      });
     }
   }
 
-  void _openBlockList() {
-    Navigator.of(context).push(
+  Future<void> _openBlockList() async {
+    await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => TeamBlockListPage(
           members: _blockedMembers.values.toList(),
-          onUnblocked: (member) => _blockedMembers.remove(member.userPublicId),
+          onUnblocked: (member) {
+            setState(() {
+              _blockedUserIds.remove(member.userPublicId);
+              _blockedMembers.remove(member.userPublicId);
+            });
+          },
         ),
       ),
     );
+    if (!mounted) return;
+    await _syncBlockedUsers();
   }
 
-  // 대표/운영진 수정 모드 진입
   void _startEditing(String mode, List<TeamMemberModel> members) {
     setState(() {
       _currentMode = mode;
       if (mode == 'manager') {
         _tempManagerStates.clear();
-        for (var m in members) {
+        for (final m in members) {
           _tempManagerStates[m.userPublicId] = m.isManager;
         }
       } else if (mode == 'leader') {
@@ -112,27 +146,23 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
     });
   }
 
-  // 포지션 수정 모드 진입 (GET /teams/members/position 호출)
   Future<void> _startPositionEditing() async {
     setState(() => _currentMode = 'position');
     await ref.read(teamMemberProvider.notifier).fetchMemberPositions();
 
     final positionMembers = ref.read(teamMemberProvider).positionMembers;
-    for (var controller in _tempPositionControllers.values) {
+    for (final controller in _tempPositionControllers.values) {
       controller.dispose();
     }
     _tempPositionControllers.clear();
 
-    for (var m in positionMembers) {
+    for (final m in positionMembers) {
       _tempPositionControllers[m.userId] = TextEditingController(
         text: m.position ?? '',
       );
     }
-    setState(() {});
+    if (mounted) setState(() {});
   }
-
-  // FAB 버튼을 눌렀을 때 API 호출 처리
-  bool _isSaving = false;
 
   Future<void> _handleSave() async {
     if (_isSaving) return;
@@ -154,8 +184,8 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
         isSuccess = await notifier.assignLeader(_tempLeaderPublicId!);
       }
     } else if (_currentMode == 'manager') {
-      final Map<String, bool> changed = {};
-      for (var m in state.members) {
+      final changed = <String, bool>{};
+      for (final m in state.members) {
         final original = m.isManager;
         final temp = _tempManagerStates[m.userPublicId] ?? original;
         if (original != temp) {
@@ -167,16 +197,15 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
         isSuccess = await notifier.updateManagerRoles(changed);
       }
     } else if (_currentMode == 'position') {
-      final List<Map<String, dynamic>> positionPayload = [];
-      for (var m in state.positionMembers) {
+      final payload = state.positionMembers.map((m) {
         final text = _tempPositionControllers[m.userId]?.text.trim();
-        positionPayload.add({
+        return {
           'userId': m.userId,
           'position': (text == null || text.isEmpty) ? null : text,
-        });
-      }
+        };
+      }).toList();
 
-      isSuccess = await notifier.updatePositions(positionPayload);
+      isSuccess = await notifier.updatePositions(payload);
     }
 
     if (!mounted) return;
@@ -197,7 +226,6 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
         return;
       }
     } else {
-      // 수정 후 즉시 최신 멤버 목록 및 myRole 재동기화
       await notifier.fetchMembers();
       if (!mounted) return;
       setState(() {
@@ -206,7 +234,6 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
     }
   }
 
-  // 대표 변경 팝업
   Future<void> _showLeaderPopup({
     required List<TeamMemberModel> members,
     required VoidCallback onConfirm,
@@ -341,13 +368,11 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
     final members = state.members;
     final positionMembers = state.positionMembers;
 
-    // 권한 계산
     final String myRole = (state.myRole ?? '').trim().toUpperCase();
     final bool isLeader = myRole == 'LEADER';
     final bool isManager = myRole == 'MANAGER';
 
-    // 권한별 드롭다운 메뉴 리스트 구성
-    final List<AppDropdownItem> menuItems = [];
+    final menuItems = <AppDropdownItem>[];
 
     if (isLeader || isManager) {
       menuItems.add(
@@ -396,7 +421,6 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
 
     menuItems.add(AppDropdownItem(label: '차단 목록', onPressed: _openBlockList));
 
-    // 수정 모드 중이 아닐 때만 더보기 메뉴 노출
     final bool showMoreMenu = _currentMode == 'normal';
 
     return Scaffold(
@@ -429,8 +453,6 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
                 style: FontStyles.bold34.copyWith(color: colors.onSurface),
               ),
               const SizedBox(height: AppSpacing.x16),
-
-              // 포지션 수정 모드가 아닐 때만 검색창 노출
               if (_currentMode != 'position') ...[
                 Container(
                   height: 44,
@@ -477,8 +499,6 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
                 ),
                 const SizedBox(height: AppSpacing.x20),
               ],
-
-              // 멤버 리스트 (모드에 따라 분기)
               Expanded(
                 child:
                     state.isLoading &&
@@ -529,7 +549,6 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
     );
   }
 
-  // 1. 일반 / 대표 수정 / 운영진 수정 목록 렌더링
   Widget _buildStandardListView(
     List<TeamMemberModel> members,
     ColorScheme colors,
@@ -557,7 +576,6 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
         final isLeader = member.isLeader;
         final isManager = member.isManager;
         final rawPosition = member.position?.trim();
-        // 포지션 존재 여부 체크
         final bool hasPosition =
             rawPosition != null &&
             rawPosition.isNotEmpty &&
@@ -592,7 +610,7 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
             );
           }
         } else if (_currentMode == 'leader') {
-          final isTempLeader = (_tempLeaderPublicId == id);
+          final isTempLeader = _tempLeaderPublicId == id;
 
           if (isTempLeader) {
             rightWidget = OutlinedButton(
@@ -742,7 +760,6 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
                 child: _buildProfileImage(member.profileImageUrl, size: 56),
               ),
               const SizedBox(width: 16),
-              // 포지션이 있을 때는 Column, 없을 때는 이름 단독으로 가운데 정렬
               Expanded(
                 child: hasPosition
                     ? Column(
@@ -757,7 +774,7 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            rawPosition!,
+                            rawPosition,
                             style: FontStyles.reg16.copyWith(
                               color: context.grays.gray5,
                             ),
@@ -782,7 +799,6 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
     );
   }
 
-  // 2. 포지션 수정 모드 전용 리스트 렌더링
   Widget _buildPositionListView(
     List<TeamMemberPositionModel> positionMembers,
     ColorScheme colors,
