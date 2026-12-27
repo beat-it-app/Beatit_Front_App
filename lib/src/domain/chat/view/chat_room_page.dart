@@ -33,6 +33,8 @@ import 'package:beatit_front_app/src/domain/cloud/view/cloud_other_file_preview.
 import 'package:beatit_front_app/src/domain/cloud/view/cloud_video_preview.dart';
 import 'package:beatit_front_app/src/domain/etc/model/team_member_search_result.dart';
 import 'package:beatit_front_app/src/domain/etc/view/picture_preview_page.dart';
+import 'package:beatit_front_app/src/domain/report/model/report_target_type.dart';
+import 'package:beatit_front_app/src/domain/report/util/report_navigation.dart';
 
 class RoomChatPage extends ConsumerStatefulWidget {
   const RoomChatPage({
@@ -924,6 +926,7 @@ class _RoomChatPageState extends ConsumerState<RoomChatPage> {
           onImageBatchPressed: (message, batch) =>
               _openImagePreview(message, selectedBatch: batch),
           onAttachmentPressed: _openAttachmentPreview,
+          onReport: _reportMessage,
           onRetryPending: (localId) {
             ref.read(chatRoomProvider.notifier).retryAttachment(localId);
           },
@@ -935,6 +938,16 @@ class _RoomChatPageState extends ConsumerState<RoomChatPage> {
         ),
       ),
     );
+  }
+
+  Future<void> _reportMessage(ChatMessage message) async {
+    final shouldRefresh = await openReportPage(
+      context: context,
+      ref: ref,
+      targetType: ReportTargetType.chatMessage,
+      targetId: message.messageId,
+    );
+    if (shouldRefresh && mounted) _retryCurrentRoom(ref.read(chatRoomProvider));
   }
 
   void _retryCurrentRoom(ChatRoomState state) {
@@ -1164,6 +1177,7 @@ class _ChatMessageList extends StatelessWidget {
     required this.onImagePressed,
     required this.onImageBatchPressed,
     required this.onAttachmentPressed,
+    required this.onReport,
     required this.onRetryPending,
     required this.onDeletePending,
   });
@@ -1181,6 +1195,7 @@ class _ChatMessageList extends StatelessWidget {
   final ValueChanged<ChatMessage> onImagePressed;
   final void Function(ChatMessage, List<ChatMessage>) onImageBatchPressed;
   final ValueChanged<ChatMessage> onAttachmentPressed;
+  final ValueChanged<ChatMessage> onReport;
   final ValueChanged<String> onRetryPending;
   final ValueChanged<String> onDeletePending;
 
@@ -1348,6 +1363,7 @@ class _ChatMessageList extends StatelessWidget {
                         message.messageType != ChatMessageType.system
                     ? () => onAttachmentPressed(message)
                     : null,
+                onReport: onReport,
               ),
               // 읽음 위치가 바뀌면 페이드 없이 즉시 표시합니다.
               if (participantCount > 2 && readersHere.isNotEmpty)

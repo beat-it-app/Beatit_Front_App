@@ -27,6 +27,7 @@ class ChatMessageItem extends StatelessWidget {
     this.showRead = false,
     this.imageGroup = const <ChatMessage>[],
     this.onGroupedImagePressed,
+    this.onReport,
   });
 
   final ChatMessage message;
@@ -38,6 +39,9 @@ class ChatMessageItem extends StatelessWidget {
   final bool showRead;
   final List<ChatMessage> imageGroup;
   final ValueChanged<ChatMessage>? onGroupedImagePressed;
+
+  /// 상대방의 메시지를 길게 눌러 신고할 때 호출한다.
+  final ValueChanged<ChatMessage>? onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +70,7 @@ class ChatMessageItem extends StatelessWidget {
       showTime: showTime,
       imageGroup: imageGroup,
       onGroupedImagePressed: onGroupedImagePressed,
+      onReport: onReport,
     );
   }
 }
@@ -80,6 +85,7 @@ class _ReceivedMessage extends StatelessWidget {
     required this.showTime,
     required this.imageGroup,
     required this.onGroupedImagePressed,
+    required this.onReport,
   });
 
   final ChatMessage message;
@@ -90,6 +96,7 @@ class _ReceivedMessage extends StatelessWidget {
   final bool showTime;
   final List<ChatMessage> imageGroup;
   final ValueChanged<ChatMessage>? onGroupedImagePressed;
+  final ValueChanged<ChatMessage>? onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -127,6 +134,7 @@ class _ReceivedMessage extends StatelessWidget {
                         onGroupedImagePressed: onGroupedImagePressed,
                         onImagePressed: onImagePressed,
                         onAttachmentPressed: onAttachmentPressed,
+                        onReport: onReport,
                       ),
                     ),
                     if (showTime) ...[
@@ -213,6 +221,7 @@ class _MessageContent extends StatelessWidget {
     required this.onGroupedImagePressed,
     required this.onImagePressed,
     required this.onAttachmentPressed,
+    this.onReport,
   });
 
   final ChatMessage message;
@@ -221,6 +230,10 @@ class _MessageContent extends StatelessWidget {
   final ValueChanged<ChatMessage>? onGroupedImagePressed;
   final VoidCallback? onImagePressed;
   final VoidCallback? onAttachmentPressed;
+  final ValueChanged<ChatMessage>? onReport;
+
+  VoidCallback? get _reportMessage =>
+      onReport == null ? null : () => onReport!(message);
 
   @override
   Widget build(BuildContext context) {
@@ -237,24 +250,32 @@ class _MessageContent extends StatelessWidget {
           return _ChatImageGrid(
             messages: imageGroup,
             onPressed: onGroupedImagePressed,
+            onReport: onReport,
           );
         }
         if (kind == ChatAttachmentKind.image) {
-          return ChatImageMessage(
-            imageUrl: message.content,
-            onTap: onImagePressed,
+          return _MessageMenuOnLongPress(
+            onReport: _reportMessage,
+            child: ChatImageMessage(
+              imageUrl: message.content,
+              onTap: onImagePressed,
+            ),
           );
         }
-        return ChatAttachmentMessageCard(
-          message: message,
-          onTap: onAttachmentPressed,
+        return _MessageMenuOnLongPress(
+          onReport: _reportMessage,
+          child: ChatAttachmentMessageCard(
+            message: message,
+            onTap: onAttachmentPressed,
+          ),
         );
       case ChatMessageType.text:
       case ChatMessageType.unknown:
         final uri = _wholeMessageUri(message.content);
         if (uri == null) {
-          return _CopyOnLongPress(
-            content: message.content,
+          return _MessageMenuOnLongPress(
+            copyContent: message.content,
+            onReport: _reportMessage,
             child: _isEmojiOnly(message.content)
                 ? Text(
                     message.content.trim(),
@@ -269,8 +290,9 @@ class _MessageContent extends StatelessWidget {
               : CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            _CopyOnLongPress(
-              content: message.content,
+            _MessageMenuOnLongPress(
+              copyContent: message.content,
+              onReport: _reportMessage,
               child: _MessageBubble(content: message.content, isMine: isMine),
             ),
             const SizedBox(height: AppSpacing.x8),
@@ -309,26 +331,44 @@ class _MessageContent extends StatelessWidget {
   }
 }
 
-/// 메시지를 길게 누르면 '복사하기' 드롭다운을 보여 줍니다.
-class _CopyOnLongPress extends StatelessWidget {
-  const _CopyOnLongPress({required this.content, required this.child});
+/// 메시지를 길게 누르면 복사하기, 신고하기 중 사용할 수 있는 항목을 보여 줍니다.
+class _MessageMenuOnLongPress extends StatelessWidget {
+  const _MessageMenuOnLongPress({
+    required this.child,
+    this.copyContent,
+    this.onReport,
+  });
 
-  final String content;
   final Widget child;
+  final String? copyContent;
+  final VoidCallback? onReport;
 
   @override
   Widget build(BuildContext context) {
+    final content = copyContent;
+    final report = onReport;
+    if (content == null && report == null) return child;
+
     return AppDropdownList(
       width: 152,
       showPressedCheck: false,
       alignmentOffset: const Offset(0, 42),
       items: [
-        AppDropdownItem(
-          label: '복사하기',
-          svgLink: 'assets/icons/chat/copy.svg',
-          svgAtEnd: true,
-          onPressed: () => Clipboard.setData(ClipboardData(text: content)),
-        ),
+        if (content != null)
+          AppDropdownItem(
+            label: '복사하기',
+            svgLink: 'assets/icons/chat/copy.svg',
+            svgAtEnd: true,
+            onPressed: () => Clipboard.setData(ClipboardData(text: content)),
+          ),
+        if (report != null)
+          AppDropdownItem(
+            label: '신고하기',
+            svgLink: 'assets/icons/core/report.svg',
+            svgAtEnd: true,
+            svgSize: 20,
+            onPressed: report,
+          ),
       ],
       triggerBuilder: (context, controller) => GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -431,21 +471,30 @@ class _ChatProfileImage extends StatelessWidget {
 
 /// 연속 전송된 사진만 묶어 보여 주는 기존 메시지 위젯의 확장입니다.
 class _ChatImageGrid extends StatelessWidget {
-  const _ChatImageGrid({required this.messages, required this.onPressed});
+  const _ChatImageGrid({
+    required this.messages,
+    required this.onPressed,
+    this.onReport,
+  });
+
   final List<ChatMessage> messages;
   final ValueChanged<ChatMessage>? onPressed;
+  final ValueChanged<ChatMessage>? onReport;
 
   @override
   Widget build(BuildContext context) {
     return ChatImageCollage(
       itemCount: messages.length,
-      itemBuilder: (context, index) => InkWell(
-        onTap: () => onPressed?.call(messages[index]),
-        child: Image.network(
-          messages[index].content,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) =>
-              Icon(Icons.broken_image_outlined, color: context.grays.gray5),
+      itemBuilder: (context, index) => _MessageMenuOnLongPress(
+        onReport: onReport == null ? null : () => onReport!(messages[index]),
+        child: InkWell(
+          onTap: () => onPressed?.call(messages[index]),
+          child: Image.network(
+            messages[index].content,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) =>
+                Icon(Icons.broken_image_outlined, color: context.grays.gray5),
+          ),
         ),
       ),
     );

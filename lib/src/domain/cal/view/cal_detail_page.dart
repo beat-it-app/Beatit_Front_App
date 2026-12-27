@@ -23,6 +23,8 @@ import 'package:beatit_front_app/src/domain/etc/provider/member_selection_provid
 import 'package:beatit_front_app/src/domain/etc/model/team_member_search_result.dart';
 import 'package:beatit_front_app/src/domain/etc/view/location_map_preview_page.dart';
 import 'package:beatit_front_app/src/domain/etc/widget/kakao_static_map_widget.dart';
+import 'package:beatit_front_app/src/domain/report/model/report_target_type.dart';
+import 'package:beatit_front_app/src/domain/report/util/report_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -64,6 +66,16 @@ class _CalDetailPageState extends ConsumerState<CalDetailPage> {
       _didChange = true;
     });
     ref.invalidate(calDetailProvider(widget.scheduleId));
+  }
+
+  Future<void> _reportSchedule() async {
+    final shouldRefresh = await openReportPage(
+      context: context,
+      ref: ref,
+      targetType: ReportTargetType.schedule,
+      targetId: widget.scheduleId,
+    );
+    if (shouldRefresh && mounted) Navigator.of(context).pop(true);
   }
 
   Future<void> _deleteSchedule() async {
@@ -108,8 +120,9 @@ class _CalDetailPageState extends ConsumerState<CalDetailPage> {
         ref.watch(authProvider).asData?.value?.userId ??
         ref.watch(myPageProvider).data?.userId;
     final schedule = detailAsync.asData?.value;
-    final isOwner = currentUserId != null && schedule?.userId == currentUserId;
-    final moreMenuItems = isOwner && schedule != null
+    final moreMenuItems = currentUserId == null || schedule == null
+        ? const <AppDropdownItem>[]
+        : schedule.userId == currentUserId
         ? <AppDropdownItem>[
             AppDropdownItem(
               label: '일정 수정하기',
@@ -117,12 +130,20 @@ class _CalDetailPageState extends ConsumerState<CalDetailPage> {
             ),
             AppDropdownItem(label: '일정 삭제하기', onPressed: _deleteSchedule),
           ]
-        : const <AppDropdownItem>[];
+        : <AppDropdownItem>[
+            AppDropdownItem(
+              label: '신고하기',
+              svgLink: 'assets/icons/core/report.svg',
+              svgAtEnd: true,
+              svgSize: 20,
+              onPressed: _reportSchedule,
+            ),
+          ];
 
     return WillPopScope(
       onWillPop: _handleSystemBack,
       child: Scaffold(
-        appBar: isOwner
+        appBar: moreMenuItems.isNotEmpty
             ? AppTopAppBar.backMore(
                 onBackPressed: _handleBack,
                 moreMenuOffset: const Offset(-16, 56),

@@ -25,7 +25,7 @@ class PostCommentList extends StatelessWidget {
   final ValueChanged<PostComment> onReply;
   final Future<void> Function(int commentId) onDelete;
 
-  /// 지정한 화면에서만 댓글을 밀었을 때 신고 버튼을 표시한다.
+  /// 지정하면 다른 사람의 댓글을 밀었을 때 신고 버튼을 표시한다.
   final ValueChanged<PostComment>? onReport;
 
   void _replyKeepingParentVisible(
@@ -72,7 +72,9 @@ class PostCommentList extends StatelessWidget {
                       _replyKeepingParentVisible(parentContext, comment),
                   replyToName: null,
                   onDelete: () => onDelete(comment.commentId),
-                  onReport: onReport == null ? null : () => onReport!(comment),
+                  onReport: onReport == null || comment.isMine
+                      ? null
+                      : () => onReport!(comment),
                 ),
                 for (final reply in comment.replies)
                   Padding(
@@ -89,7 +91,7 @@ class PostCommentList extends StatelessWidget {
                       // 서버가 대댓글을 최상위 댓글 아래에 평탄화합니다.
                       replyToName: comment.writerName,
                       onDelete: () => onDelete(reply.commentId),
-                      onReport: onReport == null
+                      onReport: onReport == null || reply.isMine
                           ? null
                           : () => onReport!(reply),
                     ),
