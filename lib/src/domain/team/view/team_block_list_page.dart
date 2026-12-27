@@ -4,6 +4,7 @@ import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/core/widgets/appbars/app_top_appbar.dart';
 import 'package:beatit_front_app/src/core/widgets/bottomsheets/app_profile_bottomsheet.dart';
+import 'package:beatit_front_app/src/domain/etc/view/picture_preview_page.dart';
 import 'package:beatit_front_app/src/domain/team/model/team_member_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -69,6 +70,8 @@ class _TeamBlockListPageState extends ConsumerState<TeamBlockListPage> {
       name: user.name,
       userPublicId: user.userPublicId,
       isBlocked: true,
+      onViewProfile: (source) =>
+          PicturePreviewPage.openProfile(context, source),
       profileImageUrl: user.profileImageUrl,
     );
     if (isBlocked != false || !mounted) return;

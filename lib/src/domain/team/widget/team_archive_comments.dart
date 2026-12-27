@@ -21,7 +21,6 @@ class TeamArchiveCommentList extends StatelessWidget {
     required this.onReply,
     required this.onDelete,
     this.onReport,
-    this.onProfileTap,
   });
 
   final List<TeamArchiveCommentModel> comments;
@@ -29,7 +28,6 @@ class TeamArchiveCommentList extends StatelessWidget {
   final ValueChanged<TeamArchiveCommentModel> onReply;
   final Future<void> Function(int commentId) onDelete;
   final ValueChanged<TeamArchiveCommentModel>? onReport;
-  final ValueChanged<TeamArchiveCommentModel>? onProfileTap;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +43,9 @@ class TeamArchiveCommentList extends StatelessWidget {
             comment: comment,
             canDelete: canModerate || comment.isMine,
             onReply: () => onReply(comment),
-            onReport: onReport == null ? null : () => onReport!(comment),
+            onReport: onReport == null || comment.isMine
+                ? null
+                : () => onReport!(comment),
             replyToName: null,
             onDelete: () => onDelete(comment.commentId),
           ),
@@ -60,7 +60,9 @@ class TeamArchiveCommentList extends StatelessWidget {
                 comment: reply,
                 canDelete: canModerate || reply.isMine,
                 onReply: () => onReply(reply),
-                onReport: onReport == null ? null : () => onReport!(reply),
+                onReport: onReport == null || reply.isMine
+                    ? null
+                    : () => onReport!(reply),
                 replyToName: comment.writerName,
                 onDelete: () => onDelete(reply.commentId),
               ),
@@ -187,42 +189,73 @@ class _ArchiveSwipeCommentState extends State<_ArchiveSwipeComment> {
               ),
               color: colors.surface,
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.x4),
-              child: Column(
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    comment.writerName,
-                    style: FontStyles.semi14.copyWith(color: colors.onSurface),
-                  ),
-                  Text(
-                    _formatDate(comment.createdAt),
-                    style: FontStyles.reg12.copyWith(
-                      color: context.grays.gray4,
+                  SizedBox(
+                    width: 36,
+                    height: 36,
+                    child: ClipOval(
+                      child: comment.profileImageUrl?.trim().isNotEmpty == true
+                          ? Image.network(
+                              comment.profileImageUrl!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Image.asset(
+                                  'assets/images/auth/profile_orange.png',
+                                  fit: BoxFit.cover,
+                                );
+                              },
+                            )
+                          : Image.asset(
+                              'assets/images/auth/profile_orange.png',
+                              fit: BoxFit.cover,
+                            ),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.x8),
-                  Text.rich(
-                    _commentContent(
-                      context,
-                      comment.content,
-                      comment.mentionedUsers,
-                      widget.replyToName,
-                    ),
-                    softWrap: true,
-                  ),
-                  const SizedBox(height: AppSpacing.x4),
-                  TextButton(
-                    onPressed: widget.onReply,
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      minimumSize: Size.zero,
-                    ),
-                    child: Text(
-                      '답글',
-                      style: FontStyles.med12.copyWith(
-                        color: context.grays.gray4,
-                      ),
+                  const SizedBox(width: AppSpacing.x8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          comment.writerName,
+                          style: FontStyles.semi14.copyWith(
+                            color: colors.onSurface,
+                          ),
+                        ),
+                        Text(
+                          _formatDate(comment.createdAt),
+                          style: FontStyles.reg12.copyWith(
+                            color: context.grays.gray4,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.x8),
+                        Text.rich(
+                          _commentContent(
+                            context,
+                            comment.content,
+                            comment.mentionedUsers,
+                            widget.replyToName,
+                          ),
+                          softWrap: true,
+                        ),
+                        const SizedBox(height: AppSpacing.x4),
+                        TextButton(
+                          onPressed: widget.onReply,
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            minimumSize: Size.zero,
+                          ),
+                          child: Text(
+                            '답글',
+                            style: FontStyles.med12.copyWith(
+                              color: context.grays.gray4,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],

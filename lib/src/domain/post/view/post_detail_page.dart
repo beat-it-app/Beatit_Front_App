@@ -7,13 +7,14 @@ import 'package:beatit_front_app/src/core/utils/should_show_updated_at.dart';
 import 'package:beatit_front_app/src/core/widgets/appbars/app_top_appbar.dart';
 import 'package:beatit_front_app/src/core/widgets/dropdowns/app_dropdown_list.dart';
 import 'package:beatit_front_app/src/core/widgets/popups/app_popup.dart';
-import 'package:beatit_front_app/src/core/widgets/report/app_report_page.dart';
 import 'package:beatit_front_app/src/domain/etc/view/picture_preview_page.dart';
 import 'package:beatit_front_app/src/domain/post/view/post_create_page.dart';
 import 'package:beatit_front_app/src/domain/post/widget/post_comments.dart';
 import 'package:beatit_front_app/src/domain/post/model/post_detail_models.dart';
 import 'package:beatit_front_app/src/domain/post/provider/post_api_provider.dart';
 import 'package:beatit_front_app/src/domain/post/post_date_time.dart';
+import 'package:beatit_front_app/src/domain/report/model/report_target_type.dart';
+import 'package:beatit_front_app/src/domain/report/util/report_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -168,10 +169,24 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
     }
   }
 
-  void _openReportPage() {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => const AppReportPage()));
+  Future<void> _reportPost() async {
+    final shouldRefresh = await openReportPage(
+      context: context,
+      ref: ref,
+      targetType: ReportTargetType.notice,
+      targetId: widget.noticeId,
+    );
+    if (shouldRefresh && mounted) Navigator.of(context).pop(true);
+  }
+
+  Future<void> _reportComment(PostComment comment) async {
+    final shouldRefresh = await openReportPage(
+      context: context,
+      ref: ref,
+      targetType: ReportTargetType.postComment,
+      targetId: comment.commentId,
+    );
+    if (shouldRefresh && mounted) await _load(isRefresh: true);
   }
 
   Future<void> _confirmDelete() async {
@@ -241,14 +256,14 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
           if (_data!.isWriter) ...[
             AppDropdownItem(label: '수정하기', onPressed: _openEditPage),
             AppDropdownItem(label: '삭제하기', onPressed: _confirmDelete),
-          ],
-          AppDropdownItem(
-            label: '신고하기',
-            svgLink: 'assets/icons/core/report.svg',
-            svgAtEnd: true,
-            svgSize: 20,
-            onPressed: _openReportPage,
-          ),
+          ] else
+            AppDropdownItem(
+              label: '신고하기',
+              svgLink: 'assets/icons/core/report.svg',
+              svgAtEnd: true,
+              svgSize: 20,
+              onPressed: _reportPost,
+            ),
         ],
       ),
       body: SafeArea(
@@ -597,7 +612,7 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
                           onReply: (comment) =>
                               _composerKey.currentState?.replyTo(comment),
                           onDelete: _deleteComment,
-                          onReport: (_) => _openReportPage(),
+                          onReport: _reportComment,
                         ),
                       ),
                     ],

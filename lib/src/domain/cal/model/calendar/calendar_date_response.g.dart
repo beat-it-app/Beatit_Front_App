@@ -44,6 +44,7 @@ _DateSchedule _$DateScheduleFromJson(Map<String, dynamic> json) =>
       startsAt: DateTime.parse(json['startsAt'] as String),
       endsAt: DateTime.parse(json['endsAt'] as String),
       locationId: (json['locationId'] as num?)?.toInt(),
+      writerName: json['writerName'] as String? ?? '알 수 없음',
     );
 
 Map<String, dynamic> _$DateScheduleToJson(_DateSchedule instance) =>
@@ -54,4 +55,5 @@ Map<String, dynamic> _$DateScheduleToJson(_DateSchedule instance) =>
       'startsAt': instance.startsAt.toIso8601String(),
       'endsAt': instance.endsAt.toIso8601String(),
       'locationId': instance.locationId,
+      'writerName': instance.writerName,
     };

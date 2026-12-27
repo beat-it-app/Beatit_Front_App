@@ -18,6 +18,7 @@ class AppProfileBottomSheet extends ConsumerStatefulWidget {
     super.key,
     required this.name,
     required this.isBlocked,
+    required this.onViewProfile,
     this.isMe = false,
     this.userPublicId,
     this.profileImageUrl,
@@ -32,6 +33,9 @@ class AppProfileBottomSheet extends ConsumerStatefulWidget {
 
   final String name;
   final bool isBlocked;
+
+  /// '프로필 보기'를 누르면 프로필 사진 주소(없으면 기본 이미지 경로)를 전달한다.
+  final ValueChanged<String> onViewProfile;
   final bool isMe;
   final String? userPublicId;
   final String? profileImageUrl;
@@ -43,6 +47,7 @@ class AppProfileBottomSheet extends ConsumerStatefulWidget {
     BuildContext context, {
     required String name,
     required bool isBlocked,
+    required ValueChanged<String> onViewProfile,
     bool isMe = false,
     String? userPublicId,
     String? profileImageUrl,
@@ -61,6 +66,7 @@ class AppProfileBottomSheet extends ConsumerStatefulWidget {
       builder: (_) => AppProfileBottomSheet(
         name: name,
         isBlocked: isBlocked,
+        onViewProfile: onViewProfile,
         isMe: isMe,
         userPublicId: userPublicId,
         profileImageUrl: profileImageUrl,
@@ -109,9 +115,10 @@ class _AppProfileBottomSheetState extends ConsumerState<AppProfileBottomSheet> {
       messenger.showSnackBar(SnackBar(content: Text(message)));
     } on BlockApiException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.message)));
+      // 시트에 안내가 가려지지 않도록 닫은 뒤 보여준다.
+      final messenger = ScaffoldMessenger.of(context);
+      Navigator.of(context).pop();
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
     } finally {
       if (mounted) {
         setState(() => _isSubmitting = false);
@@ -139,9 +146,10 @@ class _AppProfileBottomSheetState extends ConsumerState<AppProfileBottomSheet> {
       messenger.showSnackBar(SnackBar(content: Text(message)));
     } on BlockApiException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.message)));
+      // 시트에 안내가 가려지지 않도록 닫은 뒤 보여준다.
+      final messenger = ScaffoldMessenger.of(context);
+      Navigator.of(context).pop();
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
     } finally {
       if (mounted) {
         setState(() => _isSubmitting = false);
@@ -258,16 +266,20 @@ class _AppProfileBottomSheetState extends ConsumerState<AppProfileBottomSheet> {
               ),
             ],
             const SizedBox(height: AppSpacing.x50),
-            // TODO: 프로필 화면이 준비되면 이동 연결
             AppButton(
               text: '프로필 보기',
               variant: ButtonVariant.outlinedGray,
-              onPressed: () {},
+              onPressed: () => widget.onViewProfile(_profileImageSource),
             ),
           ],
         ),
       ),
     );
+  }
+
+  String get _profileImageSource {
+    final url = widget.profileImageUrl?.trim() ?? '';
+    return url.isEmpty ? AppProfileBottomSheet._fallbackAsset : url;
   }
 
   Widget _buildProfileImage() {

@@ -17,6 +17,7 @@ class PicturePreviewPage extends ConsumerStatefulWidget {
     super.key,
     required this.imageUrls,
     this.initialIndex = 0,
+    this.showControls = true,
   }) : assert(
          imageUrls.length == 0 ||
              (initialIndex >= 0 && initialIndex < imageUrls.length),
@@ -24,6 +25,19 @@ class PicturePreviewPage extends ConsumerStatefulWidget {
 
   final List<String> imageUrls;
   final int initialIndex;
+
+  /// false면 다운로드 버튼과 페이지 표시를 숨기고 사진과 닫기 버튼만 보여준다.
+  final bool showControls;
+
+  /// 프로필 사진 한 장을 크게 보여준다. 앱에 포함된 기본 이미지도 사용할 수 있다.
+  static Future<void> openProfile(BuildContext context, String imageSource) {
+    return Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            PicturePreviewPage(imageUrls: [imageSource], showControls: false),
+      ),
+    );
+  }
 
   @override
   ConsumerState<PicturePreviewPage> createState() => _PicturePreviewPageState();
@@ -144,10 +158,11 @@ class _PicturePreviewPageState extends ConsumerState<PicturePreviewPage> {
     final currentNumber = totalCount == 0 ? 0 : _currentIndex + 1;
 
     // 처음에는 사진이 하단 버튼·페이지 표시를 피해 보이도록 비워두는 높이입니다.
-    final bottomInset =
-        (_canDownloadCurrent ? 66.0 + AppSpacing.x12 : 0.0) +
-        28.0 +
-        AppSpacing.x20;
+    final bottomInset = widget.showControls
+        ? (_canDownloadCurrent ? 66.0 + AppSpacing.x12 : 0.0) +
+              28.0 +
+              AppSpacing.x20
+        : 0.0;
 
     return Scaffold(
       body: CloudPreviewBackground(
@@ -174,48 +189,49 @@ class _PicturePreviewPageState extends ConsumerState<PicturePreviewPage> {
                             },
                           ),
                     // 버튼 영역은 배경 없이 사진 위에 겹쳐 둡니다.
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (_canDownloadCurrent)
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Padding(
-                                padding: const EdgeInsets.only(
-                                  left: AppSpacing.x16,
-                                  bottom: AppSpacing.x12,
-                                ),
-                                child: IgnorePointer(
-                                  ignoring: _isDownloading,
-                                  child: CloudSelectionFloatingBar(
-                                    showDelete: false,
-                                    showMove: false,
-                                    showDownload: true,
-                                    isDownloadEnabled: !_isDownloading,
-                                    onDeletePressed: () {},
-                                    onMovePressed: () {},
-                                    onDownloadPressed: _downloadCurrentImage,
+                    if (widget.showControls)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (_canDownloadCurrent)
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(
+                                    left: AppSpacing.x16,
+                                    bottom: AppSpacing.x12,
+                                  ),
+                                  child: IgnorePointer(
+                                    ignoring: _isDownloading,
+                                    child: CloudSelectionFloatingBar(
+                                      showDelete: false,
+                                      showMove: false,
+                                      showDownload: true,
+                                      isDownloadEnabled: !_isDownloading,
+                                      onDeletePressed: () {},
+                                      onMovePressed: () {},
+                                      onDownloadPressed: _downloadCurrentImage,
+                                    ),
                                   ),
                                 ),
                               ),
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: AppSpacing.x20,
+                              ),
+                              child: _buildPageIndicator(
+                                context,
+                                currentNumber: currentNumber,
+                                totalCount: totalCount,
+                              ),
                             ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              bottom: AppSpacing.x20,
-                            ),
-                            child: _buildPageIndicator(
-                              context,
-                              currentNumber: currentNumber,
-                              totalCount: totalCount,
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -269,6 +285,7 @@ class _PicturePreviewPageState extends ConsumerState<PicturePreviewPage> {
     final isRemote =
         uri != null && (uri.scheme == 'http' || uri.scheme == 'https');
     final isFileUri = uri != null && uri.scheme == 'file';
+    final isAsset = imageSource.startsWith('assets/');
 
     // PageView의 실제 가용 높이 안에 원본 비율을 유지해 배치합니다.
     // 세로로 긴 사진도 아래 페이지 표시 영역을 침범하지 않습니다.
@@ -295,6 +312,13 @@ class _PicturePreviewPageState extends ConsumerState<PicturePreviewPage> {
                   );
                 },
                 errorBuilder: _buildImageError,
+              )
+            : isAsset
+            ? Image.asset(
+                imageSource,
+                width: width,
+                height: height,
+                fit: BoxFit.contain,
               )
             : Image.file(
                 File(isFileUri ? uri.toFilePath() : imageSource),

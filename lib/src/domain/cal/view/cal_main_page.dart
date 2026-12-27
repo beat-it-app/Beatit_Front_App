@@ -536,7 +536,8 @@ class _CalMainPageState extends ConsumerState<CalMainPage> {
           child: ScheduleListItem(
             titleText: schedule.title,
             locationText: _locationText(schedule.locationId, locationCache),
-            timeText: _formatScheduleTimeRange(schedule),
+            timeText:
+                '${_formatScheduleTimeRange(schedule)} · ${schedule.writerName}',
             scheduleType: participationByScheduleId[schedule.scheduleId] == true
                 ? ScheduleType.mine
                 : ScheduleType.none,

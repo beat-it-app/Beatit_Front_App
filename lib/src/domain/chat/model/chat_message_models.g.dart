@@ -47,6 +47,7 @@ Map<String, dynamic> _$ChatRoomDetailDataToJson(_ChatRoomDetailData instance) =>
 _ChatMessage _$ChatMessageFromJson(Map<String, dynamic> json) => _ChatMessage(
   messageId: (json['messageId'] as num).toInt(),
   senderId: (json['senderId'] as num).toInt(),
+  senderPublicId: json['senderPublicId'] as String?,
   senderName: json['senderName'] as String,
   profileImageUrl: json['profileImageUrl'] as String?,
   content: json['content'] as String,
@@ -66,6 +67,7 @@ Map<String, dynamic> _$ChatMessageToJson(_ChatMessage instance) =>
     <String, dynamic>{
       'messageId': instance.messageId,
       'senderId': instance.senderId,
+      'senderPublicId': instance.senderPublicId,
       'senderName': instance.senderName,
       'profileImageUrl': instance.profileImageUrl,
       'content': instance.content,
@@ -107,6 +109,7 @@ _ChatMessageSendData _$ChatMessageSendDataFromJson(Map<String, dynamic> json) =>
       messageId: (json['messageId'] as num).toInt(),
       chatId: (json['chatId'] as num).toInt(),
       senderId: (json['senderId'] as num).toInt(),
+      senderPublicId: json['senderPublicId'] as String?,
       content: json['content'] as String,
       messageType: $enumDecode(
         _$ChatMessageTypeEnumMap,
@@ -122,6 +125,7 @@ Map<String, dynamic> _$ChatMessageSendDataToJson(
   'messageId': instance.messageId,
   'chatId': instance.chatId,
   'senderId': instance.senderId,
+  'senderPublicId': instance.senderPublicId,
   'content': instance.content,
   'messageType': _$ChatMessageTypeEnumMap[instance.messageType]!,
   'createdAt': instance.createdAt.toIso8601String(),
