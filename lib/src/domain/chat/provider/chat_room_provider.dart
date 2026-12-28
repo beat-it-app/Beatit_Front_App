@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:beatit_front_app/src/core/network/block_api.dart';
 import 'package:beatit_front_app/src/domain/auth/provider/auth_provider.dart';
 import 'package:beatit_front_app/src/domain/chat/api/chat_api_exception.dart';
 import 'package:beatit_front_app/src/domain/chat/api/chat_socket_api.dart';
@@ -222,6 +223,9 @@ class ChatRoomNotifier extends Notifier<ChatRoomState> {
   bool _socketSyncPending = false;
   bool _isDisposed = false;
 
+  Set<String>? _blockedUserPublicIds;
+  int _blockedUsersRequestId = 0;
+
   @override
   ChatRoomState build() {
     _isDisposed = false;
@@ -248,6 +252,7 @@ class ChatRoomNotifier extends Notifier<ChatRoomState> {
       isInitialLoading: true,
     );
 
+    unawaited(_loadBlockedUsers());
     unawaited(_connectSocket(chatId));
     _startRealtimeSafetySync(chatId);
 
@@ -317,6 +322,7 @@ class ChatRoomNotifier extends Notifier<ChatRoomState> {
         clearErrorMessage: true,
       );
 
+      unawaited(_loadBlockedUsers());
       unawaited(_connectSocket(created.chatId));
       _startRealtimeSafetySync(created.chatId);
 
@@ -695,6 +701,7 @@ class ChatRoomNotifier extends Notifier<ChatRoomState> {
       return;
     }
 
+    final requestId = _requestId;
     final nextPage = state.currentPage + 1;
     state = state.copyWith(
       isLoadingOlderMessages: true,
@@ -712,6 +719,8 @@ class ChatRoomNotifier extends Notifier<ChatRoomState> {
         page: nextPage,
         size: _pageSize,
       );
+
+      if (_isDisposed || requestId != _requestId) return;
 
       final existingIds = state.messages
           .map((message) => message.messageId)
@@ -732,6 +741,7 @@ class ChatRoomNotifier extends Notifier<ChatRoomState> {
         clearErrorMessage: true,
       );
     } catch (error) {
+      if (_isDisposed || requestId != _requestId) return;
       state = state.copyWith(
         isLoadingOlderMessages: false,
         errorMessage: _errorMessage(error, '이전 메시지를 불러오지 못했습니다.'),
@@ -911,6 +921,20 @@ class ChatRoomNotifier extends Notifier<ChatRoomState> {
         return;
       }
 
+      final isBlockedSender = _isBlockedSender(event);
+      if (isBlockedSender == true) {
+        debugPrint(
+          '[Chat WS] BLOCKED SENDER IGNORED | chatId=$chatId | '
+          'messageId=${event.messageId}',
+        );
+        return;
+      }
+      if (isBlockedSender == null) {
+        // 차단 여부를 모르면 서버 조회 결과로만 표시합니다.
+        unawaited(_enrichSocketMessageAfterCommit(event.messageId));
+        return;
+      }
+
       debugPrint(
         '[Chat WS] MESSAGE APPLY | chatId=$chatId | '
         'messageId=${event.messageId} | senderId=${event.senderId} | '
@@ -927,6 +951,42 @@ class ChatRoomNotifier extends Notifier<ChatRoomState> {
       );
       debugPrintStack(stackTrace: stackTrace);
     }
+  }
+
+  Future<void> _loadBlockedUsers() async {
+    final requestId = ++_blockedUsersRequestId;
+    _blockedUserPublicIds = null;
+
+    try {
+      final users = await ref.read(blockApiProvider).getBlockedUsers();
+      if (_isDisposed || requestId != _blockedUsersRequestId) return;
+      _blockedUserPublicIds = users
+          .map((user) => user.userPublicId.trim())
+          .where((id) => id.isNotEmpty)
+          .toSet();
+    } catch (error) {
+      debugPrint('[Chat Block] 차단 목록 조회 실패: $error');
+    }
+  }
+
+  /// 아직 판단할 수 없으면 null입니다.
+  bool? _isBlockedSender(ChatMessageSendData event) {
+    final currentUserId = ref.read(authProvider).asData?.value?.userId;
+    if (currentUserId != null && event.senderId == currentUserId) return false;
+
+    final blockedIds = _blockedUserPublicIds;
+    if (blockedIds == null) return null;
+    if (blockedIds.isEmpty) return false;
+
+    var publicId = event.senderPublicId?.trim() ?? '';
+    if (publicId.isEmpty) {
+      for (final message in state.messages) {
+        if (message.senderId != event.senderId) continue;
+        publicId = message.senderPublicId?.trim() ?? '';
+        if (publicId.isNotEmpty) break;
+      }
+    }
+    return publicId.isEmpty ? null : blockedIds.contains(publicId);
   }
 
   Object? _normalizeSocketCreatedAt(Object? rawValue) {
@@ -1056,6 +1116,7 @@ class ChatRoomNotifier extends Notifier<ChatRoomState> {
   Future<bool> _syncLatestMessagesFromSocket({int? expectedMessageId}) async {
     final chatId = state.chatId;
     if (chatId == null || state.isDraft) return false;
+    final requestId = _requestId;
 
     try {
       final detail = await ref.read(chatApiProvider).getChatRoomDetails(
@@ -1068,7 +1129,12 @@ class ChatRoomNotifier extends Notifier<ChatRoomState> {
         page: 0,
         size: _pageSize,
       );
-      if (_isDisposed || state.chatId != chatId) return false;
+      // 차단 전에 보낸 조회의 늦은 응답은 버립니다.
+      if (_isDisposed ||
+          state.chatId != chatId ||
+          requestId != _requestId) {
+        return false;
+      }
 
       _mergeLatestDetail(detail);
       _markLatestMessageRead(detail.messages);
@@ -1157,6 +1223,7 @@ class ChatRoomNotifier extends Notifier<ChatRoomState> {
   Future<void> _refreshLatestMessages({required String fallbackMessage}) async {
     final chatId = state.chatId;
     if (chatId == null) return;
+    final requestId = _requestId;
 
     try {
       final detail = await ref.read(chatApiProvider).getChatRoomDetails(
@@ -1169,9 +1236,11 @@ class ChatRoomNotifier extends Notifier<ChatRoomState> {
         page: 0,
         size: _pageSize,
       );
+      if (_isDisposed || requestId != _requestId) return;
       _mergeLatestDetail(detail);
       _markLatestMessageRead(detail.messages);
     } catch (error) {
+      if (_isDisposed || requestId != _requestId) return;
       state = state.copyWith(
         isInitialLoading: false,
         errorMessage: _errorMessage(error, fallbackMessage),
