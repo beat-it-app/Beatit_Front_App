@@ -10,6 +10,7 @@ import 'package:beatit_front_app/src/domain/auth/api/auth_api.dart';
 import 'package:beatit_front_app/src/domain/auth/model/login/auth_session.dart';
 import 'package:beatit_front_app/src/domain/auth/provider/auth_provider.dart';
 import 'package:beatit_front_app/src/domain/auth/util/login_error_message.dart';
+import 'package:beatit_front_app/src/domain/auth/util/terms_agreement.dart';
 import 'package:beatit_front_app/src/domain/auth/view/auth/account_recovery_page.dart';
 import 'package:beatit_front_app/src/domain/auth/view/auth/signup_page.dart';
 import 'package:beatit_front_app/src/domain/auth/view/profile/create_profile_page.dart';
@@ -130,7 +131,14 @@ class _SigninPageState extends ConsumerState<SigninPage> {
     await ref.read(authProvider.notifier).loginWithApple();
   }
 
-  void _handleLoginSuccess(AuthSession session) {
+  Future<void> _handleLoginSuccess(AuthSession session) async {
+    final isAgreed = await ensureTermsAgreed(
+      context: context,
+      ref: ref,
+      session: session,
+    );
+    if (!mounted || !isAgreed) return;
+
     if (session.createdProfile) {
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const MainShell()),
