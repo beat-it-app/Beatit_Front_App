@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SignupRequest {
 
- String get identifier; String get password; String get email;
+ String get identifier; String get password; String get email; bool get termsAgreed; bool get ageConfirmed; String get termsVersion;
 /// Create a copy of SignupRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $SignupRequestCopyWith<SignupRequest> get copyWith => _$SignupRequestCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as SignupRequest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignupRequest&&(identical(other.identifier, _this.identifier) || other.identifier == _this.identifier)&&(identical(other.password, _this.password) || other.password == _this.password)&&(identical(other.email, _this.email) || other.email == _this.email));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignupRequest&&(identical(other.identifier, _this.identifier) || other.identifier == _this.identifier)&&(identical(other.password, _this.password) || other.password == _this.password)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.termsAgreed, _this.termsAgreed) || other.termsAgreed == _this.termsAgreed)&&(identical(other.ageConfirmed, _this.ageConfirmed) || other.ageConfirmed == _this.ageConfirmed)&&(identical(other.termsVersion, _this.termsVersion) || other.termsVersion == _this.termsVersion));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SignupRequest;
-  return Object.hash(runtimeType,_this.identifier,_this.password,_this.email);
+  return Object.hash(runtimeType,_this.identifier,_this.password,_this.email,_this.termsAgreed,_this.ageConfirmed,_this.termsVersion);
 }
 
 @override
 String toString() {
   final _this = this as SignupRequest;
-  return 'SignupRequest(identifier: ${_this.identifier}, password: ${_this.password}, email: ${_this.email})';
+  return 'SignupRequest(identifier: ${_this.identifier}, password: ${_this.password}, email: ${_this.email}, termsAgreed: ${_this.termsAgreed}, ageConfirmed: ${_this.ageConfirmed}, termsVersion: ${_this.termsVersion})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $SignupRequestCopyWith<$Res>  {
   factory $SignupRequestCopyWith(SignupRequest value, $Res Function(SignupRequest) _then) = _$SignupRequestCopyWithImpl;
 @useResult
 $Res call({
- String identifier, String password, String email
+ String identifier, String password, String email, bool termsAgreed, bool ageConfirmed, String termsVersion
 });
 
 
@@ -71,11 +71,14 @@ class _$SignupRequestCopyWithImpl<$Res>
 
 /// Create a copy of SignupRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? identifier = null,Object? password = null,Object? email = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? identifier = null,Object? password = null,Object? email = null,Object? termsAgreed = null,Object? ageConfirmed = null,Object? termsVersion = null,}) {
   return _then(SignupRequest(
 identifier: null == identifier ? _self.identifier : identifier // ignore: cast_nullable_to_non_nullable
 as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String,termsAgreed: null == termsAgreed ? _self.termsAgreed : termsAgreed // ignore: cast_nullable_to_non_nullable
+as bool,ageConfirmed: null == ageConfirmed ? _self.ageConfirmed : ageConfirmed // ignore: cast_nullable_to_non_nullable
+as bool,termsVersion: null == termsVersion ? _self.termsVersion : termsVersion // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -161,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String identifier,  String password,  String email)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String identifier,  String password,  String email,  bool termsAgreed,  bool ageConfirmed,  String termsVersion)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SignupRequest() when $default != null:
-return $default(_that.identifier,_that.password,_that.email);case _:
+return $default(_that.identifier,_that.password,_that.email,_that.termsAgreed,_that.ageConfirmed,_that.termsVersion);case _:
   return orElse();
 
 }
@@ -182,10 +185,10 @@ return $default(_that.identifier,_that.password,_that.email);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String identifier,  String password,  String email)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String identifier,  String password,  String email,  bool termsAgreed,  bool ageConfirmed,  String termsVersion)  $default,) {final _that = this;
 switch (_that) {
 case _SignupRequest():
-return $default(_that.identifier,_that.password,_that.email);case _:
+return $default(_that.identifier,_that.password,_that.email,_that.termsAgreed,_that.ageConfirmed,_that.termsVersion);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +205,10 @@ return $default(_that.identifier,_that.password,_that.email);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String identifier,  String password,  String email)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String identifier,  String password,  String email,  bool termsAgreed,  bool ageConfirmed,  String termsVersion)?  $default,) {final _that = this;
 switch (_that) {
 case _SignupRequest() when $default != null:
-return $default(_that.identifier,_that.password,_that.email);case _:
+return $default(_that.identifier,_that.password,_that.email,_that.termsAgreed,_that.ageConfirmed,_that.termsVersion);case _:
   return null;
 
 }
@@ -217,12 +220,15 @@ return $default(_that.identifier,_that.password,_that.email);case _:
 @JsonSerializable()
 
 class _SignupRequest implements SignupRequest {
-  const _SignupRequest({required this.identifier, required this.password, required this.email});
+  const _SignupRequest({required this.identifier, required this.password, required this.email, required this.termsAgreed, required this.ageConfirmed, required this.termsVersion});
   factory _SignupRequest.fromJson(Map<String, dynamic> json) => _$SignupRequestFromJson(json);
 
 @override final  String identifier;
 @override final  String password;
 @override final  String email;
+@override final  bool termsAgreed;
+@override final  bool ageConfirmed;
+@override final  String termsVersion;
 
 /// Create a copy of SignupRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -237,18 +243,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SignupRequest&&(identical(other.identifier, identifier) || other.identifier == identifier)&&(identical(other.password, password) || other.password == password)&&(identical(other.email, email) || other.email == email));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SignupRequest&&(identical(other.identifier, identifier) || other.identifier == identifier)&&(identical(other.password, password) || other.password == password)&&(identical(other.email, email) || other.email == email)&&(identical(other.termsAgreed, termsAgreed) || other.termsAgreed == termsAgreed)&&(identical(other.ageConfirmed, ageConfirmed) || other.ageConfirmed == ageConfirmed)&&(identical(other.termsVersion, termsVersion) || other.termsVersion == termsVersion));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,identifier,password,email);
+    return Object.hash(runtimeType,identifier,password,email,termsAgreed,ageConfirmed,termsVersion);
 }
 
 @override
 String toString() {
-    return 'SignupRequest(identifier: $identifier, password: $password, email: $email)';
+    return 'SignupRequest(identifier: $identifier, password: $password, email: $email, termsAgreed: $termsAgreed, ageConfirmed: $ageConfirmed, termsVersion: $termsVersion)';
 }
 
 
@@ -259,7 +265,7 @@ abstract mixin class _$SignupRequestCopyWith<$Res> implements $SignupRequestCopy
   factory _$SignupRequestCopyWith(_SignupRequest value, $Res Function(_SignupRequest) _then) = __$SignupRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String identifier, String password, String email
+ String identifier, String password, String email, bool termsAgreed, bool ageConfirmed, String termsVersion
 });
 
 
@@ -276,11 +282,14 @@ class __$SignupRequestCopyWithImpl<$Res>
 
 /// Create a copy of SignupRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? identifier = null,Object? password = null,Object? email = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? identifier = null,Object? password = null,Object? email = null,Object? termsAgreed = null,Object? ageConfirmed = null,Object? termsVersion = null,}) {
   return _then(_SignupRequest(
 identifier: null == identifier ? _self.identifier : identifier // ignore: cast_nullable_to_non_nullable
 as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String,termsAgreed: null == termsAgreed ? _self.termsAgreed : termsAgreed // ignore: cast_nullable_to_non_nullable
+as bool,ageConfirmed: null == ageConfirmed ? _self.ageConfirmed : ageConfirmed // ignore: cast_nullable_to_non_nullable
+as bool,termsVersion: null == termsVersion ? _self.termsVersion : termsVersion // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
