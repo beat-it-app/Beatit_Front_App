@@ -10,6 +10,7 @@ abstract class AuthSession with _$AuthSession {
     required int userId,
     required Role role,
     required bool createdProfile,
+    @Default(false) bool requiresTermsAgreement,
     required String accessToken,
     SocialProvider? socialProvider,
   }) = _AuthSession;

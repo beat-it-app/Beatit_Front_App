@@ -29,6 +29,7 @@ class AuthApi {
   static const String _appleLoginPath = '/auth/apple';
   static const String _logoutPath = '/auth/logout';
   static const String _reissueLoginPath = '/auth/reissue/login';
+  static const String _termsAgreePath = '/auth/terms/agree';
 
   static const String _findIdentifierPath = '/auth/find-identifier/verify';
   static const String _findIdentifierSendPath = '/auth/find-identifier/send';
@@ -230,6 +231,29 @@ class AuthApi {
     }
   }
 
+  Future<void> agreeTerms({required String termsVersion}) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        _termsAgreePath,
+        data: {
+          'termsAgreed': true,
+          'ageConfirmed': true,
+          'termsVersion': termsVersion,
+        },
+      );
+      final body = response.data;
+      if (body == null || body['success'] != true) {
+        throw _createApiException(
+          body: body ?? const {},
+          statusCode: response.statusCode,
+          fallbackMessage: '약관 동의에 실패했습니다.',
+        );
+      }
+    } on DioException catch (error) {
+      throw _mapDioException(error);
+    }
+  }
+
   /// 자동 로그인 복구 및 FCM 토큰 갱신 시 사용한다.
   /// 로그인 응답 자체는 이 API의 성공 여부에 의존하지 않는다.
   Future<void> registerPushToken(Map<String, dynamic> registration) async {
@@ -328,6 +352,7 @@ class AuthApi {
         userId: loginData.userId,
         role: loginData.role,
         createdProfile: loginData.createdProfile,
+        requiresTermsAgreement: loginData.requiresTermsAgreement,
         socialProvider: loginData.socialProvider,
         accessToken: accessToken,
       ),

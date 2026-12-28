@@ -26,6 +26,7 @@ _LoginData _$LoginDataFromJson(Map<String, dynamic> json) => _LoginData(
   userId: (json['userId'] as num).toInt(),
   role: $enumDecode(_$RoleEnumMap, json['role']),
   createdProfile: json['isCreatedProfile'] as bool,
+  requiresTermsAgreement: json['requiresTermsAgreement'] as bool? ?? false,
   socialProvider: $enumDecodeNullable(
     _$SocialProviderEnumMap,
     json['socialProvider'],
@@ -37,6 +38,7 @@ Map<String, dynamic> _$LoginDataToJson(_LoginData instance) =>
       'userId': instance.userId,
       'role': _$RoleEnumMap[instance.role]!,
       'isCreatedProfile': instance.createdProfile,
+      'requiresTermsAgreement': instance.requiresTermsAgreement,
       'socialProvider': _$SocialProviderEnumMap[instance.socialProvider],
     };
 

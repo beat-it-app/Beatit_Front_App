@@ -18,6 +18,7 @@ import 'package:beatit_front_app/src/domain/auth/model/login/auth_session.dart';
 import 'package:beatit_front_app/src/domain/auth/model/login/google_login_request.dart';
 import 'package:beatit_front_app/src/domain/auth/model/login/login_request.dart';
 import 'package:beatit_front_app/src/domain/auth/model/login/login_response.dart';
+import 'package:beatit_front_app/src/domain/auth/model/terms_version.dart';
 import 'package:beatit_front_app/src/domain/auth/provider/auth_api_provider.dart';
 
 import 'mypage_provider.dart';
@@ -389,8 +390,27 @@ class AuthNotifier extends Notifier<AsyncValue<AuthSession?>> {
     state = AsyncData(session.copyWith(createdProfile: true));
   }
 
-  Future<void> logout() async {
-    final currentSession = state.asData?.value;
+  Future<void> agreeTerms() async {
+    await ref
+        .read(authApiProvider)
+        .agreeTerms(termsVersion: currentTermsVersion);
+
+    final session = state.asData?.value;
+    if (session == null) return;
+    state = AsyncData(session.copyWith(requiresTermsAgreement: false));
+  }
+
+  /// 약관에 동의하지 않은 로그인을 취소한다.
+  Future<void> cancelLogin() async {
+    final session = state.asData?.value;
+    // 정리가 끝나기 전에 다시 로그인하지 못하게 한다.
+    state = const AsyncLoading();
+    await _clearSession(session);
+  }
+
+  Future<void> logout() => _clearSession(state.asData?.value);
+
+  Future<void> _clearSession(AuthSession? currentSession) async {
     final tokenStorage = ref.read(authTokenStorageProvider);
 
     // 푸시 갱신이 로그아웃 도중 다시 등록되지 않도록 먼저 중지한다.
