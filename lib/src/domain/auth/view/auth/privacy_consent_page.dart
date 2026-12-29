@@ -9,7 +9,7 @@ import 'package:beatit_front_app/src/core/widgets/appbars/app_top_appbar.dart';
 import 'package:beatit_front_app/src/core/widgets/buttons/app_button.dart';
 
 /// 회원가입 단계에서 확인하는 개인정보 수집 및 이용 안내 전체 화면.
-/// 개인정보 수집·이용 안내 v1.1.0 (시행일자 2026년 11월 12일).
+/// 개인정보 수집·이용 안내 v1.2.0 (시행일자 2026년 12월 13일).
 class PrivacyConsentPage extends StatelessWidget {
   const PrivacyConsentPage({super.key});
 
@@ -56,6 +56,8 @@ class PrivacyConsentPage extends StatelessWidget {
                           style: bodyStyle,
                         ),
                         const SizedBox(height: AppSpacing.x16),
+                        Text('1. 수집 항목, 이용 목적 및 보유 기간', style: boldStyle),
+                        const SizedBox(height: AppSpacing.x8),
                         const _PrivacyTable(),
                         const SizedBox(height: AppSpacing.x16),
                         Text(
@@ -122,7 +124,7 @@ class PrivacyConsentPage extends StatelessWidget {
                         ),
                         const SizedBox(height: AppSpacing.x16),
                         Text(
-                          '시행일자: 2026년 11월 12일 (버전 v1.1.0)',
+                          '시행일자: 2026년 12월 13일 (버전 v1.2.0)',
                           style: boldStyle,
                         ),
                       ],
@@ -150,10 +152,10 @@ const _privacyItems = <_PrivacyItem>[
   (
     collection:
         '[필수] 소셜 계정 고유 식별자(ID), 이메일 주소, '
-        '소셜 로그인 제공자 정보 (구글·네이버·카카오·애플)',
+        '소셜 로그인 제공자 정보(구글·네이버·카카오·애플)',
     purpose:
         '회원 가입 및 본인 식별, 소셜 계정 추가 연동, '
-        '계정 보호, 주요 고지사항 전달',
+        '계정 보호, 중요 고지사항 전달',
     retention: '회원 탈퇴 요청 후 7일의 보류 기간이 지나면 즉시 파기',
   ),
   (
@@ -182,7 +184,7 @@ const _privacyItems = <_PrivacyItem>[
         '[자동 수집] 서비스 이용 기록, 접속 로그(접속 IP 주소, 접속 일시), '
         '기기 정보(OS 종류·버전, 앱 버전, 기기 식별자), 앱 설정 정보',
     purpose:
-        '서비스 부정 이용 방지, 오류 확인 (고객 지원) '
+        '서비스 부정 이용 방지, 오류 확인(고객 지원) '
         '및 서비스 품질 개선',
     retention: '수집일로부터 6개월 보관 후 파기',
   ),
@@ -239,7 +241,7 @@ class _PrivacyTableState extends State<_PrivacyTable> {
           child: Column(
             children: [
               _PrivacyTableRow(
-                values: const ['수집 항목', '수집 및 이용 목적', '보유 및 이용기간'],
+                values: const ['수집 항목', '이용 목적', '보유 및 이용 기간'],
                 style: headerStyle,
               ),
               for (final item in _privacyItems) ...[
