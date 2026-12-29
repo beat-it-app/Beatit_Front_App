@@ -826,8 +826,8 @@ class _InfoRow extends StatelessWidget {
   }
 }
 
-/// 상세 응답은 참여자 ID만 제공합니다. 팀 멤버 목록의 사용자 프로필과 연결해
-/// 이름과 이미지를 표시하되, 팀원 조회가 실패해도 일정 상세 자체는 표시합니다.
+/// 팀 멤버 목록의 사용자 프로필과 연결해 이름과 이미지를 표시합니다.
+/// 차단한 멤버처럼 목록에 없는 참여자는 일정 상세 응답의 정보를 사용합니다.
 class _ParticipantsSection extends ConsumerStatefulWidget {
   const _ParticipantsSection({required this.participants});
 
@@ -865,8 +865,9 @@ class _ParticipantsSectionState extends ConsumerState<_ParticipantsSection> {
               final member = byUserId[participant.userId];
               return _ParticipantItem(
                 userId: participant.userId,
-                name: member?.userName,
-                imageUrl: member?.profileImageUrl,
+                name: member?.userName ?? participant.name,
+                imageUrl:
+                    member?.profileImageUrl ?? participant.profileImageUrl,
               );
             })
             .toList(growable: false),

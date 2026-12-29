@@ -157,6 +157,7 @@ abstract class MeetitListItem with _$MeetitListItem {
     required int respondedCount,
     required MeetitMyResponseStatus myResponseStatus,
     required bool dateOnly,
+    @Default('알 수 없음') String writerName,
   }) = _MeetitListItem;
 
   factory MeetitListItem.fromJson(Map<String, dynamic> json) =>

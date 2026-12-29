@@ -643,7 +643,7 @@ as List<ScheduleDetailMusic>,
 /// @nodoc
 mixin _$ScheduleDetailParticipant {
 
- int get scheduleParticipantId; int get userId;
+ int get scheduleParticipantId; int get userId; String get name; String? get profileImageUrl; String get userPublicId;
 /// Create a copy of ScheduleDetailParticipant
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -657,20 +657,20 @@ $ScheduleDetailParticipantCopyWith<ScheduleDetailParticipant> get copyWith => _$
 @override
 bool operator ==(Object other) {
   final _this = this as ScheduleDetailParticipant;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScheduleDetailParticipant&&(identical(other.scheduleParticipantId, _this.scheduleParticipantId) || other.scheduleParticipantId == _this.scheduleParticipantId)&&(identical(other.userId, _this.userId) || other.userId == _this.userId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScheduleDetailParticipant&&(identical(other.scheduleParticipantId, _this.scheduleParticipantId) || other.scheduleParticipantId == _this.scheduleParticipantId)&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.profileImageUrl, _this.profileImageUrl) || other.profileImageUrl == _this.profileImageUrl)&&(identical(other.userPublicId, _this.userPublicId) || other.userPublicId == _this.userPublicId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ScheduleDetailParticipant;
-  return Object.hash(runtimeType,_this.scheduleParticipantId,_this.userId);
+  return Object.hash(runtimeType,_this.scheduleParticipantId,_this.userId,_this.name,_this.profileImageUrl,_this.userPublicId);
 }
 
 @override
 String toString() {
   final _this = this as ScheduleDetailParticipant;
-  return 'ScheduleDetailParticipant(scheduleParticipantId: ${_this.scheduleParticipantId}, userId: ${_this.userId})';
+  return 'ScheduleDetailParticipant(scheduleParticipantId: ${_this.scheduleParticipantId}, userId: ${_this.userId}, name: ${_this.name}, profileImageUrl: ${_this.profileImageUrl}, userPublicId: ${_this.userPublicId})';
 }
 
 
@@ -681,7 +681,7 @@ abstract mixin class $ScheduleDetailParticipantCopyWith<$Res>  {
   factory $ScheduleDetailParticipantCopyWith(ScheduleDetailParticipant value, $Res Function(ScheduleDetailParticipant) _then) = _$ScheduleDetailParticipantCopyWithImpl;
 @useResult
 $Res call({
- int scheduleParticipantId, int userId
+ int scheduleParticipantId, int userId, String name, String? profileImageUrl, String userPublicId
 });
 
 
@@ -698,11 +698,14 @@ class _$ScheduleDetailParticipantCopyWithImpl<$Res>
 
 /// Create a copy of ScheduleDetailParticipant
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? scheduleParticipantId = null,Object? userId = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? scheduleParticipantId = null,Object? userId = null,Object? name = null,Object? profileImageUrl = freezed,Object? userPublicId = null,}) {
   return _then(ScheduleDetailParticipant(
 scheduleParticipantId: null == scheduleParticipantId ? _self.scheduleParticipantId : scheduleParticipantId // ignore: cast_nullable_to_non_nullable
 as int,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
-as int,
+as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,profileImageUrl: freezed == profileImageUrl ? _self.profileImageUrl : profileImageUrl // ignore: cast_nullable_to_non_nullable
+as String?,userPublicId: null == userPublicId ? _self.userPublicId : userPublicId // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
@@ -787,10 +790,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int scheduleParticipantId,  int userId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int scheduleParticipantId,  int userId,  String name,  String? profileImageUrl,  String userPublicId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ScheduleDetailParticipant() when $default != null:
-return $default(_that.scheduleParticipantId,_that.userId);case _:
+return $default(_that.scheduleParticipantId,_that.userId,_that.name,_that.profileImageUrl,_that.userPublicId);case _:
   return orElse();
 
 }
@@ -808,10 +811,10 @@ return $default(_that.scheduleParticipantId,_that.userId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int scheduleParticipantId,  int userId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int scheduleParticipantId,  int userId,  String name,  String? profileImageUrl,  String userPublicId)  $default,) {final _that = this;
 switch (_that) {
 case _ScheduleDetailParticipant():
-return $default(_that.scheduleParticipantId,_that.userId);case _:
+return $default(_that.scheduleParticipantId,_that.userId,_that.name,_that.profileImageUrl,_that.userPublicId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -828,10 +831,10 @@ return $default(_that.scheduleParticipantId,_that.userId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int scheduleParticipantId,  int userId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int scheduleParticipantId,  int userId,  String name,  String? profileImageUrl,  String userPublicId)?  $default,) {final _that = this;
 switch (_that) {
 case _ScheduleDetailParticipant() when $default != null:
-return $default(_that.scheduleParticipantId,_that.userId);case _:
+return $default(_that.scheduleParticipantId,_that.userId,_that.name,_that.profileImageUrl,_that.userPublicId);case _:
   return null;
 
 }
@@ -843,11 +846,14 @@ return $default(_that.scheduleParticipantId,_that.userId);case _:
 @JsonSerializable()
 
 class _ScheduleDetailParticipant implements ScheduleDetailParticipant {
-  const _ScheduleDetailParticipant({required this.scheduleParticipantId, required this.userId});
+  const _ScheduleDetailParticipant({required this.scheduleParticipantId, required this.userId, this.name = '알 수 없음', this.profileImageUrl, this.userPublicId = ''});
   factory _ScheduleDetailParticipant.fromJson(Map<String, dynamic> json) => _$ScheduleDetailParticipantFromJson(json);
 
 @override final  int scheduleParticipantId;
 @override final  int userId;
+@override@JsonKey() final  String name;
+@override final  String? profileImageUrl;
+@override@JsonKey() final  String userPublicId;
 
 /// Create a copy of ScheduleDetailParticipant
 /// with the given fields replaced by the non-null parameter values.
@@ -862,18 +868,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScheduleDetailParticipant&&(identical(other.scheduleParticipantId, scheduleParticipantId) || other.scheduleParticipantId == scheduleParticipantId)&&(identical(other.userId, userId) || other.userId == userId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScheduleDetailParticipant&&(identical(other.scheduleParticipantId, scheduleParticipantId) || other.scheduleParticipantId == scheduleParticipantId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.name, name) || other.name == name)&&(identical(other.profileImageUrl, profileImageUrl) || other.profileImageUrl == profileImageUrl)&&(identical(other.userPublicId, userPublicId) || other.userPublicId == userPublicId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,scheduleParticipantId,userId);
+    return Object.hash(runtimeType,scheduleParticipantId,userId,name,profileImageUrl,userPublicId);
 }
 
 @override
 String toString() {
-    return 'ScheduleDetailParticipant(scheduleParticipantId: $scheduleParticipantId, userId: $userId)';
+    return 'ScheduleDetailParticipant(scheduleParticipantId: $scheduleParticipantId, userId: $userId, name: $name, profileImageUrl: $profileImageUrl, userPublicId: $userPublicId)';
 }
 
 
@@ -884,7 +890,7 @@ abstract mixin class _$ScheduleDetailParticipantCopyWith<$Res> implements $Sched
   factory _$ScheduleDetailParticipantCopyWith(_ScheduleDetailParticipant value, $Res Function(_ScheduleDetailParticipant) _then) = __$ScheduleDetailParticipantCopyWithImpl;
 @override @useResult
 $Res call({
- int scheduleParticipantId, int userId
+ int scheduleParticipantId, int userId, String name, String? profileImageUrl, String userPublicId
 });
 
 
@@ -901,11 +907,14 @@ class __$ScheduleDetailParticipantCopyWithImpl<$Res>
 
 /// Create a copy of ScheduleDetailParticipant
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? scheduleParticipantId = null,Object? userId = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? scheduleParticipantId = null,Object? userId = null,Object? name = null,Object? profileImageUrl = freezed,Object? userPublicId = null,}) {
   return _then(_ScheduleDetailParticipant(
 scheduleParticipantId: null == scheduleParticipantId ? _self.scheduleParticipantId : scheduleParticipantId // ignore: cast_nullable_to_non_nullable
 as int,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
-as int,
+as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,profileImageUrl: freezed == profileImageUrl ? _self.profileImageUrl : profileImageUrl // ignore: cast_nullable_to_non_nullable
+as String?,userPublicId: null == userPublicId ? _self.userPublicId : userPublicId // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 

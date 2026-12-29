@@ -365,7 +365,7 @@ class _TeamArchiveListPageState extends ConsumerState<TeamArchiveListPage> {
                                                 ),
                                               ),
                                               const SizedBox(width: 4),
-                                              Expanded(
+                                              Flexible(
                                                 child: Text(
                                                   item.roadAddress ??
                                                       '장소 정보 없음',
@@ -377,6 +377,14 @@ class _TeamArchiveListPageState extends ConsumerState<TeamArchiveListPage> {
                                                   overflow:
                                                       TextOverflow.ellipsis,
                                                 ),
+                                              ),
+                                              Text(
+                                                ' · ${item.writerName}',
+                                                style: FontStyles.med16
+                                                    .copyWith(
+                                                      color:
+                                                          context.grays.gray5,
+                                                    ),
                                               ),
                                             ],
                                           ),
