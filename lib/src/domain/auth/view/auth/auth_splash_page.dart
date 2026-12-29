@@ -134,7 +134,8 @@ class _AuthSplashPageState extends ConsumerState<AuthSplashPage>
   void _navigateAfterSplash(AuthSession? session) {
     final Widget nextPage;
 
-    if (session == null) {
+    // 약관 동의가 필요하면 로그인 화면에서 바텀시트를 띄운다.
+    if (session == null || session.requiresTermsAgreement) {
       nextPage = const SigninPage();
     } else if (session.createdProfile) {
       nextPage = const MainShell();

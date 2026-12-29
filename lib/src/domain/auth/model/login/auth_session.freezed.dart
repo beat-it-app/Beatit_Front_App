@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AuthSession {
 
- int get userId; Role get role; bool get createdProfile; String get accessToken; SocialProvider? get socialProvider;
+ int get userId; Role get role; bool get createdProfile; bool get requiresTermsAgreement; String get accessToken; SocialProvider? get socialProvider;
 /// Create a copy of AuthSession
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $AuthSessionCopyWith<AuthSession> get copyWith => _$AuthSessionCopyWithImpl<Auth
 @override
 bool operator ==(Object other) {
   final _this = this as AuthSession;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthSession&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.createdProfile, _this.createdProfile) || other.createdProfile == _this.createdProfile)&&(identical(other.accessToken, _this.accessToken) || other.accessToken == _this.accessToken)&&(identical(other.socialProvider, _this.socialProvider) || other.socialProvider == _this.socialProvider));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthSession&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.createdProfile, _this.createdProfile) || other.createdProfile == _this.createdProfile)&&(identical(other.requiresTermsAgreement, _this.requiresTermsAgreement) || other.requiresTermsAgreement == _this.requiresTermsAgreement)&&(identical(other.accessToken, _this.accessToken) || other.accessToken == _this.accessToken)&&(identical(other.socialProvider, _this.socialProvider) || other.socialProvider == _this.socialProvider));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AuthSession;
-  return Object.hash(runtimeType,_this.userId,_this.role,_this.createdProfile,_this.accessToken,_this.socialProvider);
+  return Object.hash(runtimeType,_this.userId,_this.role,_this.createdProfile,_this.requiresTermsAgreement,_this.accessToken,_this.socialProvider);
 }
 
 @override
 String toString() {
   final _this = this as AuthSession;
-  return 'AuthSession(userId: ${_this.userId}, role: ${_this.role}, createdProfile: ${_this.createdProfile}, accessToken: ${_this.accessToken}, socialProvider: ${_this.socialProvider})';
+  return 'AuthSession(userId: ${_this.userId}, role: ${_this.role}, createdProfile: ${_this.createdProfile}, requiresTermsAgreement: ${_this.requiresTermsAgreement}, accessToken: ${_this.accessToken}, socialProvider: ${_this.socialProvider})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $AuthSessionCopyWith<$Res>  {
   factory $AuthSessionCopyWith(AuthSession value, $Res Function(AuthSession) _then) = _$AuthSessionCopyWithImpl;
 @useResult
 $Res call({
- int userId, Role role, bool createdProfile, String accessToken, SocialProvider? socialProvider
+ int userId, Role role, bool createdProfile, bool requiresTermsAgreement, String accessToken, SocialProvider? socialProvider
 });
 
 
@@ -68,11 +68,12 @@ class _$AuthSessionCopyWithImpl<$Res>
 
 /// Create a copy of AuthSession
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? userId = null,Object? role = null,Object? createdProfile = null,Object? accessToken = null,Object? socialProvider = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? userId = null,Object? role = null,Object? createdProfile = null,Object? requiresTermsAgreement = null,Object? accessToken = null,Object? socialProvider = freezed,}) {
   return _then(AuthSession(
 userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as int,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
 as Role,createdProfile: null == createdProfile ? _self.createdProfile : createdProfile // ignore: cast_nullable_to_non_nullable
+as bool,requiresTermsAgreement: null == requiresTermsAgreement ? _self.requiresTermsAgreement : requiresTermsAgreement // ignore: cast_nullable_to_non_nullable
 as bool,accessToken: null == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
 as String,socialProvider: freezed == socialProvider ? _self.socialProvider : socialProvider // ignore: cast_nullable_to_non_nullable
 as SocialProvider?,
@@ -160,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int userId,  Role role,  bool createdProfile,  String accessToken,  SocialProvider? socialProvider)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int userId,  Role role,  bool createdProfile,  bool requiresTermsAgreement,  String accessToken,  SocialProvider? socialProvider)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuthSession() when $default != null:
-return $default(_that.userId,_that.role,_that.createdProfile,_that.accessToken,_that.socialProvider);case _:
+return $default(_that.userId,_that.role,_that.createdProfile,_that.requiresTermsAgreement,_that.accessToken,_that.socialProvider);case _:
   return orElse();
 
 }
@@ -181,10 +182,10 @@ return $default(_that.userId,_that.role,_that.createdProfile,_that.accessToken,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int userId,  Role role,  bool createdProfile,  String accessToken,  SocialProvider? socialProvider)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int userId,  Role role,  bool createdProfile,  bool requiresTermsAgreement,  String accessToken,  SocialProvider? socialProvider)  $default,) {final _that = this;
 switch (_that) {
 case _AuthSession():
-return $default(_that.userId,_that.role,_that.createdProfile,_that.accessToken,_that.socialProvider);case _:
+return $default(_that.userId,_that.role,_that.createdProfile,_that.requiresTermsAgreement,_that.accessToken,_that.socialProvider);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +202,10 @@ return $default(_that.userId,_that.role,_that.createdProfile,_that.accessToken,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int userId,  Role role,  bool createdProfile,  String accessToken,  SocialProvider? socialProvider)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int userId,  Role role,  bool createdProfile,  bool requiresTermsAgreement,  String accessToken,  SocialProvider? socialProvider)?  $default,) {final _that = this;
 switch (_that) {
 case _AuthSession() when $default != null:
-return $default(_that.userId,_that.role,_that.createdProfile,_that.accessToken,_that.socialProvider);case _:
+return $default(_that.userId,_that.role,_that.createdProfile,_that.requiresTermsAgreement,_that.accessToken,_that.socialProvider);case _:
   return null;
 
 }
@@ -216,12 +217,13 @@ return $default(_that.userId,_that.role,_that.createdProfile,_that.accessToken,_
 
 
 class _AuthSession implements AuthSession {
-  const _AuthSession({required this.userId, required this.role, required this.createdProfile, required this.accessToken, this.socialProvider});
+  const _AuthSession({required this.userId, required this.role, required this.createdProfile, this.requiresTermsAgreement = false, required this.accessToken, this.socialProvider});
   
 
 @override final  int userId;
 @override final  Role role;
 @override final  bool createdProfile;
+@override@JsonKey() final  bool requiresTermsAgreement;
 @override final  String accessToken;
 @override final  SocialProvider? socialProvider;
 
@@ -235,18 +237,18 @@ _$AuthSessionCopyWith<_AuthSession> get copyWith => __$AuthSessionCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthSession&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.role, role) || other.role == role)&&(identical(other.createdProfile, createdProfile) || other.createdProfile == createdProfile)&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.socialProvider, socialProvider) || other.socialProvider == socialProvider));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthSession&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.role, role) || other.role == role)&&(identical(other.createdProfile, createdProfile) || other.createdProfile == createdProfile)&&(identical(other.requiresTermsAgreement, requiresTermsAgreement) || other.requiresTermsAgreement == requiresTermsAgreement)&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.socialProvider, socialProvider) || other.socialProvider == socialProvider));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,userId,role,createdProfile,accessToken,socialProvider);
+    return Object.hash(runtimeType,userId,role,createdProfile,requiresTermsAgreement,accessToken,socialProvider);
 }
 
 @override
 String toString() {
-    return 'AuthSession(userId: $userId, role: $role, createdProfile: $createdProfile, accessToken: $accessToken, socialProvider: $socialProvider)';
+    return 'AuthSession(userId: $userId, role: $role, createdProfile: $createdProfile, requiresTermsAgreement: $requiresTermsAgreement, accessToken: $accessToken, socialProvider: $socialProvider)';
 }
 
 
@@ -257,7 +259,7 @@ abstract mixin class _$AuthSessionCopyWith<$Res> implements $AuthSessionCopyWith
   factory _$AuthSessionCopyWith(_AuthSession value, $Res Function(_AuthSession) _then) = __$AuthSessionCopyWithImpl;
 @override @useResult
 $Res call({
- int userId, Role role, bool createdProfile, String accessToken, SocialProvider? socialProvider
+ int userId, Role role, bool createdProfile, bool requiresTermsAgreement, String accessToken, SocialProvider? socialProvider
 });
 
 
@@ -274,11 +276,12 @@ class __$AuthSessionCopyWithImpl<$Res>
 
 /// Create a copy of AuthSession
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? userId = null,Object? role = null,Object? createdProfile = null,Object? accessToken = null,Object? socialProvider = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? userId = null,Object? role = null,Object? createdProfile = null,Object? requiresTermsAgreement = null,Object? accessToken = null,Object? socialProvider = freezed,}) {
   return _then(_AuthSession(
 userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as int,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
 as Role,createdProfile: null == createdProfile ? _self.createdProfile : createdProfile // ignore: cast_nullable_to_non_nullable
+as bool,requiresTermsAgreement: null == requiresTermsAgreement ? _self.requiresTermsAgreement : requiresTermsAgreement // ignore: cast_nullable_to_non_nullable
 as bool,accessToken: null == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
 as String,socialProvider: freezed == socialProvider ? _self.socialProvider : socialProvider // ignore: cast_nullable_to_non_nullable
 as SocialProvider?,

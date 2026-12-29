@@ -313,7 +313,7 @@ $LoginDataCopyWith<$Res> get data {
 /// @nodoc
 mixin _$LoginData {
 
- int get userId; Role get role;@JsonKey(name: 'isCreatedProfile') bool get createdProfile; SocialProvider? get socialProvider;
+ int get userId; Role get role;@JsonKey(name: 'isCreatedProfile') bool get createdProfile; bool get requiresTermsAgreement; SocialProvider? get socialProvider;
 /// Create a copy of LoginData
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -327,20 +327,20 @@ $LoginDataCopyWith<LoginData> get copyWith => _$LoginDataCopyWithImpl<LoginData>
 @override
 bool operator ==(Object other) {
   final _this = this as LoginData;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginData&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.createdProfile, _this.createdProfile) || other.createdProfile == _this.createdProfile)&&(identical(other.socialProvider, _this.socialProvider) || other.socialProvider == _this.socialProvider));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginData&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.createdProfile, _this.createdProfile) || other.createdProfile == _this.createdProfile)&&(identical(other.requiresTermsAgreement, _this.requiresTermsAgreement) || other.requiresTermsAgreement == _this.requiresTermsAgreement)&&(identical(other.socialProvider, _this.socialProvider) || other.socialProvider == _this.socialProvider));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as LoginData;
-  return Object.hash(runtimeType,_this.userId,_this.role,_this.createdProfile,_this.socialProvider);
+  return Object.hash(runtimeType,_this.userId,_this.role,_this.createdProfile,_this.requiresTermsAgreement,_this.socialProvider);
 }
 
 @override
 String toString() {
   final _this = this as LoginData;
-  return 'LoginData(userId: ${_this.userId}, role: ${_this.role}, createdProfile: ${_this.createdProfile}, socialProvider: ${_this.socialProvider})';
+  return 'LoginData(userId: ${_this.userId}, role: ${_this.role}, createdProfile: ${_this.createdProfile}, requiresTermsAgreement: ${_this.requiresTermsAgreement}, socialProvider: ${_this.socialProvider})';
 }
 
 
@@ -351,7 +351,7 @@ abstract mixin class $LoginDataCopyWith<$Res>  {
   factory $LoginDataCopyWith(LoginData value, $Res Function(LoginData) _then) = _$LoginDataCopyWithImpl;
 @useResult
 $Res call({
- int userId, Role role,@JsonKey(name: 'isCreatedProfile') bool createdProfile, SocialProvider? socialProvider
+ int userId, Role role,@JsonKey(name: 'isCreatedProfile') bool createdProfile, bool requiresTermsAgreement, SocialProvider? socialProvider
 });
 
 
@@ -368,11 +368,12 @@ class _$LoginDataCopyWithImpl<$Res>
 
 /// Create a copy of LoginData
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? userId = null,Object? role = null,Object? createdProfile = null,Object? socialProvider = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? userId = null,Object? role = null,Object? createdProfile = null,Object? requiresTermsAgreement = null,Object? socialProvider = freezed,}) {
   return _then(LoginData(
 userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as int,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
 as Role,createdProfile: null == createdProfile ? _self.createdProfile : createdProfile // ignore: cast_nullable_to_non_nullable
+as bool,requiresTermsAgreement: null == requiresTermsAgreement ? _self.requiresTermsAgreement : requiresTermsAgreement // ignore: cast_nullable_to_non_nullable
 as bool,socialProvider: freezed == socialProvider ? _self.socialProvider : socialProvider // ignore: cast_nullable_to_non_nullable
 as SocialProvider?,
   ));
@@ -459,10 +460,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int userId,  Role role, @JsonKey(name: 'isCreatedProfile')  bool createdProfile,  SocialProvider? socialProvider)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int userId,  Role role, @JsonKey(name: 'isCreatedProfile')  bool createdProfile,  bool requiresTermsAgreement,  SocialProvider? socialProvider)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LoginData() when $default != null:
-return $default(_that.userId,_that.role,_that.createdProfile,_that.socialProvider);case _:
+return $default(_that.userId,_that.role,_that.createdProfile,_that.requiresTermsAgreement,_that.socialProvider);case _:
   return orElse();
 
 }
@@ -480,10 +481,10 @@ return $default(_that.userId,_that.role,_that.createdProfile,_that.socialProvide
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int userId,  Role role, @JsonKey(name: 'isCreatedProfile')  bool createdProfile,  SocialProvider? socialProvider)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int userId,  Role role, @JsonKey(name: 'isCreatedProfile')  bool createdProfile,  bool requiresTermsAgreement,  SocialProvider? socialProvider)  $default,) {final _that = this;
 switch (_that) {
 case _LoginData():
-return $default(_that.userId,_that.role,_that.createdProfile,_that.socialProvider);case _:
+return $default(_that.userId,_that.role,_that.createdProfile,_that.requiresTermsAgreement,_that.socialProvider);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -500,10 +501,10 @@ return $default(_that.userId,_that.role,_that.createdProfile,_that.socialProvide
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int userId,  Role role, @JsonKey(name: 'isCreatedProfile')  bool createdProfile,  SocialProvider? socialProvider)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int userId,  Role role, @JsonKey(name: 'isCreatedProfile')  bool createdProfile,  bool requiresTermsAgreement,  SocialProvider? socialProvider)?  $default,) {final _that = this;
 switch (_that) {
 case _LoginData() when $default != null:
-return $default(_that.userId,_that.role,_that.createdProfile,_that.socialProvider);case _:
+return $default(_that.userId,_that.role,_that.createdProfile,_that.requiresTermsAgreement,_that.socialProvider);case _:
   return null;
 
 }
@@ -515,12 +516,13 @@ return $default(_that.userId,_that.role,_that.createdProfile,_that.socialProvide
 @JsonSerializable()
 
 class _LoginData implements LoginData {
-  const _LoginData({required this.userId, required this.role, @JsonKey(name: 'isCreatedProfile') required this.createdProfile, this.socialProvider});
+  const _LoginData({required this.userId, required this.role, @JsonKey(name: 'isCreatedProfile') required this.createdProfile, this.requiresTermsAgreement = false, this.socialProvider});
   factory _LoginData.fromJson(Map<String, dynamic> json) => _$LoginDataFromJson(json);
 
 @override final  int userId;
 @override final  Role role;
 @override@JsonKey(name: 'isCreatedProfile') final  bool createdProfile;
+@override@JsonKey() final  bool requiresTermsAgreement;
 @override final  SocialProvider? socialProvider;
 
 /// Create a copy of LoginData
@@ -536,18 +538,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoginData&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.role, role) || other.role == role)&&(identical(other.createdProfile, createdProfile) || other.createdProfile == createdProfile)&&(identical(other.socialProvider, socialProvider) || other.socialProvider == socialProvider));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoginData&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.role, role) || other.role == role)&&(identical(other.createdProfile, createdProfile) || other.createdProfile == createdProfile)&&(identical(other.requiresTermsAgreement, requiresTermsAgreement) || other.requiresTermsAgreement == requiresTermsAgreement)&&(identical(other.socialProvider, socialProvider) || other.socialProvider == socialProvider));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,userId,role,createdProfile,socialProvider);
+    return Object.hash(runtimeType,userId,role,createdProfile,requiresTermsAgreement,socialProvider);
 }
 
 @override
 String toString() {
-    return 'LoginData(userId: $userId, role: $role, createdProfile: $createdProfile, socialProvider: $socialProvider)';
+    return 'LoginData(userId: $userId, role: $role, createdProfile: $createdProfile, requiresTermsAgreement: $requiresTermsAgreement, socialProvider: $socialProvider)';
 }
 
 
@@ -558,7 +560,7 @@ abstract mixin class _$LoginDataCopyWith<$Res> implements $LoginDataCopyWith<$Re
   factory _$LoginDataCopyWith(_LoginData value, $Res Function(_LoginData) _then) = __$LoginDataCopyWithImpl;
 @override @useResult
 $Res call({
- int userId, Role role,@JsonKey(name: 'isCreatedProfile') bool createdProfile, SocialProvider? socialProvider
+ int userId, Role role,@JsonKey(name: 'isCreatedProfile') bool createdProfile, bool requiresTermsAgreement, SocialProvider? socialProvider
 });
 
 
@@ -575,11 +577,12 @@ class __$LoginDataCopyWithImpl<$Res>
 
 /// Create a copy of LoginData
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? userId = null,Object? role = null,Object? createdProfile = null,Object? socialProvider = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? userId = null,Object? role = null,Object? createdProfile = null,Object? requiresTermsAgreement = null,Object? socialProvider = freezed,}) {
   return _then(_LoginData(
 userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as int,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
 as Role,createdProfile: null == createdProfile ? _self.createdProfile : createdProfile // ignore: cast_nullable_to_non_nullable
+as bool,requiresTermsAgreement: null == requiresTermsAgreement ? _self.requiresTermsAgreement : requiresTermsAgreement // ignore: cast_nullable_to_non_nullable
 as bool,socialProvider: freezed == socialProvider ? _self.socialProvider : socialProvider // ignore: cast_nullable_to_non_nullable
 as SocialProvider?,
   ));

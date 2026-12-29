@@ -12,6 +12,7 @@ import 'package:beatit_front_app/src/core/theme/app_theme.dart';
 import 'package:beatit_front_app/src/domain/auth/model/login/auth_session.dart';
 import 'package:beatit_front_app/src/domain/auth/provider/auth_provider.dart';
 import 'package:beatit_front_app/src/domain/auth/util/login_error_message.dart';
+import 'package:beatit_front_app/src/domain/auth/util/terms_agreement.dart';
 import 'package:beatit_front_app/src/domain/auth/widget/social_login_button.dart';
 import 'package:beatit_front_app/src/domain/auth/widget/text_link_button.dart';
 import 'package:beatit_front_app/src/domain/auth/view/auth/signin_page.dart';
@@ -53,7 +54,14 @@ class _SignupSelectPageState extends ConsumerState<SignupSelectPage> {
     await ref.read(authProvider.notifier).loginWithKakao();
   }
 
-  void _handleSocialLoginSuccess(AuthSession session) {
+  Future<void> _handleSocialLoginSuccess(AuthSession session) async {
+    final isAgreed = await ensureTermsAgreed(
+      context: context,
+      ref: ref,
+      session: session,
+    );
+    if (!mounted || !isAgreed) return;
+
     if (session.createdProfile) {
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const MainShell()),

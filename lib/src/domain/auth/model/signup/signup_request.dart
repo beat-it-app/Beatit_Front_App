@@ -9,6 +9,9 @@ abstract class SignupRequest with _$SignupRequest {
     required String identifier,
     required String password,
     required String email,
+    required bool termsAgreed,
+    required bool ageConfirmed,
+    required String termsVersion,
   }) = _SignupRequest;
 
   factory SignupRequest.fromJson(Map<String, dynamic> json) =>

@@ -41,6 +41,7 @@ abstract class LoginData with _$LoginData {
     required int userId,
     required Role role,
     @JsonKey(name: 'isCreatedProfile') required bool createdProfile,
+    @Default(false) bool requiresTermsAgreement,
     SocialProvider? socialProvider,
   }) = _LoginData;
 
