@@ -93,6 +93,7 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
       name: member.name,
       userPublicId: id,
       isBlocked: _blockedUserIds.contains(id),
+      isMe: member.isMe,
       onViewProfile: (source) =>
           PicturePreviewPage.openProfile(context, source),
       profileImageUrl: member.profileImageUrl,
@@ -111,7 +112,13 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
         _blockedMembers.remove(id);
       });
     }
+    if (isBlocked != null) await _refreshMembers();
   }
+
+  /// 차단한 멤버는 서버 목록에서 제외되므로 차단 상태가 바뀌면 다시 조회한다.
+  Future<void> _refreshMembers() => ref
+      .read(teamMemberProvider.notifier)
+      .fetchMembers(query: _searchController.text);
 
   Future<void> _openBlockList() async {
     await Navigator.of(context).push(
@@ -128,7 +135,7 @@ class _TeamMemberPageState extends ConsumerState<TeamMemberPage> {
       ),
     );
     if (!mounted) return;
-    await _syncBlockedUsers();
+    await Future.wait([_syncBlockedUsers(), _refreshMembers()]);
   }
 
   void _startEditing(String mode, List<TeamMemberModel> members) {

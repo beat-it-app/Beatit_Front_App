@@ -26,9 +26,10 @@ class TeamMemberApi {
     try {
       final response = await _dio.get(
         '/teams/members',
-        queryParameters: query != null && query.isNotEmpty
-            ? {'query': query}
-            : null,
+        queryParameters: {
+          if (query != null && query.isNotEmpty) 'query': query,
+          'size': 100,
+        },
       );
 
       final data = response.data;

@@ -79,6 +79,9 @@ _ScheduleDetailParticipant _$ScheduleDetailParticipantFromJson(
 ) => _ScheduleDetailParticipant(
   scheduleParticipantId: (json['scheduleParticipantId'] as num).toInt(),
   userId: (json['userId'] as num).toInt(),
+  name: json['name'] as String? ?? '알 수 없음',
+  profileImageUrl: json['profileImageUrl'] as String?,
+  userPublicId: json['userPublicId'] as String? ?? '',
 );
 
 Map<String, dynamic> _$ScheduleDetailParticipantToJson(
@@ -86,6 +89,9 @@ Map<String, dynamic> _$ScheduleDetailParticipantToJson(
 ) => <String, dynamic>{
   'scheduleParticipantId': instance.scheduleParticipantId,
   'userId': instance.userId,
+  'name': instance.name,
+  'profileImageUrl': instance.profileImageUrl,
+  'userPublicId': instance.userPublicId,
 };
 
 _ScheduleDetailFile _$ScheduleDetailFileFromJson(Map<String, dynamic> json) =>

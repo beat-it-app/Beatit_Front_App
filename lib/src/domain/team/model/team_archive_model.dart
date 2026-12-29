@@ -2,6 +2,7 @@ class TeamArchiveItemModel {
   final int archiveId;
   final int teamId;
   final int writerId;
+  final String writerName;
   final String title;
   final String? roadAddress;
   final String? archiveImageUrl;
@@ -12,6 +13,7 @@ class TeamArchiveItemModel {
     required this.archiveId,
     required this.teamId,
     required this.writerId,
+    required this.writerName,
     required this.title,
     this.roadAddress,
     this.archiveImageUrl,
@@ -24,6 +26,7 @@ class TeamArchiveItemModel {
       archiveId: json['archiveId'] as int? ?? 0,
       teamId: json['teamId'] as int? ?? 0,
       writerId: json['writerId'] as int? ?? 0,
+      writerName: json['writerName'] as String? ?? '알 수 없음',
       title: json['title'] as String? ?? '',
       roadAddress: json['roadAddress'] as String?,
       archiveImageUrl: json['archiveImageUrl'] as String?,
@@ -37,6 +40,7 @@ class TeamArchiveItemModel {
       'archiveId': archiveId,
       'teamId': teamId,
       'writerId': writerId,
+      'writerName': writerName,
       'title': title,
       'roadAddress': roadAddress,
       'archiveImageUrl': archiveImageUrl,

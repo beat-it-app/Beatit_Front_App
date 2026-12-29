@@ -1,6 +1,5 @@
 import 'dart:core';
 
-import 'package:beatit_front_app/src/core/utils/app_date_time_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -9,10 +8,10 @@ import 'package:beatit_front_app/src/core/extensions/app_gray_colors.dart';
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
-import 'package:beatit_front_app/src/core/utils/should_show_updated_at.dart';
 import 'package:beatit_front_app/src/core/widgets/appbars/app_top_appbar.dart';
 import 'package:beatit_front_app/src/core/widgets/dropdowns/app_dropdown_list.dart';
 import 'package:beatit_front_app/src/core/widgets/popups/app_popup.dart';
+import 'package:beatit_front_app/src/core/widgets/writer/app_writer_info.dart';
 import 'package:beatit_front_app/src/domain/etc/provider/location_detail_provider.dart';
 import 'package:beatit_front_app/src/domain/etc/view/location_map_preview_page.dart';
 import 'package:beatit_front_app/src/domain/etc/view/picture_preview_page.dart';
@@ -202,30 +201,10 @@ class _TeamArchiveDetailPageState extends ConsumerState<TeamArchiveDetailPage> {
     );
   }
 
-  String _formatDateTime(String? raw) {
-    if (raw == null || raw.isEmpty) return '';
-    try {
-      return AppDateTimeFormatter.formatDateTime(DateTime.parse(raw));
-    } catch (_) {
-      return raw;
-    }
-  }
-
   String _formatRating(double rating) {
     return rating % 1 == 0
         ? rating.toInt().toString()
         : rating.toStringAsFixed(1);
-  }
-
-  bool _isUpdated(String? createdAt, String? updatedAt) {
-    if (createdAt == null || updatedAt == null) return false;
-    if (createdAt.trim().isEmpty || updatedAt.trim().isEmpty) return false;
-
-    final created = DateTime.tryParse(createdAt);
-    final updated = DateTime.tryParse(updatedAt);
-    if (created == null || updated == null) return false;
-
-    return shouldShowUpdatedAt(created, updated);
   }
 
   Future<bool> _addComment(
@@ -694,31 +673,16 @@ class _TeamArchiveDetailPageState extends ConsumerState<TeamArchiveDetailPage> {
                                 letterSpacing: -0.68,
                               ),
                             ),
-                            const SizedBox(height: AppSpacing.x4),
+                            const SizedBox(height: AppSpacing.x16),
 
-                            // 2. 작성일 / 최종수정일
-                            Row(
-                              children: [
-                                Text(
-                                  _formatDateTime(detail.createdAt),
-                                  style: FontStyles.reg14.copyWith(
-                                    color: context.grays.gray4,
-                                  ),
-                                ),
-                                if (_isUpdated(
-                                  detail.createdAt,
-                                  detail.updatedAt,
-                                )) ...[
-                                  Text(
-                                    ' ｜ 최종수정일 ${_formatDateTime(detail.updatedAt)}',
-                                    style: FontStyles.reg14.copyWith(
-                                      color: context.grays.gray5,
-                                    ),
-                                  ),
-                                ],
-                              ],
+                            // 2. 작성자 / 작성일 / 최종수정일
+                            AppWriterInfo(
+                              name: detail.writerName,
+                              profileImageUrl: detail.writerProfileImageUrl,
+                              createdAt: DateTime.tryParse(detail.createdAt),
+                              updatedAt: DateTime.tryParse(detail.updatedAt),
                             ),
-                            const SizedBox(height: AppSpacing.x10),
+                            const SizedBox(height: AppSpacing.x16),
 
                             // 3. 평점 & 뱃지
                             Row(

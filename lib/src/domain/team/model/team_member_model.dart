@@ -4,6 +4,7 @@ class TeamMemberModel {
   final String? profileImageUrl;
   final String teamRole;
   final String? position;
+  final bool isMe;
 
   TeamMemberModel({
     required this.userPublicId,
@@ -11,6 +12,7 @@ class TeamMemberModel {
     this.profileImageUrl,
     required this.teamRole,
     this.position,
+    this.isMe = false,
   });
 
   bool get isLeader => teamRole == 'LEADER';
@@ -39,6 +41,7 @@ class TeamMemberModel {
           (json['profileImageUrl'] ?? json['profile_image_url']) as String?,
       teamRole: json['teamRole'] as String? ?? 'MEMBER',
       position: json['position'] as String?,
+      isMe: json['isMe'] == true,
     );
   }
 
@@ -55,6 +58,7 @@ class TeamMemberModel {
       profileImageUrl: profileImageUrl ?? this.profileImageUrl,
       teamRole: teamRole ?? this.teamRole,
       position: position ?? this.position,
+      isMe: isMe,
     );
   }
 }

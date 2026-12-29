@@ -1,3 +1,4 @@
+import 'package:beatit_front_app/src/core/network/block_api.dart';
 import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/utils/app_date_time_formatter.dart';
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
@@ -314,6 +315,7 @@ class _CalCreatePageState extends ConsumerState<CalCreatePage> {
     }
 
     await ref.read(memberSelectionProvider.notifier).loadMembers(force: true);
+    final blockedUserIds = await _loadBlockedUserIds();
     if (!mounted) return;
 
     final memberState = ref.read(memberSelectionProvider);
@@ -327,10 +329,12 @@ class _CalCreatePageState extends ConsumerState<CalCreatePage> {
           final member = membersByUserId[participant.userId];
           if (member == null) {
             return _SelectedMember(
-              userPublicId: '',
+              userPublicId: participant.userPublicId,
               userId: participant.userId,
-              name: '사용자 ${participant.userId}',
+              name: participant.name,
               part: '멤버',
+              profileImageUrl: participant.profileImageUrl,
+              isBlocked: blockedUserIds.contains(participant.userPublicId),
             );
           }
 
@@ -359,6 +363,15 @@ class _CalCreatePageState extends ConsumerState<CalCreatePage> {
         ..addAll(hydratedMembers);
       _isLoadingInitialMembers = false;
     });
+  }
+
+  Future<Set<String>> _loadBlockedUserIds() async {
+    try {
+      final users = await ref.read(blockApiProvider).getBlockedUsers();
+      return users.map((user) => user.userPublicId).toSet();
+    } catch (_) {
+      return const <String>{};
+    }
   }
 
   Future<bool> _confirmDiscardIfNeeded() async {
@@ -696,9 +709,15 @@ class _CalCreatePageState extends ConsumerState<CalCreatePage> {
       return;
     }
 
+    // 차단한 참여자는 선택 화면에 나오지 않으므로 그대로 유지한다.
+    final blockedMembers = _selectedMembers
+        .where((member) => member.isBlocked)
+        .toList(growable: false);
+
     setState(() {
       _selectedMembers
         ..clear()
+        ..addAll(blockedMembers)
         ..addAll(
           selected.map(
             (member) => _SelectedMember(
@@ -1728,6 +1747,7 @@ class _SelectedMember {
     required this.part,
     this.userId,
     this.profileImageUrl,
+    this.isBlocked = false,
   });
 
   final String userPublicId;
@@ -1739,6 +1759,7 @@ class _SelectedMember {
   final String name;
   final String part;
   final String? profileImageUrl;
+  final bool isBlocked;
 }
 
 class _SelectedMusic {
