@@ -43,6 +43,24 @@ class _SigninPageState extends ConsumerState<SigninPage> {
         passwordController.text.isNotEmpty;
   }
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _resumeTermsAgreement(),
+    );
+  }
+
+  /// 자동 로그인됐지만 약관에 동의하지 않은 상태면 동의부터 이어서 받는다.
+  void _resumeTermsAgreement() {
+    if (!mounted) return;
+
+    final session = ref.read(authProvider).asData?.value;
+    if (session != null && session.requiresTermsAgreement) {
+      _handleLoginSuccess(session);
+    }
+  }
+
   Future<void> _login() async {
     setState(() {
       _idErrorText = null;

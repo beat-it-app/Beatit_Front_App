@@ -8,7 +8,6 @@ import 'package:beatit_front_app/src/core/theme/app_theme.dart';
 import 'package:beatit_front_app/src/core/widgets/popups/app_popup.dart';
 import 'package:beatit_front_app/src/domain/auth/model/login/auth_session.dart';
 import 'package:beatit_front_app/src/domain/auth/provider/auth_provider.dart';
-import 'package:beatit_front_app/src/domain/auth/util/terms_agreement.dart';
 import 'package:beatit_front_app/src/domain/auth/view/auth/signin_page.dart';
 import 'package:beatit_front_app/src/domain/auth/view/profile/create_profile_page.dart';
 import 'package:flutter/material.dart';
@@ -105,16 +104,7 @@ class _AuthSplashPageState extends ConsumerState<AuthSplashPage>
       }
 
       if (!ref.read(authProvider).hasError) {
-        final isAgreed =
-            session == null ||
-            await ensureTermsAgreed(
-              context: context,
-              ref: ref,
-              session: session,
-            );
-        if (!mounted) return;
-
-        _navigateAfterSplash(isAgreed ? session : null);
+        _navigateAfterSplash(session);
         return;
       }
 
@@ -144,7 +134,8 @@ class _AuthSplashPageState extends ConsumerState<AuthSplashPage>
   void _navigateAfterSplash(AuthSession? session) {
     final Widget nextPage;
 
-    if (session == null) {
+    // 약관 동의가 필요하면 로그인 화면에서 바텀시트를 띄운다.
+    if (session == null || session.requiresTermsAgreement) {
       nextPage = const SigninPage();
     } else if (session.createdProfile) {
       nextPage = const MainShell();
