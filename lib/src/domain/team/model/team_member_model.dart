@@ -4,6 +4,7 @@ class TeamMemberModel {
   final String? profileImageUrl;
   final String teamRole;
   final String? position;
+  final bool isMe;
 
   TeamMemberModel({
     required this.userPublicId,
@@ -11,11 +12,25 @@ class TeamMemberModel {
     this.profileImageUrl,
     required this.teamRole,
     this.position,
+    this.isMe = false,
   });
 
   bool get isLeader => teamRole == 'LEADER';
 
   bool get isManager => teamRole == 'MANAGER';
+
+  /// 일반 멤버는 역할 라벨을 표시하지 않는다.
+  String? get roleLabel => isLeader
+      ? '대표'
+      : isManager
+      ? '운영진'
+      : null;
+
+  /// 포지션이 없거나 미지정이면 null
+  String? get displayPosition {
+    final value = position?.trim();
+    return value == null || value.isEmpty || value == '미지정' ? null : value;
+  }
 
   factory TeamMemberModel.fromJson(Map<String, dynamic> json) {
     return TeamMemberModel(
@@ -26,6 +41,7 @@ class TeamMemberModel {
           (json['profileImageUrl'] ?? json['profile_image_url']) as String?,
       teamRole: json['teamRole'] as String? ?? 'MEMBER',
       position: json['position'] as String?,
+      isMe: json['isMe'] == true,
     );
   }
 
@@ -42,6 +58,7 @@ class TeamMemberModel {
       profileImageUrl: profileImageUrl ?? this.profileImageUrl,
       teamRole: teamRole ?? this.teamRole,
       position: position ?? this.position,
+      isMe: isMe,
     );
   }
 }

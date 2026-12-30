@@ -120,6 +120,7 @@ class ChatApi {
                 fieldName: 'messageId',
               ),
               senderId: _requireInt(message['senderId'], fieldName: 'senderId'),
+              senderPublicId: message['senderPublicId']?.toString(),
               senderName: message['senderName']?.toString() ?? '알 수 없는 사용자',
               profileImageUrl: message['profileImageUrl']?.toString(),
               content: message['content']?.toString() ?? '',

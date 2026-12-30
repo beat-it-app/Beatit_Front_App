@@ -1,6 +1,5 @@
 import 'dart:core';
 
-import 'package:beatit_front_app/src/core/utils/app_date_time_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -9,13 +8,15 @@ import 'package:beatit_front_app/src/core/extensions/app_gray_colors.dart';
 import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
 import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
-import 'package:beatit_front_app/src/core/utils/should_show_updated_at.dart';
 import 'package:beatit_front_app/src/core/widgets/appbars/app_top_appbar.dart';
 import 'package:beatit_front_app/src/core/widgets/dropdowns/app_dropdown_list.dart';
 import 'package:beatit_front_app/src/core/widgets/popups/app_popup.dart';
+import 'package:beatit_front_app/src/core/widgets/writer/app_writer_info.dart';
 import 'package:beatit_front_app/src/domain/etc/provider/location_detail_provider.dart';
 import 'package:beatit_front_app/src/domain/etc/view/location_map_preview_page.dart';
 import 'package:beatit_front_app/src/domain/etc/view/picture_preview_page.dart';
+import 'package:beatit_front_app/src/domain/report/model/report_target_type.dart';
+import 'package:beatit_front_app/src/domain/report/util/report_navigation.dart';
 import 'package:beatit_front_app/src/domain/etc/widget/kakao_static_map_widget.dart';
 import 'package:beatit_front_app/src/domain/team/api/team_archive_api.dart';
 import 'package:beatit_front_app/src/domain/team/model/team_archive_detail_model.dart';
@@ -159,6 +160,28 @@ class _TeamArchiveDetailPageState extends ConsumerState<TeamArchiveDetailPage> {
     );
   }
 
+  Future<void> _reportArchive() async {
+    final shouldRefresh = await openReportPage(
+      context: context,
+      ref: ref,
+      targetType: ReportTargetType.archive,
+      targetId: widget.archiveId,
+    );
+    if (!shouldRefresh || !mounted) return;
+    ref.read(teamArchiveProvider.notifier).fetchArchives();
+    Navigator.of(context).pop();
+  }
+
+  Future<void> _reportComment(TeamArchiveCommentModel comment) async {
+    final shouldRefresh = await openReportPage(
+      context: context,
+      ref: ref,
+      targetType: ReportTargetType.archiveComment,
+      targetId: comment.commentId,
+    );
+    if (shouldRefresh && mounted) await _fetchDetail(showLoading: false);
+  }
+
   void _toggleMapVisibility() {
     setState(() {
       _isMapVisible = !_isMapVisible;
@@ -178,30 +201,10 @@ class _TeamArchiveDetailPageState extends ConsumerState<TeamArchiveDetailPage> {
     );
   }
 
-  String _formatDateTime(String? raw) {
-    if (raw == null || raw.isEmpty) return '';
-    try {
-      return AppDateTimeFormatter.formatDateTime(DateTime.parse(raw));
-    } catch (_) {
-      return raw;
-    }
-  }
-
   String _formatRating(double rating) {
     return rating % 1 == 0
         ? rating.toInt().toString()
         : rating.toStringAsFixed(1);
-  }
-
-  bool _isUpdated(String? createdAt, String? updatedAt) {
-    if (createdAt == null || updatedAt == null) return false;
-    if (createdAt.trim().isEmpty || updatedAt.trim().isEmpty) return false;
-
-    final created = DateTime.tryParse(createdAt);
-    final updated = DateTime.tryParse(updatedAt);
-    if (created == null || updated == null) return false;
-
-    return shouldShowUpdatedAt(created, updated);
   }
 
   Future<bool> _addComment(
@@ -573,69 +576,75 @@ class _TeamArchiveDetailPageState extends ConsumerState<TeamArchiveDetailPage> {
         locationData?.latitude != null && locationData?.longitude != null;
 
     return Scaffold(
-      appBar: detail.isWriter
-          ? AppTopAppBar.backMore(
-              onBackPressed: () => Navigator.pop(context),
-              moreMenuOffset: const Offset(-20, 56),
-              moreMenuItems: [
-                AppDropdownItem(
-                  label: '수정하기',
-                  onPressed: () async {
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            TeamArchiveUpdatePage(detail: detail),
-                      ),
-                    );
+      appBar: AppTopAppBar.backMore(
+        onBackPressed: () => Navigator.pop(context),
+        moreMenuOffset: const Offset(-16, 40),
+        moreMenuItems: [
+          if (detail.isWriter) ...[
+            AppDropdownItem(
+              label: '수정하기',
+              onPressed: () async {
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => TeamArchiveUpdatePage(detail: detail),
+                  ),
+                );
 
-                    if (mounted) {
-                      await _fetchDetail(showLoading: false);
-                      ref.read(teamArchiveProvider.notifier).fetchArchives();
-                    }
-                  },
-                ),
-                AppDropdownItem(
-                  label: '삭제하기',
-                  onPressed: () async {
-                    try {
-                      final confirmed = await AppPopup.show(
-                        context,
-                        title: '정말 삭제하시겠습니까?',
-                        content: '삭제된 게시물은\n복구할 수 없습니다.',
-                        warningType: WarningType.triangle,
-                        contentType: ContentType.small,
-                        buttonNum: ButtonNum.two,
-                        buttonSymmetric: ButtonSymmetric.horizontal,
-                        confirmText: '확인',
-                        cancelText: '취소',
-                        confirmTask: () => ref
-                            .read(teamArchiveApiProvider)
-                            .deleteArchive(widget.archiveId),
-                      );
+                if (mounted) {
+                  await _fetchDetail(showLoading: false);
+                  ref.read(teamArchiveProvider.notifier).fetchArchives();
+                }
+              },
+            ),
+            AppDropdownItem(
+              label: '삭제하기',
+              onPressed: () async {
+                try {
+                  final confirmed = await AppPopup.show(
+                    context,
+                    title: '정말 삭제하시겠습니까?',
+                    content: '삭제된 게시물은\n복구할 수 없습니다.',
+                    warningType: WarningType.triangle,
+                    contentType: ContentType.small,
+                    buttonNum: ButtonNum.two,
+                    buttonSymmetric: ButtonSymmetric.horizontal,
+                    confirmText: '확인',
+                    cancelText: '취소',
+                    confirmTask: () => ref
+                        .read(teamArchiveApiProvider)
+                        .deleteArchive(widget.archiveId),
+                  );
 
-                      if (confirmed != true || !mounted) return;
-                      ref.read(teamArchiveProvider.notifier).fetchArchives();
+                  if (confirmed != true || !mounted) return;
+                  ref.read(teamArchiveProvider.notifier).fetchArchives();
 
-                      if (!context.mounted) return;
-                      Navigator.pushAndRemoveUntil(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const TeamArchiveListPage(),
-                        ),
-                        (route) => route.isFirst,
-                      );
-                    } catch (e) {
-                      if (!context.mounted) return;
-                      ScaffoldMessenger.of(
-                        context,
-                      ).showSnackBar(SnackBar(content: Text('삭제에 실패했습니다: $e')));
-                    }
-                  },
-                ),
-              ],
-            )
-          : AppTopAppBar.backOnly(onBackPressed: () => Navigator.pop(context)),
+                  if (!context.mounted) return;
+                  Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const TeamArchiveListPage(),
+                    ),
+                    (route) => route.isFirst,
+                  );
+                } catch (e) {
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text('삭제에 실패했습니다: $e')));
+                }
+              },
+            ),
+          ] else
+            AppDropdownItem(
+              label: '신고하기',
+              svgLink: 'assets/icons/core/report.svg',
+              svgAtEnd: true,
+              svgSize: 20,
+              onPressed: _reportArchive,
+            ),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: [
@@ -664,31 +673,16 @@ class _TeamArchiveDetailPageState extends ConsumerState<TeamArchiveDetailPage> {
                                 letterSpacing: -0.68,
                               ),
                             ),
-                            const SizedBox(height: AppSpacing.x4),
+                            const SizedBox(height: AppSpacing.x16),
 
-                            // 2. 작성일 / 최종수정일
-                            Row(
-                              children: [
-                                Text(
-                                  _formatDateTime(detail.createdAt),
-                                  style: FontStyles.reg14.copyWith(
-                                    color: context.grays.gray4,
-                                  ),
-                                ),
-                                if (_isUpdated(
-                                  detail.createdAt,
-                                  detail.updatedAt,
-                                )) ...[
-                                  Text(
-                                    ' ｜ 최종수정일 ${_formatDateTime(detail.updatedAt)}',
-                                    style: FontStyles.reg14.copyWith(
-                                      color: context.grays.gray5,
-                                    ),
-                                  ),
-                                ],
-                              ],
+                            // 2. 작성자 / 작성일 / 최종수정일
+                            AppWriterInfo(
+                              name: detail.writerName,
+                              profileImageUrl: detail.writerProfileImageUrl,
+                              createdAt: DateTime.tryParse(detail.createdAt),
+                              updatedAt: DateTime.tryParse(detail.updatedAt),
                             ),
-                            const SizedBox(height: AppSpacing.x10),
+                            const SizedBox(height: AppSpacing.x16),
 
                             // 3. 평점 & 뱃지
                             Row(
@@ -1021,6 +1015,7 @@ class _TeamArchiveDetailPageState extends ConsumerState<TeamArchiveDetailPage> {
                           onReply: (comment) =>
                               _composerKey.currentState?.replyTo(comment),
                           onDelete: _deleteComment,
+                          onReport: _reportComment,
                         ),
                       ),
                     ],

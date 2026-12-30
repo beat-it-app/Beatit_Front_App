@@ -9,6 +9,7 @@ import 'package:beatit_front_app/src/core/theme/app_fonts.dart';
 import 'package:beatit_front_app/src/core/theme/app_radius.dart';
 import 'package:beatit_front_app/src/core/theme/app_spacing.dart';
 import 'package:beatit_front_app/src/core/utils/app_date_time_formatter.dart';
+import 'package:beatit_front_app/src/core/widgets/bottomsheets/app_profile_bottomsheet.dart';
 import 'package:beatit_front_app/src/core/widgets/dropdowns/app_dropdown_list.dart';
 import 'package:beatit_front_app/src/core/widgets/popups/app_popup.dart';
 import 'package:beatit_front_app/src/core/widgets/popups/app_media_source_popup.dart';
@@ -33,6 +34,9 @@ import 'package:beatit_front_app/src/domain/cloud/view/cloud_other_file_preview.
 import 'package:beatit_front_app/src/domain/cloud/view/cloud_video_preview.dart';
 import 'package:beatit_front_app/src/domain/etc/model/team_member_search_result.dart';
 import 'package:beatit_front_app/src/domain/etc/view/picture_preview_page.dart';
+import 'package:beatit_front_app/src/domain/report/model/report_target_type.dart';
+import 'package:beatit_front_app/src/domain/report/util/report_navigation.dart';
+import 'package:beatit_front_app/src/domain/team/api/team_member_api.dart';
 
 class RoomChatPage extends ConsumerStatefulWidget {
   const RoomChatPage({
@@ -69,6 +73,7 @@ class _RoomChatPageState extends ConsumerState<RoomChatPage> {
   bool _isLoadingOlderPage = false;
   int? _autoFillRequestedPage;
   bool _isDownloadingChatAttachment = false;
+  bool _isOpeningProfile = false;
   ChatMessage? _latestUnseenMessage;
 
   @override
@@ -924,6 +929,8 @@ class _RoomChatPageState extends ConsumerState<RoomChatPage> {
           onImageBatchPressed: (message, batch) =>
               _openImagePreview(message, selectedBatch: batch),
           onAttachmentPressed: _openAttachmentPreview,
+          onReport: _reportMessage,
+          onProfileTap: _openProfile,
           onRetryPending: (localId) {
             ref.read(chatRoomProvider.notifier).retryAttachment(localId);
           },
@@ -935,6 +942,53 @@ class _RoomChatPageState extends ConsumerState<RoomChatPage> {
         ),
       ),
     );
+  }
+
+  Future<void> _reportMessage(ChatMessage message) async {
+    final shouldRefresh = await openReportPage(
+      context: context,
+      ref: ref,
+      targetType: ReportTargetType.chatMessage,
+      targetId: message.messageId,
+    );
+    if (shouldRefresh && mounted) _retryCurrentRoom(ref.read(chatRoomProvider));
+  }
+
+  Future<void> _openProfile(ChatMessage message) async {
+    final senderPublicId = message.senderPublicId;
+    if (senderPublicId == null || _isOpeningProfile) return;
+
+    _isOpeningProfile = true;
+    try {
+      final profile = await ref
+          .read(teamMemberApiProvider)
+          .getMemberProfile(senderPublicId);
+      if (!mounted) return;
+
+      final isBlocked = await AppProfileBottomSheet.show(
+        context,
+        name: profile.member.name,
+        userPublicId: senderPublicId,
+        isBlocked: profile.isBlocked,
+        onViewProfile: (source) =>
+            PicturePreviewPage.openProfile(context, source),
+        profileImageUrl: profile.member.profileImageUrl,
+        roleLabel: profile.member.roleLabel,
+        position: profile.member.displayPosition,
+      );
+      if (isBlocked == null || !mounted) return;
+
+      final state = ref.read(chatRoomProvider);
+      if (isBlocked && state.roomType == ChatRoomType.direct) {
+        Navigator.of(context).pop();
+      } else {
+        _retryCurrentRoom(state);
+      }
+    } on TeamMemberApiException catch (error) {
+      if (mounted) _showMessage(error.message);
+    } finally {
+      _isOpeningProfile = false;
+    }
   }
 
   void _retryCurrentRoom(ChatRoomState state) {
@@ -1164,6 +1218,8 @@ class _ChatMessageList extends StatelessWidget {
     required this.onImagePressed,
     required this.onImageBatchPressed,
     required this.onAttachmentPressed,
+    required this.onReport,
+    required this.onProfileTap,
     required this.onRetryPending,
     required this.onDeletePending,
   });
@@ -1181,6 +1237,8 @@ class _ChatMessageList extends StatelessWidget {
   final ValueChanged<ChatMessage> onImagePressed;
   final void Function(ChatMessage, List<ChatMessage>) onImageBatchPressed;
   final ValueChanged<ChatMessage> onAttachmentPressed;
+  final ValueChanged<ChatMessage> onReport;
+  final ValueChanged<ChatMessage> onProfileTap;
   final ValueChanged<String> onRetryPending;
   final ValueChanged<String> onDeletePending;
 
@@ -1348,6 +1406,8 @@ class _ChatMessageList extends StatelessWidget {
                         message.messageType != ChatMessageType.system
                     ? () => onAttachmentPressed(message)
                     : null,
+                onReport: onReport,
+                onProfileTap: onProfileTap,
               ),
               // 읽음 위치가 바뀌면 페이드 없이 즉시 표시합니다.
               if (participantCount > 2 && readersHere.isNotEmpty)

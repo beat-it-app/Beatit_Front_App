@@ -589,7 +589,7 @@ as List<DateSchedule>,
 /// @nodoc
 mixin _$DateSchedule {
 
- int get scheduleId; String get title; String get content; DateTime get startsAt; DateTime get endsAt; int? get locationId;
+ int get scheduleId; String get title; String get content; DateTime get startsAt; DateTime get endsAt; int? get locationId; String get writerName;
 /// Create a copy of DateSchedule
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -603,20 +603,20 @@ $DateScheduleCopyWith<DateSchedule> get copyWith => _$DateScheduleCopyWithImpl<D
 @override
 bool operator ==(Object other) {
   final _this = this as DateSchedule;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DateSchedule&&(identical(other.scheduleId, _this.scheduleId) || other.scheduleId == _this.scheduleId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.content, _this.content) || other.content == _this.content)&&(identical(other.startsAt, _this.startsAt) || other.startsAt == _this.startsAt)&&(identical(other.endsAt, _this.endsAt) || other.endsAt == _this.endsAt)&&(identical(other.locationId, _this.locationId) || other.locationId == _this.locationId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DateSchedule&&(identical(other.scheduleId, _this.scheduleId) || other.scheduleId == _this.scheduleId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.content, _this.content) || other.content == _this.content)&&(identical(other.startsAt, _this.startsAt) || other.startsAt == _this.startsAt)&&(identical(other.endsAt, _this.endsAt) || other.endsAt == _this.endsAt)&&(identical(other.locationId, _this.locationId) || other.locationId == _this.locationId)&&(identical(other.writerName, _this.writerName) || other.writerName == _this.writerName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as DateSchedule;
-  return Object.hash(runtimeType,_this.scheduleId,_this.title,_this.content,_this.startsAt,_this.endsAt,_this.locationId);
+  return Object.hash(runtimeType,_this.scheduleId,_this.title,_this.content,_this.startsAt,_this.endsAt,_this.locationId,_this.writerName);
 }
 
 @override
 String toString() {
   final _this = this as DateSchedule;
-  return 'DateSchedule(scheduleId: ${_this.scheduleId}, title: ${_this.title}, content: ${_this.content}, startsAt: ${_this.startsAt}, endsAt: ${_this.endsAt}, locationId: ${_this.locationId})';
+  return 'DateSchedule(scheduleId: ${_this.scheduleId}, title: ${_this.title}, content: ${_this.content}, startsAt: ${_this.startsAt}, endsAt: ${_this.endsAt}, locationId: ${_this.locationId}, writerName: ${_this.writerName})';
 }
 
 
@@ -627,7 +627,7 @@ abstract mixin class $DateScheduleCopyWith<$Res>  {
   factory $DateScheduleCopyWith(DateSchedule value, $Res Function(DateSchedule) _then) = _$DateScheduleCopyWithImpl;
 @useResult
 $Res call({
- int scheduleId, String title, String content, DateTime startsAt, DateTime endsAt, int? locationId
+ int scheduleId, String title, String content, DateTime startsAt, DateTime endsAt, int? locationId, String writerName
 });
 
 
@@ -644,7 +644,7 @@ class _$DateScheduleCopyWithImpl<$Res>
 
 /// Create a copy of DateSchedule
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? scheduleId = null,Object? title = null,Object? content = null,Object? startsAt = null,Object? endsAt = null,Object? locationId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? scheduleId = null,Object? title = null,Object? content = null,Object? startsAt = null,Object? endsAt = null,Object? locationId = freezed,Object? writerName = null,}) {
   return _then(DateSchedule(
 scheduleId: null == scheduleId ? _self.scheduleId : scheduleId // ignore: cast_nullable_to_non_nullable
 as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -652,7 +652,8 @@ as String,content: null == content ? _self.content : content // ignore: cast_nul
 as String,startsAt: null == startsAt ? _self.startsAt : startsAt // ignore: cast_nullable_to_non_nullable
 as DateTime,endsAt: null == endsAt ? _self.endsAt : endsAt // ignore: cast_nullable_to_non_nullable
 as DateTime,locationId: freezed == locationId ? _self.locationId : locationId // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,writerName: null == writerName ? _self.writerName : writerName // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
@@ -737,10 +738,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int scheduleId,  String title,  String content,  DateTime startsAt,  DateTime endsAt,  int? locationId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int scheduleId,  String title,  String content,  DateTime startsAt,  DateTime endsAt,  int? locationId,  String writerName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DateSchedule() when $default != null:
-return $default(_that.scheduleId,_that.title,_that.content,_that.startsAt,_that.endsAt,_that.locationId);case _:
+return $default(_that.scheduleId,_that.title,_that.content,_that.startsAt,_that.endsAt,_that.locationId,_that.writerName);case _:
   return orElse();
 
 }
@@ -758,10 +759,10 @@ return $default(_that.scheduleId,_that.title,_that.content,_that.startsAt,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int scheduleId,  String title,  String content,  DateTime startsAt,  DateTime endsAt,  int? locationId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int scheduleId,  String title,  String content,  DateTime startsAt,  DateTime endsAt,  int? locationId,  String writerName)  $default,) {final _that = this;
 switch (_that) {
 case _DateSchedule():
-return $default(_that.scheduleId,_that.title,_that.content,_that.startsAt,_that.endsAt,_that.locationId);case _:
+return $default(_that.scheduleId,_that.title,_that.content,_that.startsAt,_that.endsAt,_that.locationId,_that.writerName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -778,10 +779,10 @@ return $default(_that.scheduleId,_that.title,_that.content,_that.startsAt,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int scheduleId,  String title,  String content,  DateTime startsAt,  DateTime endsAt,  int? locationId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int scheduleId,  String title,  String content,  DateTime startsAt,  DateTime endsAt,  int? locationId,  String writerName)?  $default,) {final _that = this;
 switch (_that) {
 case _DateSchedule() when $default != null:
-return $default(_that.scheduleId,_that.title,_that.content,_that.startsAt,_that.endsAt,_that.locationId);case _:
+return $default(_that.scheduleId,_that.title,_that.content,_that.startsAt,_that.endsAt,_that.locationId,_that.writerName);case _:
   return null;
 
 }
@@ -793,7 +794,7 @@ return $default(_that.scheduleId,_that.title,_that.content,_that.startsAt,_that.
 @JsonSerializable()
 
 class _DateSchedule implements DateSchedule {
-  const _DateSchedule({required this.scheduleId, required this.title, required this.content, required this.startsAt, required this.endsAt, this.locationId});
+  const _DateSchedule({required this.scheduleId, required this.title, required this.content, required this.startsAt, required this.endsAt, this.locationId, this.writerName = '알 수 없음'});
   factory _DateSchedule.fromJson(Map<String, dynamic> json) => _$DateScheduleFromJson(json);
 
 @override final  int scheduleId;
@@ -802,6 +803,7 @@ class _DateSchedule implements DateSchedule {
 @override final  DateTime startsAt;
 @override final  DateTime endsAt;
 @override final  int? locationId;
+@override@JsonKey() final  String writerName;
 
 /// Create a copy of DateSchedule
 /// with the given fields replaced by the non-null parameter values.
@@ -816,18 +818,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DateSchedule&&(identical(other.scheduleId, scheduleId) || other.scheduleId == scheduleId)&&(identical(other.title, title) || other.title == title)&&(identical(other.content, content) || other.content == content)&&(identical(other.startsAt, startsAt) || other.startsAt == startsAt)&&(identical(other.endsAt, endsAt) || other.endsAt == endsAt)&&(identical(other.locationId, locationId) || other.locationId == locationId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DateSchedule&&(identical(other.scheduleId, scheduleId) || other.scheduleId == scheduleId)&&(identical(other.title, title) || other.title == title)&&(identical(other.content, content) || other.content == content)&&(identical(other.startsAt, startsAt) || other.startsAt == startsAt)&&(identical(other.endsAt, endsAt) || other.endsAt == endsAt)&&(identical(other.locationId, locationId) || other.locationId == locationId)&&(identical(other.writerName, writerName) || other.writerName == writerName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,scheduleId,title,content,startsAt,endsAt,locationId);
+    return Object.hash(runtimeType,scheduleId,title,content,startsAt,endsAt,locationId,writerName);
 }
 
 @override
 String toString() {
-    return 'DateSchedule(scheduleId: $scheduleId, title: $title, content: $content, startsAt: $startsAt, endsAt: $endsAt, locationId: $locationId)';
+    return 'DateSchedule(scheduleId: $scheduleId, title: $title, content: $content, startsAt: $startsAt, endsAt: $endsAt, locationId: $locationId, writerName: $writerName)';
 }
 
 
@@ -838,7 +840,7 @@ abstract mixin class _$DateScheduleCopyWith<$Res> implements $DateScheduleCopyWi
   factory _$DateScheduleCopyWith(_DateSchedule value, $Res Function(_DateSchedule) _then) = __$DateScheduleCopyWithImpl;
 @override @useResult
 $Res call({
- int scheduleId, String title, String content, DateTime startsAt, DateTime endsAt, int? locationId
+ int scheduleId, String title, String content, DateTime startsAt, DateTime endsAt, int? locationId, String writerName
 });
 
 
@@ -855,7 +857,7 @@ class __$DateScheduleCopyWithImpl<$Res>
 
 /// Create a copy of DateSchedule
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? scheduleId = null,Object? title = null,Object? content = null,Object? startsAt = null,Object? endsAt = null,Object? locationId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? scheduleId = null,Object? title = null,Object? content = null,Object? startsAt = null,Object? endsAt = null,Object? locationId = freezed,Object? writerName = null,}) {
   return _then(_DateSchedule(
 scheduleId: null == scheduleId ? _self.scheduleId : scheduleId // ignore: cast_nullable_to_non_nullable
 as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -863,7 +865,8 @@ as String,content: null == content ? _self.content : content // ignore: cast_nul
 as String,startsAt: null == startsAt ? _self.startsAt : startsAt // ignore: cast_nullable_to_non_nullable
 as DateTime,endsAt: null == endsAt ? _self.endsAt : endsAt // ignore: cast_nullable_to_non_nullable
 as DateTime,locationId: freezed == locationId ? _self.locationId : locationId // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,writerName: null == writerName ? _self.writerName : writerName // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 

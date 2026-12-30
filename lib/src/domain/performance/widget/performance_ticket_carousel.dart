@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/domain/performance/model/performance_detail_response_model.dart';
 import 'package:beatit_front_app/src/domain/performance/widget/performance_invitation_ticket.dart';
 import 'package:flutter/material.dart';
@@ -252,9 +253,18 @@ class _PerformanceTicketCarouselState extends State<PerformanceTicketCarousel> {
               child: SizedBox(
                 width: width,
                 height: height,
-                child: PerformanceInvitationTicket(
-                  performance: widget.performance,
-                  face: _faces[index],
+                // 중앙에서 멀어질수록 티켓 모양 위에만 검정 40%를 덮는다.
+                child: ColorFiltered(
+                  colorFilter: ColorFilter.mode(
+                    AppColor.black.withValues(
+                      alpha: 0.4 * distance.clamp(0.0, 1.0),
+                    ),
+                    BlendMode.srcATop,
+                  ),
+                  child: PerformanceInvitationTicket(
+                    performance: widget.performance,
+                    face: _faces[index],
+                  ),
                 ),
               ),
             ),

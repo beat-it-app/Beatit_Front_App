@@ -9,6 +9,8 @@ import 'package:beatit_front_app/src/core/widgets/popups/app_popup.dart';
 import 'package:beatit_front_app/src/domain/auth/api/auth_api.dart';
 import 'package:beatit_front_app/src/domain/auth/model/login/auth_session.dart';
 import 'package:beatit_front_app/src/domain/auth/provider/auth_provider.dart';
+import 'package:beatit_front_app/src/domain/auth/util/login_error_message.dart';
+import 'package:beatit_front_app/src/domain/auth/util/terms_agreement.dart';
 import 'package:beatit_front_app/src/domain/auth/view/auth/account_recovery_page.dart';
 import 'package:beatit_front_app/src/domain/auth/view/auth/signup_page.dart';
 import 'package:beatit_front_app/src/domain/auth/view/profile/create_profile_page.dart';
@@ -39,6 +41,24 @@ class _SigninPageState extends ConsumerState<SigninPage> {
   bool get _canLogin {
     return idController.text.trim().isNotEmpty &&
         passwordController.text.isNotEmpty;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _resumeTermsAgreement(),
+    );
+  }
+
+  /// 자동 로그인됐지만 약관에 동의하지 않은 상태면 동의부터 이어서 받는다.
+  void _resumeTermsAgreement() {
+    if (!mounted) return;
+
+    final session = ref.read(authProvider).asData?.value;
+    if (session != null && session.requiresTermsAgreement) {
+      _handleLoginSuccess(session);
+    }
   }
 
   Future<void> _login() async {
@@ -129,13 +149,14 @@ class _SigninPageState extends ConsumerState<SigninPage> {
     await ref.read(authProvider.notifier).loginWithApple();
   }
 
-  void _showUnsupportedSocialLogin(String providerName) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$providerName 로그인은 아직 연동되지 않았습니다.')),
+  Future<void> _handleLoginSuccess(AuthSession session) async {
+    final isAgreed = await ensureTermsAgreed(
+      context: context,
+      ref: ref,
+      session: session,
     );
-  }
+    if (!mounted || !isAgreed) return;
 
-  void _handleLoginSuccess(AuthSession session) {
     if (session.createdProfile) {
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const MainShell()),
@@ -144,9 +165,13 @@ class _SigninPageState extends ConsumerState<SigninPage> {
       return;
     }
 
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => const CreateProfilePage()));
+    final initialName = ref.read(authProvider.notifier).takeAppleFullName();
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => CreateProfilePage(initialName: initialName),
+      ),
+    );
   }
 
   Future<void> _confirmRestore() async {
@@ -192,7 +217,7 @@ class _SigninPageState extends ConsumerState<SigninPage> {
 
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(error.toString())));
+    ).showSnackBar(SnackBar(content: Text(loginErrorMessage(error))));
   }
 
   @override
@@ -384,7 +409,6 @@ class _SigninPageState extends ConsumerState<SigninPage> {
                                   variant: SocialLoginButtonVariant.circle,
                                   onPressed: _loginWithKakao,
                                 ),
-                                // 애플 로그인은 Android에서는 표시하지 않는다.
                                 if (defaultTargetPlatform !=
                                     TargetPlatform.android) ...[
                                   const SizedBox(width: AppSpacing.x12),

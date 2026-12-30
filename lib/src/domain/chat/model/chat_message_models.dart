@@ -49,6 +49,7 @@ abstract class ChatMessage with _$ChatMessage {
   const factory ChatMessage({
     required int messageId,
     required int senderId,
+    String? senderPublicId,
     required String senderName,
     String? profileImageUrl,
     required String content,
@@ -83,6 +84,7 @@ abstract class ChatMessageSendData with _$ChatMessageSendData {
     required int messageId,
     required int chatId,
     required int senderId,
+    String? senderPublicId,
     required String content,
     @JsonKey(unknownEnumValue: ChatMessageType.unknown)
     required ChatMessageType messageType,

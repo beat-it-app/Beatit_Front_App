@@ -1,5 +1,3 @@
-import 'package:beatit_front_app/src/core/extensions/app_theme_extension.dart';
-import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -14,8 +12,7 @@ import 'package:beatit_front_app/src/core/widgets/inputs/app_text_field.dart';
 
 import 'package:beatit_front_app/src/domain/auth/provider/signup_provider.dart';
 import 'package:beatit_front_app/src/domain/auth/view/auth/signin_page.dart';
-import 'package:beatit_front_app/src/domain/auth/view/auth/privacy_consent_page.dart';
-import 'package:beatit_front_app/src/domain/auth/view/auth/service_consent_page.dart';
+import 'package:beatit_front_app/src/domain/auth/widget/terms_agreement_section.dart';
 
 class SignupPage extends ConsumerStatefulWidget {
   const SignupPage({super.key});
@@ -34,12 +31,10 @@ class _SignupPageState extends ConsumerState<SignupPage> {
   bool _isPasswordVisible = false;
   bool _isPasswordCheckVisible = false;
 
+  bool _isAgeConfirmed = false;
   bool _isTermsAgreed = false;
-  bool _isPrivacyAgreed = false;
 
-  bool get _isAllAgreed {
-    return _isTermsAgreed && _isPrivacyAgreed;
-  }
+  bool get _isAllAgreed => _isAgeConfirmed && _isTermsAgreed;
 
   bool get _isPasswordValid =>
       PasswordValidator.isValid(passwordController.text);
@@ -136,6 +131,8 @@ class _SignupPageState extends ConsumerState<SignupPage> {
           identifier: idController.text.trim(),
           password: passwordController.text,
           email: emailController.text.trim(),
+          termsAgreed: _isTermsAgreed,
+          ageConfirmed: _isAgeConfirmed,
         );
 
     if (!mounted || !success) {
@@ -171,55 +168,6 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     ref.read(signupProvider.notifier).onCodeChanged();
 
     setState(() {});
-  }
-
-  void _toggleAllAgreements() {
-    final nextValue = !_isAllAgreed;
-
-    setState(() {
-      _isTermsAgreed = nextValue;
-      _isPrivacyAgreed = nextValue;
-    });
-  }
-
-  void _toggleTermsAgreement() {
-    setState(() {
-      _isTermsAgreed = !_isTermsAgreed;
-    });
-  }
-
-  void _togglePrivacyAgreement() {
-    setState(() {
-      _isPrivacyAgreed = !_isPrivacyAgreed;
-    });
-  }
-
-  Future<void> _openTermsConsentPage() async {
-    final isAgreed = await Navigator.of(
-      context,
-    ).push<bool>(MaterialPageRoute(builder: (_) => const ServiceConsentPage()));
-
-    if (!mounted || isAgreed != true) {
-      return;
-    }
-
-    setState(() {
-      _isTermsAgreed = true;
-    });
-  }
-
-  Future<void> _openPrivacyConsentPage() async {
-    final isAgreed = await Navigator.of(
-      context,
-    ).push<bool>(MaterialPageRoute(builder: (_) => const PrivacyConsentPage()));
-
-    if (!mounted || isAgreed != true) {
-      return;
-    }
-
-    setState(() {
-      _isPrivacyAgreed = true;
-    });
   }
 
   @override
@@ -480,136 +428,13 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.x4,
                         ),
-                        child: Column(
-                          children: [
-                            GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: _toggleAllAgreements,
-                              child: Row(
-                                children: [
-                                  Container(
-                                    child: Container(
-                                      width: 18,
-                                      height: 18,
-                                      decoration: BoxDecoration(
-                                        color: _isAllAgreed
-                                            ? colors.primary
-                                            : context.grays.gray6,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Center(
-                                        child: SvgPicture.asset(
-                                          'assets/icons/check/check_on.svg',
-                                          width: 9,
-                                          height: 7,
-                                          colorFilter: ColorFilter.mode(
-                                            AppColor.white,
-                                            BlendMode.srcIn,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-
-                                  const SizedBox(width: AppSpacing.x8),
-
-                                  Text('전체 동의하기', style: FontStyles.semi14),
-                                ],
-                              ),
-                            ),
-
-                            const SizedBox(height: AppSpacing.x16),
-
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: _toggleTermsAgreement,
-                                    child: Row(
-                                      children: [
-                                        SvgPicture.asset(
-                                          'assets/icons/check/check_on.svg',
-                                          colorFilter: ColorFilter.mode(
-                                            _isTermsAgreed
-                                                ? colors.primary
-                                                : context.grays.gray6,
-                                            BlendMode.srcIn,
-                                          ),
-                                        ),
-
-                                        const SizedBox(width: AppSpacing.x8),
-
-                                        Text(
-                                          '서비스 이용약관',
-                                          style: FontStyles.semi14,
-                                        ),
-
-                                        const SizedBox(width: AppSpacing.x4),
-
-                                        Text(
-                                          '(필수)',
-                                          style: FontStyles.semi14.copyWith(
-                                            color: colors.primary,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-
-                                _AgreementDetailButton(
-                                  onTap: _openTermsConsentPage,
-                                ),
-                              ],
-                            ),
-
-                            const SizedBox(height: AppSpacing.x8),
-
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: _togglePrivacyAgreement,
-                                    child: Row(
-                                      children: [
-                                        SvgPicture.asset(
-                                          'assets/icons/check/check_on.svg',
-                                          colorFilter: ColorFilter.mode(
-                                            _isPrivacyAgreed
-                                                ? colors.primary
-                                                : context.grays.gray6,
-                                            BlendMode.srcIn,
-                                          ),
-                                        ),
-
-                                        const SizedBox(width: AppSpacing.x8),
-
-                                        Text(
-                                          '개인정보 수집 및 이용 동의',
-                                          style: FontStyles.semi14,
-                                        ),
-
-                                        const SizedBox(width: AppSpacing.x4),
-
-                                        Text(
-                                          '(필수)',
-                                          style: FontStyles.semi14.copyWith(
-                                            color: colors.primary,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-
-                                _AgreementDetailButton(
-                                  onTap: _openPrivacyConsentPage,
-                                ),
-                              ],
-                            ),
-                          ],
+                        child: TermsAgreementSection(
+                          isAgeConfirmed: _isAgeConfirmed,
+                          isTermsAgreed: _isTermsAgreed,
+                          onAgeConfirmedChanged: (value) =>
+                              setState(() => _isAgeConfirmed = value),
+                          onTermsAgreedChanged: (value) =>
+                              setState(() => _isTermsAgreed = value),
                         ),
                       ),
 
@@ -693,25 +518,6 @@ class _PasswordVisibilityButton extends StatelessWidget {
         child: isVisible
             ? SvgPicture.asset('assets/icons/auth/eye_off.svg')
             : SvgPicture.asset('assets/icons/auth/eye_on.svg'),
-      ),
-    );
-  }
-}
-
-class _AgreementDetailButton extends StatelessWidget {
-  const _AgreementDetailButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: const SizedBox(
-        width: 32,
-        height: 32,
-        child: Icon(Icons.chevron_right, size: 24),
       ),
     );
   }

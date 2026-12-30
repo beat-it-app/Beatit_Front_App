@@ -1,3 +1,4 @@
+import 'package:beatit_front_app/src/core/theme/app_colors.dart';
 import 'package:beatit_front_app/src/core/utils/app_date_time_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,12 +20,14 @@ class TeamArchiveCommentList extends StatelessWidget {
     required this.canModerate,
     required this.onReply,
     required this.onDelete,
+    this.onReport,
   });
 
   final List<TeamArchiveCommentModel> comments;
   final bool canModerate;
   final ValueChanged<TeamArchiveCommentModel> onReply;
   final Future<void> Function(int commentId) onDelete;
+  final ValueChanged<TeamArchiveCommentModel>? onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +43,9 @@ class TeamArchiveCommentList extends StatelessWidget {
             comment: comment,
             canDelete: canModerate || comment.isMine,
             onReply: () => onReply(comment),
+            onReport: onReport == null || comment.isMine
+                ? null
+                : () => onReport!(comment),
             replyToName: null,
             onDelete: () => onDelete(comment.commentId),
           ),
@@ -54,6 +60,9 @@ class TeamArchiveCommentList extends StatelessWidget {
                 comment: reply,
                 canDelete: canModerate || reply.isMine,
                 onReply: () => onReply(reply),
+                onReport: onReport == null || reply.isMine
+                    ? null
+                    : () => onReport!(reply),
                 replyToName: comment.writerName,
                 onDelete: () => onDelete(reply.commentId),
               ),
@@ -73,6 +82,7 @@ class _ArchiveSwipeComment extends StatefulWidget {
     required this.onReply,
     required this.onDelete,
     required this.replyToName,
+    this.onReport,
   });
 
   final TeamArchiveCommentModel comment;
@@ -80,15 +90,27 @@ class _ArchiveSwipeComment extends StatefulWidget {
   final bool canDelete;
   final VoidCallback onReply;
   final Future<void> Function() onDelete;
+  final VoidCallback? onReport;
 
   @override
   State<_ArchiveSwipeComment> createState() => _ArchiveSwipeCommentState();
 }
 
 class _ArchiveSwipeCommentState extends State<_ArchiveSwipeComment> {
+  static const double _actionWidth = 80;
+
   bool _opened = false;
   bool _deleting = false;
   double _dragDistance = 0;
+
+  double get _actionsWidth =>
+      (widget.canDelete ? _actionWidth : 0) +
+      (widget.onReport != null ? _actionWidth : 0);
+
+  void _report() {
+    setState(() => _opened = false);
+    widget.onReport?.call();
+  }
 
   Future<void> _delete() async {
     if (_deleting) return;
@@ -114,55 +136,43 @@ class _ArchiveSwipeCommentState extends State<_ArchiveSwipeComment> {
     return ClipRect(
       child: Stack(
         children: [
-          if (widget.canDelete)
-            Positioned.fill(
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: SizedBox(
-                  width: 80,
-                  child: Material(
-                    color: context.brands.beatOrange1,
-                    child: InkWell(
-                      onTap: _delete,
-                      child: Center(
-                        child: _deleting
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : SvgPicture.asset(
-                                'assets/icons/post/waste.svg',
-                                width: 24,
-                                height: 24,
-                                colorFilter: ColorFilter.mode(
-                                  context.grays.white,
-                                  BlendMode.srcIn,
-                                ),
-                              ),
-                      ),
-                    ),
+          Positioned.fill(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (widget.onReport != null)
+                  _SwipeAction(
+                    width: _actionWidth,
+                    color: context.grays.gray1,
+                    icon: 'assets/icons/core/report.svg',
+                    iconSize: 20,
+                    label: '댓글 신고',
+                    onTap: _report,
                   ),
-                ),
-              ),
+                if (widget.canDelete)
+                  _SwipeAction(
+                    width: _actionWidth,
+                    color: context.brands.beatOrange1,
+                    icon: 'assets/icons/post/waste.svg',
+                    label: '댓글 삭제',
+                    isLoading: _deleting,
+                    onTap: _delete,
+                  ),
+              ],
             ),
+          ),
           GestureDetector(
-            behavior: HitTestBehavior.opaque,
+            behavior: HitTestBehavior.deferToChild,
             onHorizontalDragStart: (_) => _dragDistance = 0,
             onHorizontalDragUpdate: (details) {
               _dragDistance += details.delta.dx;
             },
             onHorizontalDragEnd: (_) {
-              if (!widget.canDelete || _deleting) return;
+              if (_actionsWidth == 0 || _deleting) return;
 
               if (_dragDistance < -48) {
-                if (_opened) {
-                  _delete();
-                } else {
-                  setState(() => _opened = true);
-                }
+                if (!_opened) setState(() => _opened = true);
                 return;
               }
 
@@ -172,7 +182,11 @@ class _ArchiveSwipeCommentState extends State<_ArchiveSwipeComment> {
             },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
-              transform: Matrix4.translationValues(_opened ? -80 : 0, 0, 0),
+              transform: Matrix4.translationValues(
+                _opened ? -_actionsWidth : 0,
+                0,
+                0,
+              ),
               color: colors.surface,
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.x4),
               child: Row(
@@ -362,6 +376,60 @@ class _ArchiveSwipeCommentState extends State<_ArchiveSwipeComment> {
       spans.add(TextSpan(text: visibleText.substring(cursor)));
     }
     return TextSpan(style: baseStyle, children: spans);
+  }
+}
+
+class _SwipeAction extends StatelessWidget {
+  const _SwipeAction({
+    required this.width,
+    required this.color,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.iconSize = 24,
+    this.isLoading = false,
+  });
+
+  final double width;
+  final Color color;
+  final String icon;
+  final double iconSize;
+  final String label;
+  final VoidCallback onTap;
+  final bool isLoading;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      child: Semantics(
+        button: true,
+        label: label,
+        child: Material(
+          color: color,
+          child: InkWell(
+            onTap: onTap,
+            child: Center(
+              child: isLoading
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : SvgPicture.asset(
+                      icon,
+                      width: iconSize,
+                      height: iconSize,
+                      colorFilter: const ColorFilter.mode(
+                        AppColor.white,
+                        BlendMode.srcIn,
+                      ),
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

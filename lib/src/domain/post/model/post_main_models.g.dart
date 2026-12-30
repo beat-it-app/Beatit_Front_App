@@ -115,6 +115,7 @@ _PollListItem _$PollListItemFromJson(Map<String, dynamic> json) =>
           : DateTime.parse(json['closeAt'] as String),
       pollCount: (json['pollCount'] as num).toInt(),
       isVoted: json['isVoted'] as bool,
+      writerName: json['writerName'] as String? ?? '알 수 없음',
     );
 
 Map<String, dynamic> _$PollListItemToJson(_PollListItem instance) =>
@@ -124,6 +125,7 @@ Map<String, dynamic> _$PollListItemToJson(_PollListItem instance) =>
       'closeAt': instance.closeAt?.toIso8601String(),
       'pollCount': instance.pollCount,
       'isVoted': instance.isVoted,
+      'writerName': instance.writerName,
     };
 
 _MeetitListResponse _$MeetitListResponseFromJson(Map<String, dynamic> json) =>
@@ -171,6 +173,7 @@ _MeetitListItem _$MeetitListItemFromJson(Map<String, dynamic> json) =>
         json['myResponseStatus'],
       ),
       dateOnly: json['dateOnly'] as bool,
+      writerName: json['writerName'] as String? ?? '알 수 없음',
     );
 
 Map<String, dynamic> _$MeetitListItemToJson(_MeetitListItem instance) =>
@@ -182,6 +185,7 @@ Map<String, dynamic> _$MeetitListItemToJson(_MeetitListItem instance) =>
       'myResponseStatus':
           _$MeetitMyResponseStatusEnumMap[instance.myResponseStatus]!,
       'dateOnly': instance.dateOnly,
+      'writerName': instance.writerName,
     };
 
 const _$MeetitMyResponseStatusEnumMap = {

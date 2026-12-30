@@ -521,7 +521,9 @@ class _AlternativeActionCard extends StatelessWidget {
             onPressed: onTap,
             child: Text(
               buttonText,
-              style: FontStyles.semi14.copyWith(color: AppColor.white),
+              style: FontStyles.semi14.copyWith(
+                color: context.colors.onSurface,
+              ),
             ),
           ),
         ],

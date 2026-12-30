@@ -16,6 +16,8 @@ import 'package:beatit_front_app/src/domain/post/view/poll_create_page.dart';
 import 'package:beatit_front_app/src/domain/post/widget/poll_options_preview_sheet.dart';
 import 'package:beatit_front_app/src/domain/post/widget/poll_voters_sheet.dart';
 import 'package:beatit_front_app/src/domain/etc/view/location_map_preview_page.dart';
+import 'package:beatit_front_app/src/domain/report/model/report_target_type.dart';
+import 'package:beatit_front_app/src/domain/report/util/report_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -216,6 +218,26 @@ class _PollDetailPageState extends ConsumerState<PollDetailPage> {
     }
   }
 
+  Future<void> _reportPost() async {
+    final shouldRefresh = await openReportPage(
+      context: context,
+      ref: ref,
+      targetType: ReportTargetType.poll,
+      targetId: widget.pollId,
+    );
+    if (shouldRefresh && mounted) Navigator.of(context).pop(true);
+  }
+
+  Future<void> _reportComment(PostComment comment) async {
+    final shouldRefresh = await openReportPage(
+      context: context,
+      ref: ref,
+      targetType: ReportTargetType.postComment,
+      targetId: comment.commentId,
+    );
+    if (shouldRefresh && mounted) await _load(isRefresh: true);
+  }
+
   Future<void> _confirmDelete() async {
     try {
       final confirmed = await AppPopup.show(
@@ -260,22 +282,25 @@ class _PollDetailPageState extends ConsumerState<PollDetailPage> {
       );
     }
     return Scaffold(
-      appBar: _data!.isWriter
-          ? AppTopAppBar.backMore(
-              onBackPressed: () {
-                Navigator.of(context).maybePop();
-              },
-              moreMenuOffset: const Offset(-16, 40),
-              moreMenuItems: [
-                AppDropdownItem(label: '수정하기', onPressed: _openEditPage),
-                AppDropdownItem(label: '삭제하기', onPressed: _confirmDelete),
-              ],
-            )
-          : AppTopAppBar.backOnly(
-              onBackPressed: () {
-                Navigator.of(context).maybePop();
-              },
+      appBar: AppTopAppBar.backMore(
+        onBackPressed: () {
+          Navigator.of(context).maybePop();
+        },
+        moreMenuOffset: const Offset(-16, 40),
+        moreMenuItems: [
+          if (_data!.isWriter) ...[
+            AppDropdownItem(label: '수정하기', onPressed: _openEditPage),
+            AppDropdownItem(label: '삭제하기', onPressed: _confirmDelete),
+          ] else
+            AppDropdownItem(
+              label: '신고하기',
+              svgLink: 'assets/icons/core/report.svg',
+              svgAtEnd: true,
+              svgSize: 20,
+              onPressed: _reportPost,
             ),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: [
@@ -528,6 +553,7 @@ class _PollDetailPageState extends ConsumerState<PollDetailPage> {
                           onReply: (comment) =>
                               _composerKey.currentState?.replyTo(comment),
                           onDelete: _deleteComment,
+                          onReport: _reportComment,
                         ),
                       ),
                     ],

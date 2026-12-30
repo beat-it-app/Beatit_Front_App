@@ -26,9 +26,10 @@ class TeamMemberApi {
     try {
       final response = await _dio.get(
         '/teams/members',
-        queryParameters: query != null && query.isNotEmpty
-            ? {'query': query}
-            : null,
+        queryParameters: {
+          if (query != null && query.isNotEmpty) 'query': query,
+          'size': 100,
+        },
       );
 
       final data = response.data;
@@ -51,6 +52,31 @@ class TeamMemberApi {
       throw TeamMemberApiException(
         data?['message'] ?? '멤버 목록을 불러오지 못했습니다.',
         code: data?['code']?.toString(),
+      );
+    }
+  }
+
+  /// 사용자 프로필 조회: GET /users/{userPublicId}
+  Future<({TeamMemberModel member, bool isBlocked})> getMemberProfile(
+    String userPublicId,
+  ) async {
+    try {
+      final response = await _dio.get('/users/$userPublicId');
+      final body = response.data;
+      final data = body is Map<String, dynamic> ? body['data'] : null;
+      if (data is! Map<String, dynamic>) {
+        throw TeamMemberApiException('응답 데이터 형식이 올바르지 않습니다.');
+      }
+
+      return (
+        member: TeamMemberModel.fromJson(data),
+        isBlocked: data['isBlocked'] == true,
+      );
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      throw TeamMemberApiException(
+        (data is Map ? data['message']?.toString() : null) ??
+            '프로필을 불러오지 못했습니다.',
       );
     }
   }

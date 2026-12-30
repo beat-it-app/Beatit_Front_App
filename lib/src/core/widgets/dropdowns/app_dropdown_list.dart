@@ -18,6 +18,7 @@ class AppDropdownItem {
     required this.onPressed,
     this.svgLink,
     this.svgAtEnd = false,
+    this.svgSize = 23.0,
     this.isSelected = false,
     this.enabled = true,
   });
@@ -32,6 +33,9 @@ class AppDropdownItem {
 
   /// true면 아이콘을 텍스트 앞이 아니라 오른쪽 끝에 표시
   final bool svgAtEnd;
+
+  /// 아이콘의 가로, 세로 크기
+  final double svgSize;
 
   /// 현재 드롭다운에서 선택된 항목인지 여부
   final bool isSelected;
@@ -296,8 +300,8 @@ class _AppDropdownMenuItemState extends State<_AppDropdownMenuItem> {
                     child: SvgPicture.asset(
                       widget.item.svgLink!,
                       colorFilter: ColorFilter.mode(textColor, BlendMode.srcIn),
-                      width: 23,
-                      height: 23,
+                      width: widget.item.svgSize,
+                      height: widget.item.svgSize,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.x8),
@@ -315,8 +319,8 @@ class _AppDropdownMenuItemState extends State<_AppDropdownMenuItem> {
                   SvgPicture.asset(
                     widget.item.svgLink!,
                     colorFilter: ColorFilter.mode(textColor, BlendMode.srcIn),
-                    width: 23,
-                    height: 23,
+                    width: widget.item.svgSize,
+                    height: widget.item.svgSize,
                   ),
                 ],
               ],

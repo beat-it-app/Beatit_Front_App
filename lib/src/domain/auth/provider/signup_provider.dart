@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:beatit_front_app/src/domain/auth/api/auth_api.dart';
 import 'package:beatit_front_app/src/domain/auth/model/signup/signup_request.dart';
+import 'package:beatit_front_app/src/domain/auth/model/terms_version.dart';
 import 'package:beatit_front_app/src/domain/auth/provider/auth_api_provider.dart';
 
 final signupProvider =
@@ -180,6 +181,8 @@ class SignupNotifier extends Notifier<SignupState> {
     required String identifier,
     required String password,
     required String email,
+    required bool termsAgreed,
+    required bool ageConfirmed,
   }) async {
     if (!state.isIdentifierChecked || !state.isVerified) {
       return false;
@@ -194,6 +197,9 @@ class SignupNotifier extends Notifier<SignupState> {
         identifier: identifier,
         password: password,
         email: email,
+        termsAgreed: termsAgreed,
+        ageConfirmed: ageConfirmed,
+        termsVersion: currentTermsVersion,
       );
 
       await authApi.signup(request);

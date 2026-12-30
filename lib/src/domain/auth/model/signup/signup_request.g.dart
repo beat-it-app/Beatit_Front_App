@@ -11,6 +11,9 @@ _SignupRequest _$SignupRequestFromJson(Map<String, dynamic> json) =>
       identifier: json['identifier'] as String,
       password: json['password'] as String,
       email: json['email'] as String,
+      termsAgreed: json['termsAgreed'] as bool,
+      ageConfirmed: json['ageConfirmed'] as bool,
+      termsVersion: json['termsVersion'] as String,
     );
 
 Map<String, dynamic> _$SignupRequestToJson(_SignupRequest instance) =>
@@ -18,4 +21,7 @@ Map<String, dynamic> _$SignupRequestToJson(_SignupRequest instance) =>
       'identifier': instance.identifier,
       'password': instance.password,
       'email': instance.email,
+      'termsAgreed': instance.termsAgreed,
+      'ageConfirmed': instance.ageConfirmed,
+      'termsVersion': instance.termsVersion,
     };

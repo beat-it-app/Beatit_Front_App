@@ -901,11 +901,7 @@ class _PollListItem extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.x4),
           Text(
-            _formatPollCloseText(
-              closeAt: item.closeAt,
-              isActive: isActive,
-              isUrgent: isUrgent,
-            ),
+            '${_formatPollCloseText(closeAt: item.closeAt, isActive: isActive, isUrgent: isUrgent)} · ${item.writerName}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: FontStyles.reg12.copyWith(
@@ -1022,14 +1018,28 @@ class _MeetitListItem extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.x10),
-                _PostMetaChip(
-                  firstIconPath: 'assets/icons/post/people.svg',
-                  firstText:
-                      '${item.respondedCount}/${item.totalInvitedCount}명',
-                  secondText: responseLabel,
-                  secondTextColor: hasResponded
-                      ? colorScheme.primary
-                      : context.grays.gray5,
+                Row(
+                  children: [
+                    _PostMetaChip(
+                      firstIconPath: 'assets/icons/post/people.svg',
+                      firstText:
+                          '${item.respondedCount}/${item.totalInvitedCount}명',
+                      secondText: responseLabel,
+                      secondTextColor: hasResponded
+                          ? colorScheme.primary
+                          : context.grays.gray5,
+                    ),
+                    Expanded(
+                      child: Text(
+                        ' · ${item.writerName}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: FontStyles.reg12.copyWith(
+                          color: context.grays.gray4,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

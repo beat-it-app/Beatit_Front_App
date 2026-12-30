@@ -46,6 +46,9 @@ abstract class ScheduleDetailParticipant with _$ScheduleDetailParticipant {
   const factory ScheduleDetailParticipant({
     required int scheduleParticipantId,
     required int userId,
+    @Default('알 수 없음') String name,
+    String? profileImageUrl,
+    @Default('') String userPublicId,
   }) = _ScheduleDetailParticipant;
 
   factory ScheduleDetailParticipant.fromJson(Map<String, dynamic> json) =>

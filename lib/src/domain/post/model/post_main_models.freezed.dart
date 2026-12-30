@@ -1477,7 +1477,7 @@ as bool,
 /// @nodoc
 mixin _$PollListItem {
 
- int get pollId; String get title; DateTime? get closeAt; int get pollCount;@JsonKey(name: 'isVoted') bool get isVoted;
+ int get pollId; String get title; DateTime? get closeAt; int get pollCount;@JsonKey(name: 'isVoted') bool get isVoted; String get writerName;
 /// Create a copy of PollListItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1491,20 +1491,20 @@ $PollListItemCopyWith<PollListItem> get copyWith => _$PollListItemCopyWithImpl<P
 @override
 bool operator ==(Object other) {
   final _this = this as PollListItem;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PollListItem&&(identical(other.pollId, _this.pollId) || other.pollId == _this.pollId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.closeAt, _this.closeAt) || other.closeAt == _this.closeAt)&&(identical(other.pollCount, _this.pollCount) || other.pollCount == _this.pollCount)&&(identical(other.isVoted, _this.isVoted) || other.isVoted == _this.isVoted));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PollListItem&&(identical(other.pollId, _this.pollId) || other.pollId == _this.pollId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.closeAt, _this.closeAt) || other.closeAt == _this.closeAt)&&(identical(other.pollCount, _this.pollCount) || other.pollCount == _this.pollCount)&&(identical(other.isVoted, _this.isVoted) || other.isVoted == _this.isVoted)&&(identical(other.writerName, _this.writerName) || other.writerName == _this.writerName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PollListItem;
-  return Object.hash(runtimeType,_this.pollId,_this.title,_this.closeAt,_this.pollCount,_this.isVoted);
+  return Object.hash(runtimeType,_this.pollId,_this.title,_this.closeAt,_this.pollCount,_this.isVoted,_this.writerName);
 }
 
 @override
 String toString() {
   final _this = this as PollListItem;
-  return 'PollListItem(pollId: ${_this.pollId}, title: ${_this.title}, closeAt: ${_this.closeAt}, pollCount: ${_this.pollCount}, isVoted: ${_this.isVoted})';
+  return 'PollListItem(pollId: ${_this.pollId}, title: ${_this.title}, closeAt: ${_this.closeAt}, pollCount: ${_this.pollCount}, isVoted: ${_this.isVoted}, writerName: ${_this.writerName})';
 }
 
 
@@ -1515,7 +1515,7 @@ abstract mixin class $PollListItemCopyWith<$Res>  {
   factory $PollListItemCopyWith(PollListItem value, $Res Function(PollListItem) _then) = _$PollListItemCopyWithImpl;
 @useResult
 $Res call({
- int pollId, String title, DateTime? closeAt, int pollCount,@JsonKey(name: 'isVoted') bool isVoted
+ int pollId, String title, DateTime? closeAt, int pollCount,@JsonKey(name: 'isVoted') bool isVoted, String writerName
 });
 
 
@@ -1532,14 +1532,15 @@ class _$PollListItemCopyWithImpl<$Res>
 
 /// Create a copy of PollListItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? pollId = null,Object? title = null,Object? closeAt = freezed,Object? pollCount = null,Object? isVoted = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? pollId = null,Object? title = null,Object? closeAt = freezed,Object? pollCount = null,Object? isVoted = null,Object? writerName = null,}) {
   return _then(PollListItem(
 pollId: null == pollId ? _self.pollId : pollId // ignore: cast_nullable_to_non_nullable
 as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,closeAt: freezed == closeAt ? _self.closeAt : closeAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,pollCount: null == pollCount ? _self.pollCount : pollCount // ignore: cast_nullable_to_non_nullable
 as int,isVoted: null == isVoted ? _self.isVoted : isVoted // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,writerName: null == writerName ? _self.writerName : writerName // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
@@ -1624,10 +1625,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int pollId,  String title,  DateTime? closeAt,  int pollCount, @JsonKey(name: 'isVoted')  bool isVoted)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int pollId,  String title,  DateTime? closeAt,  int pollCount, @JsonKey(name: 'isVoted')  bool isVoted,  String writerName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PollListItem() when $default != null:
-return $default(_that.pollId,_that.title,_that.closeAt,_that.pollCount,_that.isVoted);case _:
+return $default(_that.pollId,_that.title,_that.closeAt,_that.pollCount,_that.isVoted,_that.writerName);case _:
   return orElse();
 
 }
@@ -1645,10 +1646,10 @@ return $default(_that.pollId,_that.title,_that.closeAt,_that.pollCount,_that.isV
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int pollId,  String title,  DateTime? closeAt,  int pollCount, @JsonKey(name: 'isVoted')  bool isVoted)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int pollId,  String title,  DateTime? closeAt,  int pollCount, @JsonKey(name: 'isVoted')  bool isVoted,  String writerName)  $default,) {final _that = this;
 switch (_that) {
 case _PollListItem():
-return $default(_that.pollId,_that.title,_that.closeAt,_that.pollCount,_that.isVoted);case _:
+return $default(_that.pollId,_that.title,_that.closeAt,_that.pollCount,_that.isVoted,_that.writerName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1665,10 +1666,10 @@ return $default(_that.pollId,_that.title,_that.closeAt,_that.pollCount,_that.isV
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int pollId,  String title,  DateTime? closeAt,  int pollCount, @JsonKey(name: 'isVoted')  bool isVoted)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int pollId,  String title,  DateTime? closeAt,  int pollCount, @JsonKey(name: 'isVoted')  bool isVoted,  String writerName)?  $default,) {final _that = this;
 switch (_that) {
 case _PollListItem() when $default != null:
-return $default(_that.pollId,_that.title,_that.closeAt,_that.pollCount,_that.isVoted);case _:
+return $default(_that.pollId,_that.title,_that.closeAt,_that.pollCount,_that.isVoted,_that.writerName);case _:
   return null;
 
 }
@@ -1680,7 +1681,7 @@ return $default(_that.pollId,_that.title,_that.closeAt,_that.pollCount,_that.isV
 @JsonSerializable()
 
 class _PollListItem implements PollListItem {
-  const _PollListItem({required this.pollId, required this.title, this.closeAt, required this.pollCount, @JsonKey(name: 'isVoted') required this.isVoted});
+  const _PollListItem({required this.pollId, required this.title, this.closeAt, required this.pollCount, @JsonKey(name: 'isVoted') required this.isVoted, this.writerName = '알 수 없음'});
   factory _PollListItem.fromJson(Map<String, dynamic> json) => _$PollListItemFromJson(json);
 
 @override final  int pollId;
@@ -1688,6 +1689,7 @@ class _PollListItem implements PollListItem {
 @override final  DateTime? closeAt;
 @override final  int pollCount;
 @override@JsonKey(name: 'isVoted') final  bool isVoted;
+@override@JsonKey() final  String writerName;
 
 /// Create a copy of PollListItem
 /// with the given fields replaced by the non-null parameter values.
@@ -1702,18 +1704,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PollListItem&&(identical(other.pollId, pollId) || other.pollId == pollId)&&(identical(other.title, title) || other.title == title)&&(identical(other.closeAt, closeAt) || other.closeAt == closeAt)&&(identical(other.pollCount, pollCount) || other.pollCount == pollCount)&&(identical(other.isVoted, isVoted) || other.isVoted == isVoted));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PollListItem&&(identical(other.pollId, pollId) || other.pollId == pollId)&&(identical(other.title, title) || other.title == title)&&(identical(other.closeAt, closeAt) || other.closeAt == closeAt)&&(identical(other.pollCount, pollCount) || other.pollCount == pollCount)&&(identical(other.isVoted, isVoted) || other.isVoted == isVoted)&&(identical(other.writerName, writerName) || other.writerName == writerName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,pollId,title,closeAt,pollCount,isVoted);
+    return Object.hash(runtimeType,pollId,title,closeAt,pollCount,isVoted,writerName);
 }
 
 @override
 String toString() {
-    return 'PollListItem(pollId: $pollId, title: $title, closeAt: $closeAt, pollCount: $pollCount, isVoted: $isVoted)';
+    return 'PollListItem(pollId: $pollId, title: $title, closeAt: $closeAt, pollCount: $pollCount, isVoted: $isVoted, writerName: $writerName)';
 }
 
 
@@ -1724,7 +1726,7 @@ abstract mixin class _$PollListItemCopyWith<$Res> implements $PollListItemCopyWi
   factory _$PollListItemCopyWith(_PollListItem value, $Res Function(_PollListItem) _then) = __$PollListItemCopyWithImpl;
 @override @useResult
 $Res call({
- int pollId, String title, DateTime? closeAt, int pollCount,@JsonKey(name: 'isVoted') bool isVoted
+ int pollId, String title, DateTime? closeAt, int pollCount,@JsonKey(name: 'isVoted') bool isVoted, String writerName
 });
 
 
@@ -1741,14 +1743,15 @@ class __$PollListItemCopyWithImpl<$Res>
 
 /// Create a copy of PollListItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? pollId = null,Object? title = null,Object? closeAt = freezed,Object? pollCount = null,Object? isVoted = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? pollId = null,Object? title = null,Object? closeAt = freezed,Object? pollCount = null,Object? isVoted = null,Object? writerName = null,}) {
   return _then(_PollListItem(
 pollId: null == pollId ? _self.pollId : pollId // ignore: cast_nullable_to_non_nullable
 as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,closeAt: freezed == closeAt ? _self.closeAt : closeAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,pollCount: null == pollCount ? _self.pollCount : pollCount // ignore: cast_nullable_to_non_nullable
 as int,isVoted: null == isVoted ? _self.isVoted : isVoted // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,writerName: null == writerName ? _self.writerName : writerName // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
@@ -2338,7 +2341,7 @@ as bool,
 /// @nodoc
 mixin _$MeetitListItem {
 
- int get meetitId; String get title; int get totalInvitedCount; int get respondedCount; MeetitMyResponseStatus get myResponseStatus; bool get dateOnly;
+ int get meetitId; String get title; int get totalInvitedCount; int get respondedCount; MeetitMyResponseStatus get myResponseStatus; bool get dateOnly; String get writerName;
 /// Create a copy of MeetitListItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2352,20 +2355,20 @@ $MeetitListItemCopyWith<MeetitListItem> get copyWith => _$MeetitListItemCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as MeetitListItem;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MeetitListItem&&(identical(other.meetitId, _this.meetitId) || other.meetitId == _this.meetitId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.totalInvitedCount, _this.totalInvitedCount) || other.totalInvitedCount == _this.totalInvitedCount)&&(identical(other.respondedCount, _this.respondedCount) || other.respondedCount == _this.respondedCount)&&(identical(other.myResponseStatus, _this.myResponseStatus) || other.myResponseStatus == _this.myResponseStatus)&&(identical(other.dateOnly, _this.dateOnly) || other.dateOnly == _this.dateOnly));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MeetitListItem&&(identical(other.meetitId, _this.meetitId) || other.meetitId == _this.meetitId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.totalInvitedCount, _this.totalInvitedCount) || other.totalInvitedCount == _this.totalInvitedCount)&&(identical(other.respondedCount, _this.respondedCount) || other.respondedCount == _this.respondedCount)&&(identical(other.myResponseStatus, _this.myResponseStatus) || other.myResponseStatus == _this.myResponseStatus)&&(identical(other.dateOnly, _this.dateOnly) || other.dateOnly == _this.dateOnly)&&(identical(other.writerName, _this.writerName) || other.writerName == _this.writerName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as MeetitListItem;
-  return Object.hash(runtimeType,_this.meetitId,_this.title,_this.totalInvitedCount,_this.respondedCount,_this.myResponseStatus,_this.dateOnly);
+  return Object.hash(runtimeType,_this.meetitId,_this.title,_this.totalInvitedCount,_this.respondedCount,_this.myResponseStatus,_this.dateOnly,_this.writerName);
 }
 
 @override
 String toString() {
   final _this = this as MeetitListItem;
-  return 'MeetitListItem(meetitId: ${_this.meetitId}, title: ${_this.title}, totalInvitedCount: ${_this.totalInvitedCount}, respondedCount: ${_this.respondedCount}, myResponseStatus: ${_this.myResponseStatus}, dateOnly: ${_this.dateOnly})';
+  return 'MeetitListItem(meetitId: ${_this.meetitId}, title: ${_this.title}, totalInvitedCount: ${_this.totalInvitedCount}, respondedCount: ${_this.respondedCount}, myResponseStatus: ${_this.myResponseStatus}, dateOnly: ${_this.dateOnly}, writerName: ${_this.writerName})';
 }
 
 
@@ -2376,7 +2379,7 @@ abstract mixin class $MeetitListItemCopyWith<$Res>  {
   factory $MeetitListItemCopyWith(MeetitListItem value, $Res Function(MeetitListItem) _then) = _$MeetitListItemCopyWithImpl;
 @useResult
 $Res call({
- int meetitId, String title, int totalInvitedCount, int respondedCount, MeetitMyResponseStatus myResponseStatus, bool dateOnly
+ int meetitId, String title, int totalInvitedCount, int respondedCount, MeetitMyResponseStatus myResponseStatus, bool dateOnly, String writerName
 });
 
 
@@ -2393,7 +2396,7 @@ class _$MeetitListItemCopyWithImpl<$Res>
 
 /// Create a copy of MeetitListItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? meetitId = null,Object? title = null,Object? totalInvitedCount = null,Object? respondedCount = null,Object? myResponseStatus = null,Object? dateOnly = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? meetitId = null,Object? title = null,Object? totalInvitedCount = null,Object? respondedCount = null,Object? myResponseStatus = null,Object? dateOnly = null,Object? writerName = null,}) {
   return _then(MeetitListItem(
 meetitId: null == meetitId ? _self.meetitId : meetitId // ignore: cast_nullable_to_non_nullable
 as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -2401,7 +2404,8 @@ as String,totalInvitedCount: null == totalInvitedCount ? _self.totalInvitedCount
 as int,respondedCount: null == respondedCount ? _self.respondedCount : respondedCount // ignore: cast_nullable_to_non_nullable
 as int,myResponseStatus: null == myResponseStatus ? _self.myResponseStatus : myResponseStatus // ignore: cast_nullable_to_non_nullable
 as MeetitMyResponseStatus,dateOnly: null == dateOnly ? _self.dateOnly : dateOnly // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,writerName: null == writerName ? _self.writerName : writerName // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
@@ -2486,10 +2490,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int meetitId,  String title,  int totalInvitedCount,  int respondedCount,  MeetitMyResponseStatus myResponseStatus,  bool dateOnly)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int meetitId,  String title,  int totalInvitedCount,  int respondedCount,  MeetitMyResponseStatus myResponseStatus,  bool dateOnly,  String writerName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MeetitListItem() when $default != null:
-return $default(_that.meetitId,_that.title,_that.totalInvitedCount,_that.respondedCount,_that.myResponseStatus,_that.dateOnly);case _:
+return $default(_that.meetitId,_that.title,_that.totalInvitedCount,_that.respondedCount,_that.myResponseStatus,_that.dateOnly,_that.writerName);case _:
   return orElse();
 
 }
@@ -2507,10 +2511,10 @@ return $default(_that.meetitId,_that.title,_that.totalInvitedCount,_that.respond
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int meetitId,  String title,  int totalInvitedCount,  int respondedCount,  MeetitMyResponseStatus myResponseStatus,  bool dateOnly)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int meetitId,  String title,  int totalInvitedCount,  int respondedCount,  MeetitMyResponseStatus myResponseStatus,  bool dateOnly,  String writerName)  $default,) {final _that = this;
 switch (_that) {
 case _MeetitListItem():
-return $default(_that.meetitId,_that.title,_that.totalInvitedCount,_that.respondedCount,_that.myResponseStatus,_that.dateOnly);case _:
+return $default(_that.meetitId,_that.title,_that.totalInvitedCount,_that.respondedCount,_that.myResponseStatus,_that.dateOnly,_that.writerName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2527,10 +2531,10 @@ return $default(_that.meetitId,_that.title,_that.totalInvitedCount,_that.respond
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int meetitId,  String title,  int totalInvitedCount,  int respondedCount,  MeetitMyResponseStatus myResponseStatus,  bool dateOnly)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int meetitId,  String title,  int totalInvitedCount,  int respondedCount,  MeetitMyResponseStatus myResponseStatus,  bool dateOnly,  String writerName)?  $default,) {final _that = this;
 switch (_that) {
 case _MeetitListItem() when $default != null:
-return $default(_that.meetitId,_that.title,_that.totalInvitedCount,_that.respondedCount,_that.myResponseStatus,_that.dateOnly);case _:
+return $default(_that.meetitId,_that.title,_that.totalInvitedCount,_that.respondedCount,_that.myResponseStatus,_that.dateOnly,_that.writerName);case _:
   return null;
 
 }
@@ -2542,7 +2546,7 @@ return $default(_that.meetitId,_that.title,_that.totalInvitedCount,_that.respond
 @JsonSerializable()
 
 class _MeetitListItem implements MeetitListItem {
-  const _MeetitListItem({required this.meetitId, required this.title, required this.totalInvitedCount, required this.respondedCount, required this.myResponseStatus, required this.dateOnly});
+  const _MeetitListItem({required this.meetitId, required this.title, required this.totalInvitedCount, required this.respondedCount, required this.myResponseStatus, required this.dateOnly, this.writerName = '알 수 없음'});
   factory _MeetitListItem.fromJson(Map<String, dynamic> json) => _$MeetitListItemFromJson(json);
 
 @override final  int meetitId;
@@ -2551,6 +2555,7 @@ class _MeetitListItem implements MeetitListItem {
 @override final  int respondedCount;
 @override final  MeetitMyResponseStatus myResponseStatus;
 @override final  bool dateOnly;
+@override@JsonKey() final  String writerName;
 
 /// Create a copy of MeetitListItem
 /// with the given fields replaced by the non-null parameter values.
@@ -2565,18 +2570,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MeetitListItem&&(identical(other.meetitId, meetitId) || other.meetitId == meetitId)&&(identical(other.title, title) || other.title == title)&&(identical(other.totalInvitedCount, totalInvitedCount) || other.totalInvitedCount == totalInvitedCount)&&(identical(other.respondedCount, respondedCount) || other.respondedCount == respondedCount)&&(identical(other.myResponseStatus, myResponseStatus) || other.myResponseStatus == myResponseStatus)&&(identical(other.dateOnly, dateOnly) || other.dateOnly == dateOnly));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MeetitListItem&&(identical(other.meetitId, meetitId) || other.meetitId == meetitId)&&(identical(other.title, title) || other.title == title)&&(identical(other.totalInvitedCount, totalInvitedCount) || other.totalInvitedCount == totalInvitedCount)&&(identical(other.respondedCount, respondedCount) || other.respondedCount == respondedCount)&&(identical(other.myResponseStatus, myResponseStatus) || other.myResponseStatus == myResponseStatus)&&(identical(other.dateOnly, dateOnly) || other.dateOnly == dateOnly)&&(identical(other.writerName, writerName) || other.writerName == writerName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,meetitId,title,totalInvitedCount,respondedCount,myResponseStatus,dateOnly);
+    return Object.hash(runtimeType,meetitId,title,totalInvitedCount,respondedCount,myResponseStatus,dateOnly,writerName);
 }
 
 @override
 String toString() {
-    return 'MeetitListItem(meetitId: $meetitId, title: $title, totalInvitedCount: $totalInvitedCount, respondedCount: $respondedCount, myResponseStatus: $myResponseStatus, dateOnly: $dateOnly)';
+    return 'MeetitListItem(meetitId: $meetitId, title: $title, totalInvitedCount: $totalInvitedCount, respondedCount: $respondedCount, myResponseStatus: $myResponseStatus, dateOnly: $dateOnly, writerName: $writerName)';
 }
 
 
@@ -2587,7 +2592,7 @@ abstract mixin class _$MeetitListItemCopyWith<$Res> implements $MeetitListItemCo
   factory _$MeetitListItemCopyWith(_MeetitListItem value, $Res Function(_MeetitListItem) _then) = __$MeetitListItemCopyWithImpl;
 @override @useResult
 $Res call({
- int meetitId, String title, int totalInvitedCount, int respondedCount, MeetitMyResponseStatus myResponseStatus, bool dateOnly
+ int meetitId, String title, int totalInvitedCount, int respondedCount, MeetitMyResponseStatus myResponseStatus, bool dateOnly, String writerName
 });
 
 
@@ -2604,7 +2609,7 @@ class __$MeetitListItemCopyWithImpl<$Res>
 
 /// Create a copy of MeetitListItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? meetitId = null,Object? title = null,Object? totalInvitedCount = null,Object? respondedCount = null,Object? myResponseStatus = null,Object? dateOnly = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? meetitId = null,Object? title = null,Object? totalInvitedCount = null,Object? respondedCount = null,Object? myResponseStatus = null,Object? dateOnly = null,Object? writerName = null,}) {
   return _then(_MeetitListItem(
 meetitId: null == meetitId ? _self.meetitId : meetitId // ignore: cast_nullable_to_non_nullable
 as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -2612,7 +2617,8 @@ as String,totalInvitedCount: null == totalInvitedCount ? _self.totalInvitedCount
 as int,respondedCount: null == respondedCount ? _self.respondedCount : respondedCount // ignore: cast_nullable_to_non_nullable
 as int,myResponseStatus: null == myResponseStatus ? _self.myResponseStatus : myResponseStatus // ignore: cast_nullable_to_non_nullable
 as MeetitMyResponseStatus,dateOnly: null == dateOnly ? _self.dateOnly : dateOnly // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,writerName: null == writerName ? _self.writerName : writerName // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
