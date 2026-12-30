@@ -4,7 +4,7 @@ import 'package:share_plus/share_plus.dart';
 /// 공유할 웹 주소(끝에 슬래시 없이). env.json의 WEB_BASE_URL을 사용한다.
 const _webBaseUrl = String.fromEnvironment(
   'WEB_BASE_URL',
-  defaultValue: 'https://beatit-front-p998nlen3-beat-it-lab.vercel.app',
+  defaultValue: 'https://beatit-front-web.vercel.app',
 );
 
 /// 기기 공유 시트를 띄워 공연 웹 링크를 공유한다.
